@@ -6,11 +6,11 @@
     "panel": [
       "claudeAgent/claude-fable-5-2 effort=high",
       "claudeAgent/claude-opus-5-5 effort=high",
-      "antigravity/gemini-4-neon thought_level=xhigh"
+      "antigravity/gemini-4-neon thought_level=medium"
     ],
     "judges": [
       "claudeAgent/claude-opus-5-5 effort=high",
-      "antigravity/gemini-4-neon thought_level=xhigh"
+      "antigravity/gemini-4-neon thought_level=medium"
     ]
   },
   "roles": [

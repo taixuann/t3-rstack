@@ -9,12 +9,13 @@ reply_head=
 reply_tail=
 case "${1:-}" in
   claude)
-    home_sheet="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/rstack-models.md"
+    home_sheet="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/rules/t3-rstack-models.md"
+    [ -f "$home_sheet" ] || home_sheet="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/t3-rstack-models.md"
     reader="${CLAUDE_PLUGIN_ROOT:-$script_root}/skills/setup-research/scripts/read-sheet.sh"
     context="${CLAUDE_PLUGIN_ROOT:-$script_root}/hooks/session-start-context.md"
     ;;
   codex)
-    home_sheet="${CODEX_HOME:-$HOME/.codex}/rstack-models.md"
+    home_sheet="${CODEX_HOME:-$HOME/.codex}/t3-rstack-models.md"
     reader="${CLAUDE_PLUGIN_ROOT:-$script_root}/skills/setup-research/scripts/read-sheet.sh"
     context="${CLAUDE_PLUGIN_ROOT:-$script_root}/hooks/session-start-context.md"
     ;;
@@ -48,7 +49,7 @@ case "${1:-}" in
 esac
 
 # One sheet per machine; fall back to the host config directory when missing.
-sheet="${XDG_CONFIG_HOME:-$HOME/.config}/rstack/models.md"
+sheet="${XDG_CONFIG_HOME:-$HOME/.config}/t3-rstack/models.md"
 [ -f "$sheet" ] || sheet=$home_sheet
 
 # A sheet that cannot be decoded counts as missing, so injection stays on.
@@ -99,7 +100,7 @@ elif ! $off; then
   cat "$context"
   if [ "$1" = kiro ]; then
     printf '\n%s%s%s\n' \
-      "On Kiro, rstack's skills have bare names. \`rstack:<name>\` is the \`<name>\` skill, and \`/rstack:<name>\` is \`/<name>\`. \`<plugin root>\` is \`" \
+      "On Kiro, t3-rstack's skills have bare names. \`t3-rstack:<name>\` is the \`<name>\` skill, and \`/t3-rstack:<name>\` is \`/<name>\`. \`<plugin root>\` is \`" \
       "$kiro_root" \
       "\`. Kiro reaches each skill through a link, so a skill's path does not lead there. T3's tools come from the \`t3-code\` MCP server, and Kiro can defer MCP tools. Load \`delegate_task\` and each other T3 tool with the tool-loading tool before its first call."
   fi

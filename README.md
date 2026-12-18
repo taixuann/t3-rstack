@@ -1,4 +1,10 @@
-# rstack
+# t3-rstack
+
+T3 Code fork/overlay of [taixuann/rstack](https://github.com/taixuann/rstack) (modeled after [t3-pstack](https://github.com/chhoumann/t3-pstack)). Adds T3-native model orchestration (`~/.config/t3-rstack/models.md`, `delegate_task` role routing via `SessionStart`), project mission-thread coordination (`.rstack/threads.yaml`, `t3_thread_send` / `t3_thread_group`), and upstream sync (`scripts/sync_upstream.sh`).
+
+> Upstream base: [`taixuann/rstack`](https://github.com/taixuann/rstack) (`0.44.0`). Sync updates with `scripts/sync_upstream.sh`.
+
+## rstack
 
 The research counterpart to [pstack](https://github.com/cursor/plugins/tree/main/pstack). pstack helps you write less, higher quality code. rstack helps you run research projects the same way: state the question, pick a playbook, delegate deliberately, and verify every number against a file.
 

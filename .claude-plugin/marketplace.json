@@ -1,7 +1,7 @@
 {
-  "name": "rstack",
+  "name": "t3-rstack",
   "owner": { "name": "taixuann" },
   "plugins": [
-    { "name": "rstack", "source": "./", "description": "Research counterpart to pstack: research-mode with 20 playbooks, 27 principles, one agent (critic, six modes), using-rstack, setup-research, learn-mode, wiki-mode, playbook-control, plus 26 bundled domain skills." }
+    { "name": "t3-rstack", "source": "./", "description": "T3 Code overlay of rstack: research-mode with 21 playbooks, 27 principles, critic agent, T3 model sheet (~/.config/t3-rstack/models.md), and per-project mission-thread registry (.rstack/threads.yaml)." }
   ]
 }
