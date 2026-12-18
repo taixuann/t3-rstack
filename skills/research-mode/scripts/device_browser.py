@@ -7,6 +7,7 @@ save_device_metadata() is the only writer: it writes <PROJECT_DIR>/data/metadata
 
 Usage: device_browser.py --selftest
 """
+import csv
 import json
 import math
 import re
@@ -23,7 +24,7 @@ except ImportError:
 
 DATE_DIR_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FNAME_RE = re.compile(
-    r"^(?P<date>\d{8})-(?P<time>\d{6})_"
+    r"^(?P<date>\d{6}|\d{8})-(?P<time>\d{6})_"
     r"(?P<inst>[a-z0-9-]+(?:\.[a-z0-9-]+)?)_"
     r"\[(?P<device>[^\]]+)\]_"
     r"(?P<study>[a-z0-9-]+(?:\.[a-z0-9-]+)?)"
@@ -38,11 +39,19 @@ ARTIFACT_RE = re.compile(r"^(backup.*|.*\.tmp|~.*)$")
 IGNORE_FILES = {".DS_Store", ".intake.log"}
 
 
+def _normalize_fname_date(raw_date):
+    """Format 8-digit YYYYMMDD or 6-digit DDMMYY filename prefix as YYYY-MM-DD."""
+    if len(raw_date) == 6:
+        return f"20{raw_date[4:6]}-{raw_date[2:4]}-{raw_date[0:2]}"
+    return f"{raw_date[:4]}-{raw_date[4:6]}-{raw_date[6:8]}"
+
+
 def parse_filename(name):
     m = FNAME_RE.match(name)
     if not m:
         return None
     d = m.groupdict()
+    d["iso_date"] = _normalize_fname_date(d["date"])
     cb = CROSSBAR_RE.match(d["device"])
     if cb:
         d["chip_id"] = cb.group("chip")
@@ -405,7 +414,563 @@ def _preferred_device_id(member_ids, reg_devs, dev_obj):
     return max(member_ids, key=_score)
 
 
+def _assign_planned_batch_slots(items, planned_batches):
+    """Assign planned items (with optional explicit_batch) to planned batch column specs."""
+    used_slots = {b["id"]: 0 for b in planned_batches}
+    assigned = []
+    unassigned = []
+    for item in items:
+        eb = item.get("explicit_batch") or ""
+        if eb:
+            eb_spec = _parse_batch_spec(eb)
+            matched = next((b for b in planned_batches if b["id"] == eb_spec["id"]), None)
+            if matched is not None:
+                used_slots[matched["id"]] += 1
+            else:
+                matched = eb_spec
+            assigned.append((item, matched))
+        else:
+            unassigned.append(item)
+
+    if unassigned:
+        if not planned_batches:
+            fb = {"id": "Planned", "label": "Planned", "date": "", "planned": True, "slots": 1}
+            for item in unassigned:
+                assigned.append((item, fb))
+        else:
+            rem_by_b = {b["id"]: max(0, b["slots"] - used_slots[b["id"]]) for b in planned_batches}
+            total_rem = sum(rem_by_b.values())
+            if len(unassigned) >= total_rem and total_rem > 0:
+                slots = [b for b in planned_batches for _ in range(rem_by_b[b["id"]])]
+                for i, item in enumerate(unassigned):
+                    assigned.append((item, slots[min(i, len(slots) - 1)]))
+            else:
+                multi_slots = [b for b in planned_batches if b["slots"] > 1 for _ in range(rem_by_b[b["id"]])]
+                if len(multi_slots) >= len(unassigned):
+                    chosen = multi_slots[-len(unassigned):]
+                else:
+                    all_slots = [b for b in planned_batches for _ in range(max(1, rem_by_b[b["id"]]))]
+                    chosen = all_slots[-len(unassigned):]
+                for item, b in zip(unassigned, chosen):
+                    assigned.append((item, b))
+    return assigned
+
+
+def _sample_sort_key(sample_id):
+    m = re.match(r"^([a-zA-Z]+)(\d+)$", str(sample_id))
+    if m:
+        return (0, m.group(1).lower(), int(m.group(2)), str(sample_id))
+    return (1, "", 0, str(sample_id))
+
+
+def _batch_id_sort_key(bid):
+    m = _BATCH_SORT_RE.match(str(bid))
+    if m:
+        return (0, m.group(1).lower(), int(m.group(2)), str(bid))
+    return (1, "", 0, str(bid))
+
+
+def _sample_lot_and_prefix(token):
+    t = str(token or "").strip()
+    m = re.fullmatch(r"([a-zA-Z]+)(\d+)", t)
+    if m:
+        return t.lower(), m.group(1).lower()
+    _, lot, prefix, _ = canonical_device_key(t)
+    has_num = bool(re.search(r"\d+$", lot))
+    return lot, (prefix if has_num and prefix != "z" else "")
+
+
+def _raw_folder_date(path, raw_root):
+    parts = path.relative_to(raw_root).parts
+    if not parts:
+        return ""
+    m = re.fullmatch(r"(\d{4})-(\d{1,2})-(\d{1,2})", parts[0])
+    if not m:
+        return ""
+    return f"{int(m[1]):04d}-{int(m[2]):02d}-{int(m[3]):02d}"
+
+
+def _read_semicolon_csv(path):
+    with path.open(encoding="utf-8", errors="replace", newline="") as f:
+        return list(csv.DictReader(f, delimiter=";"))
+
+
+def _extract_sample_file_metrics(fs, raw_root):
+    """Extract cycles, CA (V, s), made date, and file counts from a sample's raw files."""
+    cv = [f for f in fs if "cv.deposition" in f.name and "discard" not in f.name]
+    cyc = 0
+    for f in cv:
+        max_scan = 0
+        try:
+            for r in _read_semicolon_csv(f):
+                val = (r.get("Scan") or "").strip()
+                if val:
+                    try:
+                        max_scan = max(max_scan, int(float(val)))
+                    except ValueError:
+                        pass
+        except OSError:
+            pass
+        cyc += max_scan
+
+    ca = None
+    for f in (f for f in fs if "ca.protonation" in f.name and "discard" not in f.name):
+        try:
+            rows = [r for r in _read_semicolon_csv(f) if (r.get("WE(1).Potential (V)") or "").strip() and (r.get("Time (s)") or "").strip()]
+        except OSError:
+            rows = []
+        if rows:
+            try:
+                pots = sorted(float(r["WE(1).Potential (V)"]) for r in rows)
+                v = pots[len(pots) // 2]
+                dur = round(float(rows[-1]["Time (s)"]) - float(rows[0]["Time (s)"]))
+                ca = (f"{v:.2f}", dur)
+            except ValueError:
+                pass
+
+    made = (_raw_folder_date(cv[0], raw_root) or None) if cv else None
+    iv_files = [f for f in fs if "iv." in f.name]
+    iv_days = sorted({dt for dt in (_raw_folder_date(f, raw_root) for f in iv_files) if dt})
+    first_file = min((dt for dt in (_raw_folder_date(f, raw_root) for f in fs) if dt), default="")
+    return {
+        "cycles": cyc or None,
+        "ca": ca,
+        "made": made,
+        "iv_count": len(iv_files),
+        "iv_days": iv_days,
+        "ncv": sum(1 for f in fs if "cv.deposition" in f.name),
+        "nca": sum(1 for f in fs if "ca.protonation" in f.name),
+        "other_count": sum(1 for f in fs if not any(k in f.name for k in ("iv.", "cv.deposition", "ca.protonation"))),
+        "first_file": first_file,
+    }
+
+
+def _parse_ca_protonation(text):
+    m = re.search(r"\+?([\d.]+)\s*V,\s*(\d+)\s*s", str(text or ""))
+    if not m:
+        return None
+    return (f"{float(m.group(1)):.2f}", int(m.group(2)))
+
+
+def _parse_cv_cycles(text, default=10):
+    m = re.search(r"(\d+)\s*cycles?", str(text or ""), re.I)
+    return int(m.group(1)) if m else default
+
+
+def _normalize_pretreatment(raw_pre, fallback_pre=""):
+    val = (raw_pre or "").strip()
+    if val == "plasma":
+        return "plasma"
+    if val == "none":
+        return "no plasma"
+    if val:
+        return val
+    fb = (fallback_pre or "").strip()
+    if fb == "plasma":
+        return "plasma"
+    if fb == "none":
+        return "no plasma"
+    return fb or "pretreatment unknown"
+
+
+def _collect_report_sample_plans(project, reg_devs):
+    """Collect condition metadata and planned batch assignments from docs/reports/*/samples.yaml."""
+    planned_by_lot = {}
+    cond_by_lot = {}
+    reports_dir = project / "docs/reports"
+    if not reports_dir.is_dir() or yaml is None:
+        return planned_by_lot, cond_by_lot
+
+    for p in sorted(reports_dir.glob("*/samples.yaml")):
+        try:
+            doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        except Exception:
+            continue
+        if not isinstance(doc, dict):
+            continue
+        conds = doc.get("conditions")
+        if not isinstance(conds, dict):
+            continue
+        rep = str(doc.get("report") or p.parent.name)
+
+        top_batch_specs = []
+        explicit_batch_by_dev = {}
+        top_batches = doc.get("batches")
+        if isinstance(top_batches, dict):
+            for bk, bv in top_batches.items():
+                bk_s = str(bk).strip()
+                if isinstance(bv, str):
+                    bv_s = bv.strip()
+                    lbl = f"{bk_s} ({bv_s})" if _BATCH_DATE_RE.fullmatch(bv_s) else (bv_s if bv_s.startswith(bk_s) else f"{bk_s} ({bv_s})")
+                    spec = _parse_batch_spec(lbl, fallback_id=bk_s)
+                else:
+                    spec = _parse_batch_spec(bv, fallback_id=bk_s)
+                top_batch_specs.append(spec)
+                if isinstance(bv, dict):
+                    for key_name in ("devices", "planned_devices"):
+                        for did, _ in _pill_entries(bv.get(key_name)):
+                            explicit_batch_by_dev[did] = spec["id"]
+        elif isinstance(top_batches, list):
+            top_batch_specs = [_parse_batch_spec(item) for item in top_batches]
+
+        for cname_raw, cval in conds.items():
+            if not isinstance(cval, dict):
+                continue
+            cname = str(cname_raw)
+            raw_cb = cval.get("batches")
+            if isinstance(raw_cb, str):
+                raw_cb = [raw_cb]
+            cond_batches = [_parse_batch_spec(b) for b in (raw_cb or []) if b is not None and str(b).strip()]
+            ca_tuple = _parse_ca_protonation(cval.get("ca_protonation"))
+            cycles_val = _parse_cv_cycles(cval.get("cv_deposition"), default=10)
+            pretreatment = str(cval.get("pretreatment") or "").strip()
+            ca_label = str(cval.get("ca_protonation") or "").strip()
+            cv_label = str(cval.get("cv_deposition") or "").strip()
+
+            for did, _ in _pill_entries(cval.get("devices")):
+                lot, _ = _sample_lot_and_prefix(did)
+                entry = cond_by_lot.setdefault(lot, {
+                    "report": rep,
+                    "condition": cname,
+                    "pretreatment": pretreatment,
+                    "ca": ca_tuple,
+                    "cycles": cycles_val,
+                    "ca_protonation": ca_label,
+                    "cv_deposition": cv_label,
+                    "device_ids": [],
+                })
+                if did not in entry["device_ids"]:
+                    entry["device_ids"].append(did)
+
+            plan_grouped = {}
+            plan_order = []
+            for did, eb in _pill_entries(cval.get("planned_devices")):
+                lot, _ = _sample_lot_and_prefix(did)
+                if lot not in plan_grouped:
+                    plan_grouped[lot] = {"lot": lot, "ids": [], "explicit_batch": ""}
+                    plan_order.append(lot)
+                if did not in plan_grouped[lot]["ids"]:
+                    plan_grouped[lot]["ids"].append(did)
+                if not eb:
+                    dm = reg_devs.get(did) if isinstance(reg_devs.get(did), dict) else {}
+                    eb = str(dm.get("batch") or explicit_batch_by_dev.get(did) or "").strip()
+                if eb and not plan_grouped[lot]["explicit_batch"]:
+                    plan_grouped[lot]["explicit_batch"] = eb
+
+            if not plan_order:
+                continue
+            planned_batches = [b for b in cond_batches if b["planned"]]
+            if not planned_batches and not cond_batches:
+                planned_batches = [b for b in top_batch_specs if b["planned"]]
+            plan_items = [plan_grouped[lot] for lot in plan_order]
+            for item, bspec in _assign_planned_batch_slots(plan_items, planned_batches):
+                lot = item["lot"]
+                if lot not in planned_by_lot:
+                    planned_by_lot[lot] = {
+                        "report": rep,
+                        "condition": cname,
+                        "pretreatment": pretreatment,
+                        "ca": ca_tuple,
+                        "cycles": cycles_val,
+                        "ca_protonation": ca_label,
+                        "cv_deposition": cv_label,
+                        "batch_id": bspec["id"],
+                        "device_ids": list(item["ids"]),
+                    }
+    return planned_by_lot, cond_by_lot
+
+
+def _load_all_samples_matrix(project, samples_csv_path, samples_cfg, devices_by_key):
+    """Build unified All-Samples Matrix from docs/reports/samples.csv, data/raw/, and planned_devices."""
+    reg_devs = samples_cfg.get("devices") if isinstance(samples_cfg, dict) and isinstance(samples_cfg.get("devices"), dict) else {}
+
+    csv_rows = {}
+    try:
+        with samples_csv_path.open(encoding="utf-8", errors="replace", newline="") as f:
+            for row in csv.DictReader(f):
+                raw_s = (row.get("sample") or "").strip()
+                if not raw_s:
+                    continue
+                lot, _ = _sample_lot_and_prefix(raw_s)
+                csv_rows[lot] = {k: (v or "").strip() for k, v in row.items() if k is not None}
+    except OSError:
+        return []
+
+    planned_by_lot, cond_by_lot = _collect_report_sample_plans(project, reg_devs)
+
+    allowed_series = set()
+    known_lots = set()
+    for tok in list(csv_rows.keys()) + [did for info in planned_by_lot.values() for did in info["device_ids"]]:
+        lot, prefix = _sample_lot_and_prefix(tok)
+        known_lots.add(lot)
+        if prefix:
+            allowed_series.add(prefix)
+
+    files_by_lot = defaultdict(list)
+    raw_root = project / "data/raw"
+    prefix_re = None
+    if allowed_series:
+        alts = "|".join(re.escape(s) for s in sorted(allowed_series))
+        prefix_re = re.compile(rf"[\[.-]({alts}\d+)(?:-|_|\.|\]|$)", re.I)
+
+    if raw_root.is_dir():
+        for f in sorted(raw_root.rglob("*")):
+            if not f.is_file() or f.name in IGNORE_FILES or ARTIFACT_RE.match(f.name):
+                continue
+            if any(part.startswith(".") for part in f.relative_to(raw_root).parts):
+                continue
+            try:
+                if f.stat().st_size == 0:
+                    continue
+            except OSError:
+                continue
+            lot = ""
+            parsed = parse_filename(f.name)
+            if parsed:
+                _, p_lot, p_ser, _ = canonical_device_key(parsed["chip_id"])
+                if p_ser in allowed_series or p_lot in known_lots:
+                    lot = p_lot
+            elif prefix_re is not None:
+                m = prefix_re.search(f.name)
+                if m:
+                    lot = m.group(1).lower()
+            if lot:
+                files_by_lot[lot].append(f)
+
+    devs_by_lot = {}
+    for dev_obj in devices_by_key.values():
+        lot = str(dev_obj.get("lot") or "").lower()
+        if not lot:
+            continue
+        prev = devs_by_lot.get(lot)
+        if prev is None or (dev_obj.get("junction_count", 0), dev_obj.get("file_count", 0), dev_obj["id"]) > (
+            prev.get("junction_count", 0), prev.get("file_count", 0), prev["id"]
+        ):
+            devs_by_lot[lot] = dev_obj
+
+    reg_ids_by_lot = defaultdict(list)
+    for did in reg_devs:
+        lot, _ = _sample_lot_and_prefix(did)
+        reg_ids_by_lot[lot].append(str(did))
+
+    all_lots = sorted(set(csv_rows) | set(files_by_lot) | set(planned_by_lot), key=_sample_sort_key)
+    if not all_lots:
+        return []
+
+    sample_items = []
+    for lot in all_lots:
+        e = csv_rows.get(lot, {})
+        fs = files_by_lot.get(lot, [])
+        metrics = _extract_sample_file_metrics(fs, raw_root) if fs else {
+            "cycles": None, "ca": None, "made": None, "iv_count": 0, "iv_days": [],
+            "ncv": 0, "nca": 0, "other_count": 0, "first_file": "",
+        }
+        typed_cyc = None
+        if e.get("cycles"):
+            try:
+                typed_cyc = int(e["cycles"])
+            except ValueError:
+                pass
+        typed_ca = None
+        m_ca = re.fullmatch(r"\+?([\d.]+)V-(\d+)s", e.get("ca") or "")
+        if m_ca:
+            typed_ca = (f"{float(m_ca.group(1)):.2f}", int(m_ca.group(2)))
+
+        cyc = typed_cyc or metrics["cycles"]
+        ca = typed_ca or metrics["ca"]
+        made = e.get("made") or metrics["made"]
+
+        p_info = planned_by_lot.get(lot)
+        c_info = cond_by_lot.get(lot)
+        is_planned = bool(p_info and not fs and not e.get("made"))
+
+        if is_planned:
+            ca = ca or p_info["ca"]
+            cyc = cyc or p_info["cycles"]
+            col = f"planned:{p_info['batch_id']}"
+            planned_bid = p_info["batch_id"]
+            src_info = p_info
+        else:
+            col = made or "earlier"
+            planned_bid = ""
+            src_info = c_info or p_info or {}
+
+        row_tuple = (ca[0], int(ca[1]), int(cyc or 0)) if ca else None
+        dev_obj = devs_by_lot.get(lot)
+        in_devices = dev_obj is not None
+        candidate_ids = []
+        for did in (list(dev_obj.get("chip_ids") or ()) if dev_obj else []) + reg_ids_by_lot.get(lot, []) + list(src_info.get("device_ids") or ()):
+            if did not in candidate_ids:
+                candidate_ids.append(did)
+        preferred_id = _preferred_device_id(candidate_ids, reg_devs, dev_obj) if candidate_ids else lot
+        meta = reg_devs.get(preferred_id) if isinstance(reg_devs.get(preferred_id), dict) else {}
+        parent_id = str(meta.get("parent") or "")
+        parent_meta = reg_devs.get(parent_id) if parent_id and isinstance(reg_devs.get(parent_id), dict) else {}
+
+        total_junc = 0
+        for did in candidate_ids:
+            dm = reg_devs.get(did) if isinstance(reg_devs.get(did), dict) else {}
+            cb = dm.get("crossbar") if isinstance(dm.get("crossbar"), dict) else {}
+            if cb.get("rows") and cb.get("cols"):
+                total_junc = int(cb["rows"]) * int(cb["cols"])
+                break
+        if not total_junc and in_devices and int(dev_obj.get("junction_count", 0)) > 0:
+            total_junc = int(dev_obj.get("rows", 6)) * int(dev_obj.get("cols", 6))
+
+        pretreatment = _normalize_pretreatment(e.get("pretreatment"), src_info.get("pretreatment", ""))
+        top_el = e.get("top_electrode") or str((meta.get("crossbar") or {}).get("top_electrode") or "")
+        cv_str = f"{cyc} cycles" if cyc else "cycles unknown"
+        ca_str = f"+{ca[0]} V, {ca[1]} s" if ca else ""
+        film = str(
+            (dev_obj.get("film") if in_devices else "")
+            or meta.get("film")
+            or parent_meta.get("film")
+            or " · ".join(x for x in (cv_str if cyc else "", ca_str) if x)
+        )
+        status = "iv" if metrics["iv_count"] > 0 else ("planned" if is_planned else "made")
+        rep_name = str(src_info.get("report") or "")
+        if not rep_name:
+            used_in = meta.get("used_in") or parent_meta.get("used_in") or []
+            if isinstance(used_in, list) and used_in:
+                rep_name = str(used_in[0])
+
+        sample_items.append({
+            "lot": lot,
+            "col": col,
+            "planned": is_planned,
+            "planned_bid": planned_bid,
+            "row_tuple": row_tuple,
+            "status": status,
+            "iv_count": metrics["iv_count"],
+            "iv_days": metrics["iv_days"],
+            "ncv": metrics["ncv"],
+            "nca": metrics["nca"],
+            "other_count": metrics["other_count"],
+            "first_file": metrics["first_file"],
+            "pretreatment": pretreatment,
+            "top_electrode": top_el,
+            "post_treatment": e.get("post_treatment") or "",
+            "thickness_nm": e.get("thickness_nm") or "",
+            "roughness_nm": e.get("roughness_nm") or "",
+            "note": e.get("note") or "",
+            "cv_deposition": cv_str,
+            "ca_protonation": ca_str,
+            "condition": str(src_info.get("condition") or ""),
+            "report": rep_name,
+            "in_devices": in_devices,
+            "sealed": bool(dev_obj.get("sealed")) if in_devices else False,
+            "device_key": dev_obj["id"] if in_devices else "",
+            "device_id": preferred_id,
+            "file_count": int(dev_obj.get("file_count", 0)) if in_devices else 0,
+            "junction_count": int(dev_obj.get("junction_count", 0)) if in_devices else 0,
+            "measured_junctions": len(dev_obj.get("cells") or {}) if in_devices else 0,
+            "total_junctions": total_junc,
+            "dates": sorted(dev_obj.get("dates") or ()) if in_devices else [],
+            "film": film,
+        })
+
+    batches = []
+    if any(not s["planned"] and s["col"] == "earlier" for s in sample_items):
+        batches.append({"id": "earlier", "label": "Date unknown", "sublabel": "not numbered", "date": "", "planned": False})
+    dated = sorted({s["col"] for s in sample_items if not s["planned"] and s["col"] != "earlier"})
+    for idx, dt in enumerate(dated, 1):
+        batches.append({"id": dt, "label": f"Batch {idx}", "sublabel": dt, "date": dt, "planned": False})
+    planned_bids = sorted({s["planned_bid"] for s in sample_items if s["planned"] and s["planned_bid"]}, key=_batch_id_sort_key)
+    for bid in planned_bids:
+        reps = sorted({s["report"] for s in sample_items if s["planned"] and s["planned_bid"] == bid and s["report"]})
+        rep_txt = ", ".join(reps) if reps else "plan"
+        batches.append({"id": f"planned:{bid}", "label": f"Planned ({bid})", "sublabel": f"{rep_txt} · on hold", "date": "", "planned": True})
+
+    col_meta = {b["id"]: b for b in batches}
+    distinct_rows = sorted({s["row_tuple"] for s in sample_items if s["row_tuple"] is not None}, key=lambda r: (float(r[0]), r[1], r[2]))
+    if any(s["row_tuple"] is None for s in sample_items):
+        distinct_rows.append(None)
+
+    cond_rows = []
+    for rt in distinct_rows:
+        if rt is None:
+            row_id = "Condition unknown"
+            ca_str = ""
+            cv_str = "cycles unknown"
+            cyc_val = 0
+        else:
+            v, s_dur, cyc_val = rt
+            ca_str = f"+{v} V, {s_dur} s"
+            cv_str = f"{cyc_val} cycles" if cyc_val else "cycles unknown"
+            row_id = f"{ca_str} · {cv_str}"
+
+        cells = {}
+        row_samples = sorted((s for s in sample_items if s["row_tuple"] == rt), key=lambda s: _sample_sort_key(s["lot"]))
+        for s in row_samples:
+            b = col_meta[s["col"]]
+            blabel = f"{b['label']} ({b['date']})" if b["date"] else b["label"]
+            pill = {
+                "id": s["lot"],
+                "pill_id": s["lot"],
+                "col": s["col"],
+                "batch": s["col"],
+                "batch_label": blabel,
+                "row": row_id,
+                "status": s["status"],
+                "iv_count": s["iv_count"],
+                "iv_days": s["iv_days"],
+                "ncv": s["ncv"],
+                "nca": s["nca"],
+                "other_count": s["other_count"],
+                "first_file": s["first_file"],
+                "pretreatment": s["pretreatment"],
+                "top_electrode": s["top_electrode"],
+                "post_treatment": s["post_treatment"],
+                "thickness_nm": s["thickness_nm"],
+                "roughness_nm": s["roughness_nm"],
+                "note": s["note"],
+                "cv_deposition": s["cv_deposition"],
+                "ca_protonation": s["ca_protonation"],
+                "condition": s["condition"],
+                "report": s["report"],
+                "planned": s["planned"],
+                "in_devices": s["in_devices"],
+                "sealed": s["sealed"],
+                "device_key": s["device_key"],
+                "device_id": s["device_id"],
+                "file_count": s["file_count"],
+                "junction_count": s["junction_count"],
+                "measured_junctions": s["measured_junctions"],
+                "total_junctions": s["total_junctions"],
+                "dates": s["dates"],
+                "film": s["film"],
+            }
+            cells.setdefault(s["col"], []).append(pill)
+
+        cond_rows.append({
+            "id": row_id,
+            "ca_protonation": ca_str,
+            "cv_deposition": cv_str,
+            "cycles": cyc_val,
+            "pretreatment": "",
+            "status": "",
+            "retired": False,
+            "cells": cells,
+        })
+
+    return [{
+        "report": "all-samples",
+        "kind": "all-samples",
+        "description": "All samples across batches and deposition/protonation conditions",
+        "batches": batches,
+        "conditions": cond_rows,
+    }]
+
+
 def load_batch_matrices(project, samples_cfg, devices_by_key, sealed_dates):
+    """Load All-Samples matrix when docs/reports/samples.csv exists, else per-report YAML matrices."""
+    samples_csv = project / "docs/reports/samples.csv"
+    if samples_csv.is_file():
+        return _load_all_samples_matrix(project, samples_csv, samples_cfg, devices_by_key)
+    return _load_yaml_batch_matrices(project, samples_cfg, devices_by_key, sealed_dates)
+
+
+def _load_yaml_batch_matrices(project, samples_cfg, devices_by_key, sealed_dates):
     """Load per-report Batch x Condition matrices from docs/reports/*/samples.yaml."""
     reports_dir = project / "docs/reports"
     if not reports_dir.is_dir() or yaml is None:
@@ -651,43 +1216,12 @@ def load_batch_matrices(project, samples_cfg, devices_by_key, sealed_dates):
                 if not planned_batches and not cond_batches:
                     planned_batches = [b for b in top_batch_specs if b["planned"]]
                 planned_pills = [_make_pill(dk, plan_grouped[dk], from_planned=True) for dk in planned_only]
-                used_slots = {b["id"]: 0 for b in planned_batches}
-                unassigned = []
-                for pill in planned_pills:
-                    eb = pill["_explicit_batch"]
-                    if eb:
-                        eb_spec = _parse_batch_spec(eb)
-                        matched = next((b for b in planned_batches if b["id"] == eb_spec["id"]), None)
-                        if matched is None:
-                            _ensure_col(eb_spec)
-                            matched = eb_spec
-                        else:
-                            used_slots[matched["id"]] += 1
-                        _add_to_batch(pill, matched["id"], matched["label"])
-                    else:
-                        unassigned.append(pill)
-
-                if unassigned:
-                    if not planned_batches:
-                        for pill in unassigned:
-                            _add_to_batch(pill, "Planned", "Planned")
-                    else:
-                        rem_by_b = {b["id"]: max(0, b["slots"] - used_slots[b["id"]]) for b in planned_batches}
-                        total_rem = sum(rem_by_b.values())
-                        if len(unassigned) >= total_rem and total_rem > 0:
-                            slots = [b for b in planned_batches for _ in range(rem_by_b[b["id"]])]
-                            for i, pill in enumerate(unassigned):
-                                b = slots[min(i, len(slots) - 1)]
-                                _add_to_batch(pill, b["id"], b["label"])
-                        else:
-                            multi_slots = [b for b in planned_batches if b["slots"] > 1 for _ in range(rem_by_b[b["id"]])]
-                            if len(multi_slots) >= len(unassigned):
-                                chosen = multi_slots[-len(unassigned):]
-                            else:
-                                all_slots = [b for b in planned_batches for _ in range(max(1, rem_by_b[b["id"]]))]
-                                chosen = all_slots[-len(unassigned):]
-                            for pill, b in zip(unassigned, chosen):
-                                _add_to_batch(pill, b["id"], b["label"])
+                for p in planned_pills:
+                    p["explicit_batch"] = p["_explicit_batch"]
+                for pill, matched in _assign_planned_batch_slots(planned_pills, planned_batches):
+                    pill.pop("explicit_batch", None)
+                    _ensure_col(matched)
+                    _add_to_batch(pill, matched["id"], matched["label"])
 
             cond_rows.append({
                 "id": cname,
@@ -888,7 +1422,7 @@ def scan_project(project, preview=True, include_all=False):
                 raw_records.append({
                     "id": len(raw_records),
                     "date": d.name,
-                    "timestamp": f"{parsed['date'][:4]}-{parsed['date'][4:6]}-{parsed['date'][6:8]} {parsed['time'][:2]}:{parsed['time'][2:4]}:{parsed['time'][4:6]}",
+                    "timestamp": f"{parsed['iso_date']} {parsed['time'][:2]}:{parsed['time'][2:4]}:{parsed['time'][4:6]}",
                     "instrument": parsed["inst"],
                     "raw_device": parsed["device"],
                     "chip_id": parsed["chip_id"],
@@ -1142,6 +1676,87 @@ def selftest():
         assert [x["pill_id"] for x in by_c["C1_60s"]["cells"]["B3"]] == ["q21"]
         assert [x["pill_id"] for x in by_c["C1_60s"]["cells"]["B5"]] == ["q28", "q30"]
         assert by_c["retired_q15"]["cells"]["Retired"][0]["status"] == "retired"
+
+    # All-Samples Matrix (samples.csv + 6-digit DDMMYY filenames + iv/made/planned + control exclusion)
+    with tempfile.TemporaryDirectory() as td2:
+        p2 = Path(td2)
+        for sub in ("2026-05-12", "2026-10-05", "2026-10-06", "2026-12-01", "2026-10-06/.quarantine"):
+            (p2 / "data/raw" / sub).mkdir(parents=True)
+        # Control devices c1 and gce must stay out of All-Samples Matrix
+        (p2 / "data/raw/2026-05-12/20260512-100000_keithley-2400.dual-sweep_[cu-c-pda.c1-ito.1_r1-c1]_iv.dual-sweep.txt").write_text(
+            "LabVIEW Measurement\n***End_of_Header***\nX_Value\tU\tI\n\t0\t1e-9\n"
+        )
+        # q13: CV deposition (2 files x 5 scans = 10 cycles) + CA protonation (+0.25 V, 60 s) + 6-digit DDMMYY I-V
+        (p2 / "data/raw/2026-10-05/20261005-142100_autolab-usth.cv_[pda.q13-ito.2]_cv.deposition_r.[5cycles].txt").write_text(
+            "Potential applied (V);Time (s);WE(1).Current (A);Scan\n0.0;0;1e-7;1\n0.5;10;2e-7;5\n"
+        )
+        (p2 / "data/raw/2026-10-05/20261005-150700_autolab-usth.cv_[pda.q13-ito.2]_cv.deposition_r.[5cycles].txt").write_text(
+            "Potential applied (V);Time (s);WE(1).Current (A);Scan\n0.0;0;1e-7;1\n0.5;10;2e-7;5\n"
+        )
+        (p2 / "data/raw/2026-10-05/20261005-151800_autolab-usth.ca_[pda.q13-ito.2]_ca.protonation_r.[0.25V-60s].txt").write_text(
+            "Time (s);WE(1).Potential (V);WE(1).Current (A)\n0.0;0.25;1e-6\n60.0;0.25;1e-6\n"
+        )
+        (p2 / "data/raw/2026-10-06/061026-140302_keithley-2400.dual-sweep_[cu-ec-pda.q13-ito.2_r1-c1]_iv.dual-sweep_r.[skim]_001.txt").write_text(
+            "LabVIEW Measurement\n***End_of_Header***\nX_Value\tU\tI\n\t0\t1e-9\n\t1\t1e-6\n"
+        )
+        # Empty 0-byte and hidden quarantine files must be ignored
+        (p2 / "data/raw/2026-10-06/061026-000000_keithley-2400.dual-sweep_[cu-ec-pda.q13-ito.2_r1-c2]_iv.dual-sweep.txt").write_bytes(b"")
+        (p2 / "data/raw/2026-10-06/.quarantine/061026-000000_keithley-2400.dual-sweep_[cu-ec-pda.q13-ito.2_r1-c3]_iv.dual-sweep.txt").write_text("x\n")
+        # q15: CV+CA only -> status "made", in_devices True
+        (p2 / "data/raw/2026-12-01/20261201-090000_autolab-usth.cv_[pda.q15-ito.2]_cv.deposition.txt").write_text(
+            "Potential applied (V);Time (s);WE(1).Current (A);Scan\n0.0;0;1e-7;10\n"
+        )
+        (p2 / "data/raw/2026-12-01/20261201-091000_autolab-usth.ca_[pda.q15-ito.2]_ca.protonation.txt").write_text(
+            "Time (s);WE(1).Potential (V);WE(1).Current (A)\n0.0;0.25;1e-6\n60.0;0.25;1e-6\n"
+        )
+        (p2 / "docs/reports/protonation-condition").mkdir(parents=True)
+        (p2 / "docs/reports/samples.yaml").write_text(
+            "devices:\n"
+            "  pda.q13-ito.2:\n    kind: device\n    name: PDA q13\n"
+            "  cu-ec-pda.q13-ito.2:\n    kind: device\n    parent: pda.q13-ito.2\n    crossbar: {rows: 6, cols: 6, bottom_electrode: ITO, top_electrode: Cu/eC}\n"
+            "  pda.q15-ito.2:\n    kind: device\n    name: PDA q15\n"
+        )
+        (p2 / "docs/reports/protonation-condition/samples.yaml").write_text(
+            "report: protonation-condition\n"
+            "conditions:\n"
+            "  C2_120s:\n"
+            "    devices: []\n"
+            "    planned_devices: [pda.q24-ito.2, pda.q26-ito.2]\n"
+            "    pretreatment: plasma\n"
+            "    ca_protonation: '+0.35 V, 120 s'\n"
+            "    batches: ['B3 (planned)', 'B4 x2 s2s (planned)']\n"
+        )
+        (p2 / "docs/reports/samples.csv").write_text(
+            "sample,pretreatment,post_treatment,top_electrode,thickness_nm,roughness_nm,cycles,ca,made,note\n"
+            "q1,none,heating overnight,Cu/C,,,10,+0.20V-60s,2026-05-11,manual note\n"
+            "q3,none,heating overnight,Cu/C,,,10,0.25V-60s,,no date yet\n"
+            "q7,none,heating overnight,Cu/eC,,,5,0.25V-60s,2026-08-10,made without raw\n"
+            "q13,none,heating overnight,Cu/eC,,,,,,\n"
+            "q15,plasma,heating overnight,TODO: unknown,,,,,,\n"
+        )
+        all_data = scan_project(p2, preview=False)
+        recs_q13 = [r for r in all_data["records"] if r["device_key"] == "q13-ito.2" and r["study"] == "iv.dual-sweep" and r["size"] > 0]
+        assert len(recs_q13) == 1 and recs_q13[0]["timestamp"] == "2026-10-06 14:03:02", recs_q13
+        devs_map = {d["id"]: d for d in all_data["devices"]}
+        assert devs_map["q13-ito.2"]["cells"].get("r1-c1") == 1 and devs_map["q13-ito.2"]["junction_count"] == 2
+        assert "c1-ito.1" in devs_map
+        assert len(all_data["batch_matrices"]) == 1
+        amat = all_data["batch_matrices"][0]
+        assert amat["report"] == "all-samples" and amat["kind"] == "all-samples"
+        assert [b["id"] for b in amat["batches"]] == ["earlier", "2026-05-11", "2026-08-10", "2026-10-05", "2026-12-01", "planned:B4"], amat["batches"]
+        pills_by_id = {p["id"]: p for c in amat["conditions"] for ps in c["cells"].values() for p in ps}
+        assert set(pills_by_id) == {"q1", "q3", "q7", "q13", "q15", "q24", "q26"}, set(pills_by_id)
+        assert pills_by_id["q1"]["ca_protonation"] == "+0.20 V, 60 s" and pills_by_id["q1"]["status"] == "made"
+        assert pills_by_id["q3"]["col"] == "earlier" and pills_by_id["q3"]["pretreatment"] == "no plasma"
+        assert pills_by_id["q7"]["status"] == "made" and pills_by_id["q7"]["in_devices"] is False
+        p13 = pills_by_id["q13"]
+        assert p13["status"] == "iv" and p13["iv_count"] == 1 and p13["iv_days"] == ["2026-10-06"]
+        assert p13["ncv"] == 2 and p13["nca"] == 1 and p13["cv_deposition"] == "10 cycles" and p13["ca_protonation"] == "+0.25 V, 60 s"
+        assert p13["device_key"] == "q13-ito.2" and p13["device_id"] == "cu-ec-pda.q13-ito.2" and p13["in_devices"] is True
+        assert pills_by_id["q15"]["status"] == "made" and pills_by_id["q15"]["in_devices"] is True and pills_by_id["q15"]["pretreatment"] == "plasma"
+        assert pills_by_id["q24"]["status"] == "planned" and pills_by_id["q24"]["planned"] is True and pills_by_id["q24"]["cv_deposition"] == "10 cycles"
+        row_025_10 = next(c for c in amat["conditions"] if c["id"] == "+0.25 V, 60 s · 10 cycles")
+        assert [p["id"] for p in row_025_10["cells"]["2026-10-05"]] == ["q13"]
     print("selftest passed")
 
 

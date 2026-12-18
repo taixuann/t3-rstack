@@ -270,7 +270,8 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
 .bm-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-left:auto}
 .bm-tbl{overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .bm-tbl table{width:100%;border-collapse:collapse;font-size:13.5px}
-.bm-tbl th{background:var(--side);padding:7px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.bm-tbl th{background:var(--side);padding:7px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;vertical-align:top}
+.bm-th-sub{display:block;font-size:11.5px;font-weight:400;color:var(--ink2);font-family:var(--mono);margin-top:2px}
 .bm-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .bm-cond{min-width:180px}
 .bm-cond-id{font-weight:700;color:var(--ink);font-family:var(--mono);font-size:12.5px}
@@ -279,14 +280,20 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
 .bm-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bm-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);border-radius:6px;padding:3px 9px;min-height:28px;font-size:12.5px;font-family:var(--mono);font-weight:600;background:var(--green);color:var(--ink);white-space:nowrap}
 .bm-pill:hover{background:var(--hover)}
-.bm-pill.is-sealed,.bm-pill.is-measured{background:var(--green);border-color:var(--line2)}
+.bm-pill.is-iv,.bm-pill.is-sealed,.bm-pill.is-measured{background:var(--green);border-color:var(--line2)}
+.bm-pill.is-made{background:var(--blue);border-color:var(--line2);color:var(--ink)}
 .bm-pill.is-planned{background:var(--gray);border:1px dashed var(--line2);color:var(--ink2);font-weight:500}
 .bm-pill.is-retired{background:var(--callout);border:1px solid var(--line);color:var(--ink2);text-decoration:line-through;font-weight:500}
 .bm-pill.on{box-shadow:0 0 0 2px var(--ink);font-weight:700;color:var(--ink)}
 .bm-pill-sub{font-size:11px;font-weight:400;color:var(--ink2)}
+.bm-swatch{display:inline-flex;align-items:center;border-radius:4px;padding:1px 7px;font-size:11.5px;font-weight:600;color:var(--ink)}
+.bm-swatch.is-iv{background:var(--green);border:1px solid var(--line2)}
+.bm-swatch.is-made{background:var(--blue);border:1px solid var(--line2)}
+.bm-swatch.is-planned{background:var(--gray);border:1px dashed var(--line2);color:var(--ink2);font-weight:500}
 .bm-pcard{margin:12px 0 18px;padding:12px 14px;border:1px solid var(--line2);border-radius:6px;background:var(--callout);display:grid;gap:8px}
 .bm-pcard-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .bm-pcard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px 16px;font-size:13px}
+.bm-pcard-wide{grid-column:1/-1}
 .xb-section{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .xb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .xb-work{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,1fr);gap:24px;align-items:start;margin:6px 0 18px}
@@ -455,7 +462,7 @@ function parseHash(){
     DEVST.hover = null;
     if(route.kind === "lab" && route.id.startsWith("devices:")){
       const resolved = resolveDeviceKey(route.id.slice(8));
-      if(resolved){ DEVST.labDev = resolved; DEVST.plannedPill = null; }
+      if(resolved){ DEVST.labDev = resolved; DEVST.selectedSample = null; }
     }
   }
   render();
@@ -1072,23 +1079,44 @@ function regTable(reg, focusDev){
     return `<tr${isFocus ? ` class="selrow" data-focus-dev="${esc(r.device_id)}"` : ""}><td>${idHtml}${isFocus ? ` ${tag("focused", "blue")}` : ""}${nameSub}</td><td>${kindTag}</td><td>${r.substrate?esc(r.substrate):`<span class="meta">—</span>`}</td><td>${r.pretreatment?esc(r.pretreatment):`<span class="meta">—</span>`}</td><td>${filmMain}${condBits?`<div style="margin-top:3px">${condBits}</div>`:""}</td><td class="mono">${r.parent?esc(r.parent):`<span class="meta">—</span>`}</td><td>${usedHtml}</td><td>${regStatusCell(r)}</td></tr>`;
   }).join("")}</tbody></table></div>`;
 }
-function plannedPillCardHTML(p){
-  return `<div class="bm-pcard" role="region" aria-label="Planned device ${esc(p.device_id)}">
+function sampleCardHTML(p){
+  const st = p.status || "planned";
+  const stColor = (st === "iv" || st === "sealed" || st === "measured") ? "green" : st === "made" ? "blue" : st === "retired" ? "gray" : "yellow";
+  const sid = p.id || p.pill_id || p.device_id || "";
+  const canOpenDev = Boolean(p.in_devices && p.device_key && devOf(p.device_key));
+  const hasReport = Boolean(p.report && (D.reports || []).some(r => r.name === p.report));
+  const filesTxt = p.ncv != null
+    ? `CV ${p.ncv || 0}, CA ${p.nca || 0}, I-V ${p.iv_count || 0}, other ${p.other_count || 0}`
+    : `${p.file_count || 0} files`;
+  const ivDatesTxt = (p.iv_days && p.iv_days.length)
+    ? p.iv_days.join(", ")
+    : ((p.dates && p.dates.length) ? p.dates.join(", ") : "none");
+  const thickTxt = p.thickness_nm ? `${p.thickness_nm} nm` : "not measured";
+  const roughTxt = p.roughness_nm ? `${p.roughness_nm} nm` : "not measured";
+  return `<div class="bm-pcard" role="region" aria-label="Sample ${esc(sid)}">
     <div class="bm-pcard-head">
-      <b class="mono">${esc(p.device_id)}</b>
-      ${tag(p.status || "planned", p.status === "retired" ? "gray" : "yellow")}
-      <span class="meta mono">${esc(p.pill_id)}</span>
+      <b class="mono">${esc(sid)}</b>
+      ${tag(st, stColor)}
+      ${p.in_devices && p.sealed ? tag("sealed", "green") : ""}
+      ${p.device_id && p.device_id !== sid ? `<span class="meta mono">${esc(p.device_id)}</span>` : ""}
       <span class="grow"></span>
-      ${p.report ? `<a class="btn sm" data-go="report:${esc(p.report)}">Open report →</a>` : ""}
+      ${canOpenDev ? `<a class="btn sm" data-go="device:${esc(p.device_key)}">Open device →</a>` : ""}
+      ${hasReport ? `<a class="btn sm" data-go="report:${esc(p.report)}">Open report →</a>` : ""}
       <button type="button" class="chip" data-bmclear>Close</button>
     </div>
     <div class="bm-pcard-grid">
-      <div><div class="meta">Condition</div><div><b>${esc(p.condition || "—")}</b></div></div>
-      <div><div class="meta">Target batch</div><div class="mono">${esc(p.batch_label || p.batch || "—")}</div></div>
-      <div><div class="meta">CA protonation</div><div>${esc(p.ca_protonation || "—")}</div></div>
-      <div><div class="meta">CV deposition</div><div>${esc(p.cv_deposition || "—")}</div></div>
+      <div><div class="meta">Batch</div><div class="mono">${esc(p.batch_label || p.batch || "—")}</div></div>
       <div><div class="meta">Pretreatment</div><div>${esc(p.pretreatment || "—")}</div></div>
-      <div><div class="meta">Film / stack</div><div>${esc(p.film || "—")}</div></div>
+      <div><div class="meta">CV cycles</div><div>${esc(p.cv_deposition || "—")}</div></div>
+      <div><div class="meta">CA protonation</div><div>${esc(p.ca_protonation || "—")}</div></div>
+      <div><div class="meta">Post-treatment</div><div>${esc(p.post_treatment || "—")}</div></div>
+      <div><div class="meta">Top electrode</div><div>${esc(p.top_electrode || "—")}</div></div>
+      <div><div class="meta">Thickness</div><div class="mono">${esc(thickTxt)}</div></div>
+      <div><div class="meta">Roughness</div><div class="mono">${esc(roughTxt)}</div></div>
+      <div><div class="meta">Files</div><div class="mono">${esc(filesTxt)}</div></div>
+      <div><div class="meta">I-V dates</div><div class="mono">${esc(ivDatesTxt)}</div></div>
+      ${p.condition ? `<div><div class="meta">Condition</div><div><b>${esc(p.condition)}</b></div></div>` : ""}
+      ${p.note != null ? `<div class="bm-pcard-wide"><div class="meta">Note</div><div>${esc(p.note || "—")}</div></div>` : (p.film ? `<div class="bm-pcard-wide"><div class="meta">Film / stack</div><div>${esc(p.film)}</div></div>` : "")}
     </div>
   </div>`;
 }
@@ -1096,13 +1124,19 @@ function batchMatrixHTML(activeDevId, q){
   const matrices = D.batch_matrices || [];
   if(!matrices.length) return "";
   return matrices.map(mat => {
+    const isAll = mat.kind === "all-samples";
     const conds = (mat.conditions || []).filter(c => {
       if(!q) return true;
-      const pillText = Object.values(c.cells || {}).flat().map(p => [p.pill_id, p.device_id, p.device_key, p.name, p.film, p.status].join(" ")).join(" ");
+      const pillText = Object.values(c.cells || {}).flat().map(p => [
+        p.id, p.pill_id, p.device_id, p.device_key, p.name, p.film, p.status,
+        p.pretreatment, p.top_electrode, p.post_treatment, p.note, p.batch_label, p.condition, p.report,
+      ].join(" ")).join(" ");
       return [mat.report, c.id, c.pretreatment, c.cv_deposition, c.ca_protonation, c.status, pillText].join(" ").toLowerCase().includes(q);
     });
     if(!conds.length) return "";
     const batches = mat.batches || [];
+    const selS = DEVST.selectedSample;
+    const totalSamples = conds.reduce((n, c) => n + Object.values(c.cells || {}).reduce((m, ps) => m + ps.length, 0), 0);
     const rowsHtml = conds.map(c => {
       const condMeta = [c.ca_protonation, c.cv_deposition, c.pretreatment].filter(Boolean).join(" · ");
       const stTag = c.status ? `<div style="margin-top:3px">${tag(c.status, c.retired ? "gray" : statColor(c.status))}</div>` : "";
@@ -1110,30 +1144,36 @@ function batchMatrixHTML(activeDevId, q){
         const pills = (c.cells && c.cells[b.id]) || [];
         if(!pills.length) return `<td class="bm-cell"><span class="meta">—</span></td>`;
         return `<td class="bm-cell"><div class="bm-pills">${pills.map(p => {
-          const isSelMeas = !p.planned && p.in_devices && activeDevId && p.device_key === activeDevId && !DEVST.plannedPill;
-          const isSelPlan = DEVST.plannedPill && DEVST.plannedPill.report === mat.report && DEVST.plannedPill.condition === p.condition && DEVST.plannedPill.pill_id === p.pill_id;
-          const cls = ["bm-pill", "is-" + (p.status || "planned"), (isSelMeas || isSelPlan) ? "on" : ""].filter(Boolean).join(" ");
-          const dot = p.sealed ? `<span class="sdot s-green" title="Sealed"></span>` : (p.in_devices ? `<span class="sdot s-yellow" title="Measured"></span>` : "");
+          const isSel = selS
+            ? (selS.matrixReport === mat.report && selS.rowId === c.id && selS.pill_id === p.pill_id)
+            : (!p.planned && p.in_devices && activeDevId && p.device_key === activeDevId);
+          const cls = ["bm-pill", "is-" + (p.status || "planned"), isSel ? "on" : ""].filter(Boolean).join(" ");
+          const dot = p.sealed ? `<span class="sdot s-green" title="Sealed"></span>` : (p.in_devices ? `<span class="sdot s-yellow" title="Unsealed / measured"></span>` : "");
           const sub = (p.in_devices && p.total_junctions > 0)
             ? `<span class="bm-pill-sub">${p.measured_junctions}/${p.total_junctions}</span>`
-            : (p.in_devices && p.file_count > 0 ? `<span class="bm-pill-sub">${p.file_count}f</span>` : "");
-          const ttl = [p.device_id, p.status, p.batch_label, p.ca_protonation].filter(Boolean).join(" · ");
-          return `<button type="button" class="${cls}" data-bmpill="${esc(mat.report)}|${esc(p.condition)}|${esc(p.pill_id)}" aria-pressed="${isSelMeas || isSelPlan ? "true" : "false"}" title="${esc(ttl)}">${dot}<span>${esc(p.pill_id)}</span>${sub}</button>`;
+            : (p.iv_count > 0 ? `<span class="bm-pill-sub">${p.iv_count}</span>` : (p.in_devices && p.file_count > 0 ? `<span class="bm-pill-sub">${p.file_count}f</span>` : ""));
+          const ttl = [p.id || p.pill_id, p.device_id, p.status, p.batch_label, p.pretreatment, p.ca_protonation, p.cv_deposition].filter(Boolean).join(" · ");
+          return `<button type="button" class="${cls}" data-bmpill="${esc(mat.report)}|${esc(c.id)}|${esc(p.pill_id)}" aria-pressed="${isSel ? "true" : "false"}" title="${esc(ttl)}">${dot}<span>${esc(p.pill_id)}</span>${sub}</button>`;
         }).join("")}</div></td>`;
       }).join("");
+      if(isAll){
+        const rowTitle = c.ca_protonation || c.id || "Condition unknown";
+        const rowSub = c.cv_deposition || "";
+        return `<tr><td class="bm-cond"><div class="bm-cond-id">${esc(rowTitle)}</div>${rowSub ? `<div class="bm-cond-meta">${esc(rowSub)}</div>` : ""}</td>${cellsHtml}</tr>`;
+      }
       return `<tr><td class="bm-cond"><div class="bm-cond-id">${esc(c.id)}</div>${condMeta ? `<div class="bm-cond-meta">${esc(condMeta)}</div>` : ""}${stTag}</td>${cellsHtml}</tr>`;
     }).join("");
-    const pcard = (DEVST.plannedPill && DEVST.plannedPill.report === mat.report) ? plannedPillCardHTML(DEVST.plannedPill) : "";
+    const pcard = (selS && selS.matrixReport === mat.report) ? sampleCardHTML(selS) : "";
+    const headTitle = isAll
+      ? `<h2>All Samples Matrix <small>${totalSamples} samples · ${conds.length} conditions · ${batches.length} batches</small></h2>`
+      : `<h2>Batch × Condition Matrix <small><a data-go="report:${esc(mat.report)}">${esc(mat.report)}</a> · ${conds.length} conditions · ${batches.length} batches</small></h2>`;
+    const legend = isAll
+      ? `<div class="bm-legend"><span class="bm-swatch is-iv">I-V data</span><span class="bm-swatch is-made">No I-V yet</span><span class="bm-swatch is-planned">Planned</span><span><span class="sdot s-green"></span>Sealed</span><span><span class="sdot s-yellow"></span>Unsealed</span></div>`
+      : `<div class="bm-legend"><span><span class="sdot s-green"></span>Sealed</span><span><span class="sdot s-yellow"></span>Measured</span><span>${tag("planned", "gray")}</span></div>`;
+    const ths = batches.map(b => `<th>${esc(b.label)}${b.sublabel ? `<span class="bm-th-sub">${esc(b.sublabel)}</span>` : ""}</th>`).join("");
     return `<div class="bm-wrap">
-      <div class="bm-head">
-        <h2>Batch × Condition Matrix <small><a data-go="report:${esc(mat.report)}">${esc(mat.report)}</a> · ${conds.length} conditions · ${batches.length} batches</small></h2>
-        <div class="bm-legend">
-          <span><span class="sdot s-green"></span>Sealed</span>
-          <span><span class="sdot s-yellow"></span>Measured</span>
-          <span>${tag("planned", "gray")}</span>
-        </div>
-      </div>
-      <div class="bm-tbl"><table><thead><tr><th>Condition</th>${batches.map(b => `<th>${esc(b.label)}</th>`).join("")}</tr></thead><tbody>${rowsHtml}</tbody></table></div>
+      <div class="bm-head">${headTitle}${legend}</div>
+      <div class="bm-tbl"><table><thead><tr><th>Condition</th>${ths}</tr></thead><tbody>${rowsHtml}</tbody></table></div>
       ${pcard}
     </div>`;
   }).join("");
@@ -1157,7 +1197,7 @@ function labDevicesBody(focusDev){
   matrices.forEach(m => (m.conditions || []).forEach(c => Object.values(c.cells || {}).flat().forEach(p => { if(p.device_key) matrixKeys.add(p.device_key); })));
   const otherDevs = D.devices.filter(d => !matrixKeys.has(d.id));
   const switchChips = otherDevs.length
-    ? `<div class="xb-others"><span class="meta">${matrices.length ? "Other measured devices" : "Measured devices"}</span>${otherDevs.map(d => `<button type="button" class="chip ${d.id===activeId && !DEVST.plannedPill ? "on" : ""}" data-labdev="${esc(d.id)}">${esc(d.id)}${d.junction_count ? "" : ` · ${d.file_count}f`}</button>`).join("")}</div>`
+    ? `<div class="xb-others"><span class="meta">${matrices.length ? "Other measured devices" : "Measured devices"}</span>${otherDevs.map(d => `<button type="button" class="chip ${d.id===activeId && !DEVST.selectedSample ? "on" : ""}" data-labdev="${esc(d.id)}">${esc(d.id)}${d.junction_count ? "" : ` · ${d.file_count}f`}</button>`).join("")}</div>`
     : "";
   const focusBanner = focusDev ? `<div class="row" style="margin-bottom:8px"><span class="meta">Focused device: <b class="mono">${esc(focusDev)}</b></span><button type="button" class="chip" data-go="lab:devices">Show all</button></div>` : "";
   const wbHtml = activeDev ? `<div class="xb-section">${crossbarWorkbenchHTML(activeDev, { inline: true })}</div>` : "";
@@ -1245,7 +1285,7 @@ const devSel = d => { const recs = devRecs(d), have = (route.sel||[]).filter(p =
 /* junction metadata: status, flags, note. Live: data/metadata/<device>.yaml through /api/metadata. Static: this browser. */
 const JST = ["untested","ok","short","open","noisy","forming-only"], JCOL = { ok:"#bfe3cf", short:"#f4bdb3", open:"#dededa", noisy:"#f7dca4", "forming-only":"#dccbf3" };
 const DM = JSON.parse(JSON.stringify(D.dev_meta || {})); { const l = store.get("dmeta", {}); for(const dv in l) DM[dv] = Object.assign(DM[dv] || {}, l[dv]); }
-const closedS = new Set(store.get("closedS", [])); const DEVST = { group:"scope>vRange>step_icc", map:"status", closed:new Set(), log:true, logOther:false, labDev:"", plannedPill:null, hover:null, dd:"" }, RIDX = new Map(D.dev_records.map((r,i) => [r[0], i]));
+const closedS = new Set(store.get("closedS", [])); const DEVST = { group:"scope>vRange>step_icc", map:"status", closed:new Set(), log:true, logOther:false, labDev:"", selectedSample:null, hover:null, dd:"" }, RIDX = new Map(D.dev_records.map((r,i) => [r[0], i]));
 const jm = (dv, k) => (DM[dv] || {})[k] || { status:"untested", flags:[], note:"" };
 async function saveJ(dv, k, patch){
   (DM[dv] ||= {})[k] = Object.assign({}, jm(dv,k), patch); let msg = "Saved in this browser";
@@ -1299,7 +1339,7 @@ function xbPlotHTML(d){
   }
   const items = paths.map(p => ({
     path: p,
-    label: p.split("/").pop().replace(/^\d{8}-\d{6}_/, "").replace(/^[^_]*_\[/, "["),
+    label: p.split("/").pop().replace(/^(?:\d{6}|\d{8})-\d{6}_/, "").replace(/^[^_]*_\[/, "["),
     pv: (window.__RSTACK_PREVIEW || {})[p],
   }));
   const isIv = paths.some(p => /_iv\./i.test(p));
@@ -1385,24 +1425,22 @@ document.addEventListener("click", e => {
   const condRow = mat && (mat.conditions || []).find(c => c.id === condId);
   const p = condRow && Object.values(condRow.cells || {}).flat().find(x => x.pill_id === pillId);
   if(!p) return;
-  if(!p.planned && p.in_devices && devOf(p.device_key)){
+  DEVST.selectedSample = Object.assign({ matrixReport: rep, rowId: condRow.id }, p);
+  if(p.in_devices && devOf(p.device_key)){
     DEVST.labDev = p.device_key;
-    DEVST.plannedPill = null;
     DEVST.hover = null;
     route.cell = "";
     route.sel = null;
     if(route.kind === "lab" && route.id.startsWith("devices:")) route.id = "devices";
-  } else {
-    DEVST.plannedPill = Object.assign({ report: rep }, p);
   }
   renderCenter();
 });
 document.addEventListener("click", e => {
-  if(e.target.closest("[data-bmclear]")){ DEVST.plannedPill = null; renderCenter(); return; }
+  if(e.target.closest("[data-bmclear]")){ DEVST.selectedSample = null; renderCenter(); return; }
   const ld = e.target.closest("[data-labdev]");
   if(ld){
     DEVST.labDev = ld.dataset.labdev;
-    DEVST.plannedPill = null;
+    DEVST.selectedSample = null;
     DEVST.hover = null;
     route.cell = "";
     route.sel = null;

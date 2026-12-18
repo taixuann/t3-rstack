@@ -1406,8 +1406,15 @@ def _set_task(project: Path, kind: str, phase: str, goal: str, text: str, done: 
     return ""
 
 
-# raw-intake.md: YYYYMMDD-HHMMSS_instrument.mode_[device]_library.study[_r.[remarks]][_f.[flags]][_NNN].ext
-RAW_RE = re.compile(r"^(\d{8})-(\d{6})_([^_.]+)\.([^_]+)_\[(.*?)\]_(.+?)(?:_r\.\[(.*?)\])?(?:_f\.\[.*?\])?(?:_\d+)?\.\w+$")
+# raw-intake.md: YYYYMMDD-HHMMSS (or legacy DDMMYY-HHMMSS)_instrument.mode_[device]_library.study[_r.[remarks]][_f.[flags]][_NNN].ext
+RAW_RE = re.compile(r"^(\d{6}|\d{8})-(\d{6})_([^_.]+)\.([^_]+)_\[(.*?)\]_(.+?)(?:_r\.\[(.*?)\])?(?:_f\.\[.*?\])?(?:_\d+)?\.\w+$")
+
+
+def _norm_raw_date(raw_date: str) -> str:
+    """Normalize 6-digit DDMMYY or 8-digit YYYYMMDD date prefix to YYYYMMDD."""
+    if len(raw_date) == 6:
+        return f"20{raw_date[4:6]}{raw_date[2:4]}{raw_date[0:2]}"
+    return raw_date
 
 
 def _read_analyses(project: Path, out_dir: Path) -> list[dict]:
@@ -1463,7 +1470,7 @@ def _read_raw(project: Path) -> list[dict]:
             m = RAW_RE.match(f.name)
             rec = {"n": f.name, "s": f.stat().st_size}
             if m:
-                rec.update(inst=m[3], t=m[4], sm=m[5], st=m[6], c=m[7] or "", ts=f"{m[1]}-{m[2]}")
+                rec.update(inst=m[3], t=m[4], sm=m[5], st=m[6], c=m[7] or "", ts=f"{_norm_raw_date(m[1])}-{m[2]}")
             files.append(rec)
         out.append({"date": d.name, "files": files, "sealed": (d / ".intake.log").is_file()})
     return out
@@ -1831,9 +1838,11 @@ def selftest():
         assert _set_task(proj, "t", "explore", "G", "two", False) == "" and "- [ ] two" in tk.read_text()
         assert _set_task(proj, "t", "explore", "G", "missing", True) and _set_task(proj, "t", "design", "G", "one", False)
         for name, cond in (("20260924-105207_keithley-2400.dual-sweep_[a.2]_iv.dual-sweep.txt", ""), ("20260924-103615_keithley-2400.dual-sweep_[a.1]_iv.dual-sweep_r.[example].txt", "example"),
-                           ("20260924-111500_keithley-2400.dual-sweep_[a.3]_iv.dual-sweep_r.[x y]_f.[bad]_002.txt", "x y")):  # remarks, flags and a counter are optional
+                           ("20260924-111500_keithley-2400.dual-sweep_[a.3]_iv.dual-sweep_r.[x y]_f.[bad]_002.txt", "x y"),
+                           ("061026-140302_keithley-2400.dual-sweep_[a.4]_iv.dual-sweep_r.[skim]_001.txt", "skim")):  # remarks, flags and a counter are optional; 6-digit DDMMYY supported
             m = RAW_RE.match(name)
             assert m and m[5].startswith("a.") and m[6] == "iv.dual-sweep" and (m[7] or "") == cond, (name, m and m.groups())
+        assert _norm_raw_date("061026") == "20261006" and _norm_raw_date("20261205") == "20261205"
         lv = proj / "data/raw/2026-12-05/lv.txt"
         lv.write_text("LabVIEW Measurement\t\r\n***End_of_Header***\t\r\n\r\nChannels\t2\r\n***End_of_Header***\t\r\nX_Value\tU\tU1\tComment\r\n\t0.1\t5\tnote\r\n\t0.2\t6\r\n\t0.3\t7\r\n")
         pvl = preview_file(proj, "data/raw/2026-12-05/lv.txt")
@@ -2243,6 +2252,46 @@ def selftest():
             if any(tok in hdr for tok in (".ov-", ".tabs", ".tab", ".idea-", ".res-", ".wr-", ".bm-", ".xb-", ".rdrawer-", ".rb-", ".tbadge", ".rbackdrop")):
                 check_view._check_decls(check_view._split_decls(body), hdr, ov_errs)
         assert not ov_errs, ov_errs
+
+        # All-Samples Matrix when docs/reports/samples.csv exists (with 6-digit DDMMYY raw files)
+        (proj / "data/raw/2026-10-05").mkdir(parents=True, exist_ok=True)
+        (proj / "data/raw/2026-10-06").mkdir(parents=True, exist_ok=True)
+        (proj / "data/raw/2026-10-05/20261005-142100_autolab-usth.cv_[pda.q13-ito.2]_cv.deposition_r.[5cycles].txt").write_text(
+            "Potential applied (V);Time (s);WE(1).Current (A);Scan\n0;0;1e-7;1\n0.5;5;2e-7;10\n"
+        )
+        (proj / "data/raw/2026-10-05/20261005-151800_autolab-usth.ca_[pda.q13-ito.2]_ca.protonation_r.[0.25V-60s].txt").write_text(
+            "Time (s);WE(1).Potential (V);WE(1).Current (A)\n0;0.25;1e-6\n60;0.25;1e-6\n"
+        )
+        (proj / "data/raw/2026-10-06/061026-140302_keithley-2400.dual-sweep_[cu-ec-pda.q13-ito.2_r1-c1]_iv.dual-sweep_r.[skim]_001.txt").write_text(
+            "LabVIEW Measurement\n***End_of_Header***\nX_Value\tU\tI\n\t0\t1e-9\n\t1\t1e-6\n"
+        )
+        (proj / "data/raw/2026-05-12").mkdir(parents=True, exist_ok=True)
+        (proj / "data/raw/2026-05-12/20260512-100000_keithley-2400.dual-sweep_[cu-c-pda.c1-ito.1_r1-c1]_iv.dual-sweep.txt").write_text(
+            "LabVIEW Measurement\n***End_of_Header***\nX_Value\tU\tI\n\t0\t1e-9\n"
+        )
+        (proj / "docs/reports/samples.csv").write_text(
+            "sample,pretreatment,post_treatment,top_electrode,thickness_nm,roughness_nm,cycles,ca,made,note\n"
+            "q7,none,heating overnight,Cu/eC,,,5,0.25V-60s,2026-08-10,no iv yet\n"
+            "q13,none,heating overnight,Cu/eC,,,,,,\n"
+        )
+        all_data = collect(proj, proj / "dashboard/rstack.html")
+        assert len(all_data["batch_matrices"]) == 1 and all_data["batch_matrices"][0]["kind"] == "all-samples", all_data["batch_matrices"]
+        all_pills = {p["id"]: p for c in all_data["batch_matrices"][0]["conditions"] for ps in c["cells"].values() for p in ps}
+        assert all_pills["q13"]["status"] == "iv" and all_pills["q13"]["device_key"] == "q13-ito.2", all_pills["q13"]
+        assert all_pills["q7"]["status"] == "made" and all_pills["q24"]["status"] == "planned"
+        assert any(d["id"] == "c1-ito.1" for d in all_data["devices"])
+        all_html = write_dashboard(proj, proj / "dashboard/rstack-all.html").read_text()
+        for expected in (
+            "function sampleCardHTML",
+            "All Samples Matrix",
+            "DEVST.selectedSample",
+            ".bm-pill.is-iv",
+            ".bm-pill.is-made",
+            '"kind": "all-samples"',
+            '"q13-ito.2"',
+        ):
+            assert expected in all_html, expected
+        assert not check_view.core_problems(all_html), check_view.core_problems(all_html)
     print("selftest ok")
 
 
