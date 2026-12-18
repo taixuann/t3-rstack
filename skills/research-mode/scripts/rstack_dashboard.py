@@ -228,18 +228,30 @@ def _read_custom_views(project: Path, out_file: Path, out_dir: Path) -> list[dic
     return views
 
 
-JSTATUS = ("untested", "ok", "short", "open", "noisy", "forming-only")
+JSTATUS = ("untested", "ok", "short", "open", "noisy", "other")
 
 
-def _read_devices(project: Path) -> tuple[list, list, dict, list, list]:
-    """Devices, per-file junction records, per-junction metadata, samples.yaml registry, and batch matrices. Read only."""
+def _valid_junction_statuses(project: Path) -> tuple[str, ...]:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import device_browser
+    samples_cfg = device_browser.load_samples_yaml(project)
+    meta = device_browser.load_metadata(project)
+    return tuple(device_browser._parse_junction_statuses(samples_cfg, meta))
+
+
+def _read_devices(project: Path) -> tuple[list, list, dict, list, list, dict]:
+    """Devices, per-file junction records, per-junction metadata, samples.yaml registry, batch matrices, and config. Read only."""
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import device_browser
         d = device_browser.scan_project(project, preview=True)
     except Exception:
-        return [], [], {}, [], []
-    keys = ("id", "name", "substrate", "pretreatment", "film", "used_in", "rows", "cols", "dates", "studies", "file_count", "device_wide_count", "junction_count", "cells", "cell_order", "stages", "sealed")
+        return [], [], {}, [], [], {"junction_statuses": list(JSTATUS), "series_order": {}}
+    keys = (
+        "id", "name", "substrate", "pretreatment", "film", "fields", "used_in",
+        "has_crossbar", "rows", "cols", "dates", "studies", "study_counts",
+        "file_count", "device_wide_count", "junction_count", "cells", "cell_order", "stages", "sealed",
+    )
     devs = [{k: x.get(k) for k in keys} for x in d.get("devices", [])]
     recs = []
     for r in d.get("records", []):
@@ -250,7 +262,8 @@ def _read_devices(project: Path) -> tuple[list, list, dict, list, list]:
     meta = {k: (v.get("junctions") or {}) for k, v in (d.get("metadata") or {}).items()}
     registry = d.get("registry") or []
     batch_matrices = d.get("batch_matrices") or []
-    return devs, recs, meta, registry, batch_matrices
+    dev_config = d.get("config") or {"junction_statuses": list(JSTATUS), "series_order": {}}
+    return devs, recs, meta, registry, batch_matrices, dev_config
 
 
 def _save_metadata(project: Path, device: str, junctions) -> str:
@@ -258,13 +271,14 @@ def _save_metadata(project: Path, device: str, junctions) -> str:
     import re as _re
     if not isinstance(junctions, dict) or not device or len(device) > 80:
         return "bad payload"
+    valid_statuses = set(_valid_junction_statuses(project)) | set(JSTATUS)
     clean = {}
     for k, v in junctions.items():
         if not _re.fullmatch(r"r\d{1,2}-c\d{1,2}", str(k)) or not isinstance(v, dict):
             return f"bad junction {k!r}"
         st = v.get("status", "untested")
         fl = v.get("flags", [])
-        if st not in JSTATUS or not isinstance(fl, list) or not all(isinstance(x, str) and len(x) < 60 for x in fl):
+        if st not in valid_statuses or not isinstance(fl, list) or not all(isinstance(x, str) and len(x) < 60 for x in fl):
             return f"bad value for {k}"
         note = str(v.get("note", ""))[:2000]
         if st != "untested" or fl or note:
@@ -275,9 +289,22 @@ def _save_metadata(project: Path, device: str, junctions) -> str:
     return ""
 
 
-_METHOD_RE = re.compile(r"\b((?:cv|ca|eis|iv|lsv|ocp|xrd|uvvis)\.[a-z0-9-]+)\b", re.I)
+_BACKTICK_METHOD_RE = re.compile(r"`([a-z][a-z0-9-]{1,10}\.[a-z0-9-]+)`", re.I)
+_FILE_EXT_RE = re.compile(r"\.(?:md|txt|csv|tsv|dat|yaml|yml|json|py|js|html|png|svg|pdf|qmd|tex|bib)$", re.I)
 _STEP_CODE_RE = re.compile(r"^(?:\d+\.\s*)?(?:(Step\s+\d+)|(E\d+[a-z]?))\b", re.I)
 _DATE_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2})\b")
+
+
+def _extract_methods(text: str, known_studies: set[str]) -> list[str]:
+    found = set()
+    for m in _BACKTICK_METHOD_RE.finditer(text):
+        tok = m.group(1).lower()
+        if not _FILE_EXT_RE.search(tok):
+            found.add(tok)
+    for st in known_studies:
+        if _token_in_text(st, text):
+            found.add(st.lower())
+    return sorted(found)
 
 
 RES_LISTS = ("instruments", "materials", "chemicals", "substrates")
@@ -565,6 +592,18 @@ def _build_report_graph(
                 }
     all_candidate_sids = sorted(set(samples_map) | device_ids, key=len, reverse=True)
 
+    known_studies = set()
+    if isinstance(shared_samples, dict) and isinstance(shared_samples.get("library_studies"), dict):
+        known_studies.update(str(k).lower() for k in shared_samples["library_studies"].keys())
+    for rf in raw:
+        for f in rf.get("files") or []:
+            if f.get("st"):
+                known_studies.add(str(f["st"]).lower())
+    for t in res_full.get("techniques") or []:
+        if isinstance(t, dict) and t.get("id") and "." in str(t["id"]):
+            known_studies.add(str(t["id"]).lower())
+    known_studies.update(remark_methods)
+
     # Parse procedures (procedure/*.md and method/*.md)
     proc_docs = [d for d in docs if d["group"] in ("procedure", "method")]
     procedures = []
@@ -577,7 +616,7 @@ def _build_report_graph(
         proc_fm[d["rel"]] = fm
         slug = Path(d["rel"]).stem
         secs = _extract_md_sections(txt)
-        methods = sorted({m.group(1).lower() for m in _METHOD_RE.finditer(txt)})
+        methods = _extract_methods(txt, known_studies)
         raw_dates = _extract_raw_dates(txt, known_raw)
         ana_refs = _resolve_analysis_refs(txt, analysis_lookup)
         s_refs = _extract_sample_refs(txt, all_candidate_sids)
@@ -646,7 +685,7 @@ def _build_report_graph(
             dt_m = _DATE_RE.search(sec["title"])
             raw_dates = _extract_raw_dates(combined, known_raw)
             date = dt_m.group(1) if dt_m else (raw_dates[0] if raw_dates else h1_date)
-            methods = sorted({m.group(1).lower() for m in _METHOD_RE.finditer(combined)})
+            methods = _extract_methods(combined, known_studies)
             ana_refs = _resolve_analysis_refs(combined, analysis_lookup)
             s_refs = _extract_sample_refs(combined, all_candidate_sids)
             has_dev = bool(re.search(r"\bdeviat", combined, re.I)) and not bool(re.search(r"deviations?\*?\*?:\s*none\b", combined, re.I))
@@ -1476,23 +1515,53 @@ def _read_raw(project: Path) -> list[dict]:
     return out
 
 
-def _num(x):
+def _num(x, decimal="."):
     try:
-        return float(x.replace(",", ".") if x.count(",") == 1 and ";" not in x and "." not in x else x)
+        s = str(x or "").strip()
+        if not s:
+            return None
+        if decimal == ",":
+            s = s.replace(",", ".")
+        elif s.count(",") == 1 and ";" not in s and "." not in s:
+            s = s.replace(",", ".")
+        return float(s)
     except ValueError:
         return None
 
 
-def preview_file(project: Path, rel: str, max_pts: int = 250, max_cols: int = 5) -> dict:
-    """Parse a delimited text file into a downsampled column preview. Read only."""
+def preview_file(project: Path, rel: str, max_pts: int = 250, max_cols: int = 5, profiles: list | None = None) -> dict:
+    """Parse a delimited text file into a downsampled column preview using .raw-viewer profiles when present. Read only."""
     p = (project / rel).resolve()
     if project.resolve() not in p.parents or not p.is_file():
         return {"error": "path not allowed"}
     if p.suffix.lower() not in (".txt", ".csv", ".tsv", ".dat"):
         return {"error": "No preview for this file type."}
-    with p.open(encoding="utf-8-sig", errors="ignore") as f:
-        lines = [ln.rstrip("\r\n") for _, ln in zip(range(300000), f)]
-    lines = [ln for ln in lines if ln.strip()]
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import device_browser
+    if profiles is None:
+        profiles = device_browser._load_rawviewer_profiles(project)
+
+    raw_lines = device_browser._read_lines_sample(p, limit=300000)
+    lines = [ln for ln in raw_lines if ln.strip()]
+    if not lines:
+        return {"error": "empty file"}
+
+    prof = device_browser._match_profile(p, "\n".join(lines[:10]), profiles)
+    decimal = "."
+    delim = ""
+    plot_meta = {}
+    if prof is not None:
+        prof_lines = device_browser._read_lines_sample(p, encodings=prof["encoding"], limit=300000)
+        prof_lines = [ln for ln in prof_lines if ln.strip()]
+        if prof_lines:
+            lines = prof_lines
+        decimal = prof["decimal"]
+        delim = prof["delimiter"]
+        hdr_idx = max(0, prof["header_row"] - 1)
+        data_idx = max(hdr_idx + 1, prof["data_start"] - 1)
+        if hdr_idx > 0 and data_idx < len(lines):
+            lines = [lines[hdr_idx]] + lines[data_idx:]
+
     ends = [i for i, ln in enumerate(lines) if ln.startswith("***End_of_Header***")] if lines and lines[0].startswith("LabVIEW Measurement") else []
     if ends:  # LabVIEW: data starts after the last header block; first column is an empty X_Value
         grid = [ln.split("\t") for ln in lines[ends[-1] + 1:]]
@@ -1504,25 +1573,68 @@ def preview_file(project: Path, rel: str, max_pts: int = 250, max_cols: int = 5)
             lines = ["\t".join(r) for r in grid]
     if not lines:
         return {"error": "empty file"}
-    delim = max((";", "\t", ","), key=lambda d: lines[0].count(d))
+    if not delim:
+        delim = max((";", "\t", ","), key=lambda d: lines[0].count(d))
     if lines[0].count(delim) == 0:
         return {"text": lines[:40], "n_rows": len(lines), "size": p.stat().st_size}
     rows = [ln.split(delim) for ln in lines]
     width = len(rows[0])
-    has_header = any(_num(c.strip()) is None for c in rows[0])
+    has_header = any(_num(c.strip(), decimal) is None for c in rows[0])
     header = [c.strip() or f"col{i+1}" for i, c in enumerate(rows[0])] if has_header else [f"col{i+1}" for i in range(width)]
     body = [r for r in rows[1 if has_header else 0:] if len(r) == width]
-    cols = [[_num(r[i].strip()) for r in body] for i in range(width)]
+    cols = [[_num(r[i].strip(), decimal) for r in body] for i in range(width)]
     numeric = [bool(c) and sum(v is not None for v in c) >= 0.9 * len(c) for c in cols]
     step = max(1, len(body) // max_pts)
-    series = {header[i]: [c if c is None else float(f"{c:.6g}") for c in cols[i][::step]] for i in [j for j in range(width) if numeric[j]][:max_cols]}
+
+    if prof is not None:
+        h_idx = {h: i for i, h in enumerate(header)}
+        def _resolve_prof_col(cid):
+            spec = prof["columns"].get(cid) if isinstance(prof["columns"], dict) else None
+            if isinstance(spec, dict):
+                for c in [spec.get("header")] + list(spec.get("aliases") or []):
+                    if c and str(c) in h_idx:
+                        return str(c), spec
+            return (cid, {}) if cid in h_idx else ("", None)
+        px_hdr, px_spec = _resolve_prof_col(prof["plot_x"])
+        py_hdr, py_spec = ("", None)
+        for py in prof["plot_y"]:
+            py_hdr, py_spec = _resolve_prof_col(py)
+            if py_hdr:
+                break
+        if px_hdr and py_hdr:
+            plot_meta = {
+                "x": px_hdr,
+                "y": py_hdr,
+                "xLabel": device_browser._col_axis_label(px_spec, px_hdr),
+                "yLabel": device_browser._col_axis_label(py_spec, py_hdr),
+                "xQuantity": str((px_spec or {}).get("quantity") or device_browser._infer_quantity(px_hdr)),
+                "yQuantity": str((py_spec or {}).get("quantity") or device_browser._infer_quantity(py_hdr)),
+            }
+
+    keep_idxs = [j for j in range(width) if numeric[j]]
+    if plot_meta:
+        for req_hdr in (plot_meta["x"], plot_meta["y"]):
+            if req_hdr in header:
+                ri = header.index(req_hdr)
+                if ri in keep_idxs:
+                    keep_idxs.remove(ri)
+                    keep_idxs.insert(0, ri)
+    keep_idxs = keep_idxs[:max_cols]
+
+    series = {header[i]: [c if c is None else float(f"{c:.6g}") for c in cols[i][::step]] for i in keep_idxs}
     stats = {header[i]: [min(v for v in cols[i] if v is not None), max(v for v in cols[i] if v is not None)] for i in range(width) if numeric[i]}
-    return {"header": header, "numeric": numeric, "n_rows": len(body), "size": p.stat().st_size,
-            "head": body[:12], "series": series, "range": stats}
+    out = {"header": header, "numeric": numeric, "n_rows": len(body), "size": p.stat().st_size,
+           "head": body[:12], "series": series, "range": stats}
+    if plot_meta:
+        out["plot"] = plot_meta
+    return out
 
 
 def _write_previews(project: Path, out_dir: Path, data: dict) -> None:
     """One JS bundle per raw date plus one for tables, rebuilt only when a source file is newer."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import device_browser
+    profiles = device_browser._load_rawviewer_profiles(project)
     root = out_dir / ASSET_DIR / "preview"
     root.mkdir(parents=True, exist_ok=True)
     groups = {d["date"]: [f"data/raw/{d['date']}/{f['n']}" for f in d["files"]] for d in data["raw"]}
@@ -1532,7 +1644,7 @@ def _write_previews(project: Path, out_dir: Path, data: dict) -> None:
         newest = max(((project / r).stat().st_mtime for r in rels), default=0)
         if js.exists() and js.stat().st_mtime >= newest:
             continue
-        body = json.dumps({r: preview_file(project, r) for r in rels}, ensure_ascii=False)
+        body = json.dumps({r: preview_file(project, r, profiles=profiles) for r in rels}, ensure_ascii=False)
         js.write_text("window.__RSTACK_PREVIEW=Object.assign(window.__RSTACK_PREVIEW||{}," + body + ");", encoding="utf-8")
 
 
@@ -1546,7 +1658,7 @@ def collect(project: Path, out_file: Path) -> dict:
     reports_dir = project / "docs/reports"
     papers_dir = project / "docs/literature-review/papers"
     inputs_dir = project / "docs/inputs"
-    devices, dev_records, dev_meta, device_registry, batch_matrices = _read_devices(project)
+    devices, dev_records, dev_meta, device_registry, batch_matrices, dev_config = _read_devices(project)
     runs = _read_runs(project, out_dir)
     analyses = _read_analyses(project, out_dir)
     raw = _read_raw(project)
@@ -1602,6 +1714,7 @@ def collect(project: Path, out_file: Path) -> dict:
         "figures": _read_figures(project, out_dir, prov_map),
         "flags": flags,
         "devices": devices,
+        "device_config": dev_config,
         "device_registry": device_registry,
         "batch_matrices": batch_matrices,
         "reports": reports,
@@ -1675,8 +1788,8 @@ def _with_banner(body: bytes, errors: list[str]) -> bytes:
 
 def _with_update_button(body: bytes) -> bytes:
     """Served pages only: one click reloads, and a reload rebuilds from the current files."""
-    btn = (b'<button onclick="location.reload()" title="Rebuild from the current files" style="position:fixed;top:8px;right:8px;z-index:99998;'
-           b'padding:4px 12px;font:13px system-ui;cursor:pointer;border:1px solid #888;border-radius:4px;background:#fff">Update</button>')
+    btn = (b'<button onclick="location.reload()" title="Rebuild from the current files" style="position:fixed;bottom:14px;right:14px;z-index:99998;'
+           b'padding:6px 12px;font:13px system-ui;cursor:pointer;border:1px solid rgba(0,0,0,.22);border-radius:6px;background:#fff;color:#000">Update</button>')
     return re.sub(rb"(<body[^>]*>)", lambda m: m.group(1) + btn, body, count=1) if b"<body" in body else btn + body
 
 
@@ -2190,30 +2303,30 @@ def selftest():
         assert enr["batch_matrices"] == [], enr["batch_matrices"]
         (proj / "data/raw/2026-12-01").mkdir(parents=True, exist_ok=True)
         (proj / "data/raw/2026-12-01/.intake.log").write_text("sealed\n")
-        (proj / "data/raw/2026-12-01/20261201-133500_autolab-usth.cv_[pda.q16-ito.2]_cv.deposition.txt").write_text(
-            "Potential applied (V);Time (s);WE(1).Current (A)\n0.0;0.1;1e-7\n0.5;0.2;2e-7\n"
+        (proj / "data/raw/2026-12-01/20261201-133500_inst-a.cv_[film.s16-sub.2]_cv.dep.txt").write_text(
+            "Potential applied (V);Time (s);Channel.Current (A)\n0.0;0.1;1e-7\n0.5;0.2;2e-7\n"
         )
-        (proj / "data/raw/2026-12-01/20261201-134000_keithley-2400.dual-sweep_[cu-ec-pda.q16-ito.2_r2-c3]_iv.dual-sweep_r.[skim]_001.txt").write_text(
+        (proj / "data/raw/2026-12-01/20261201-134000_smu-1.dual-sweep_[top-film.s16-sub.2_r2-c3]_iv.sweep_r.[skim]_001.txt").write_text(
             "LabVIEW Measurement\n***End_of_Header***\nX_Value\tUntitled\tUntitled 1\tUntitled 2\tComment\n"
             "\t0.00\t1e-9\t0\tVoltage list: 0.00;1.00;0.00\n\t1.00\t1e-6\t1\n"
         )
         (proj / "docs/reports/samples.yaml").write_text(
             "devices:\n"
-            "  pda.q16-ito.2:\n    kind: device\n    name: PDA q16\n    used_in: [demo-q]\n"
-            "  cu-ec-pda.q16-ito.2:\n    kind: device\n    parent: pda.q16-ito.2\n    crossbar: {rows: 6, cols: 6}\n    used_in: [demo-q]\n"
+            "  film.s16-sub.2:\n    kind: device\n    name: Film s16\n    used_in: [demo-q]\n"
+            "  top-film.s16-sub.2:\n    kind: device\n    parent: film.s16-sub.2\n    crossbar: {rows: 6, cols: 6}\n    used_in: [demo-q]\n"
         )
         (rep / "samples.yaml").write_text(
             "report: demo-q\n"
             "conditions:\n"
             "  C0_anchor:\n"
-            "    devices: [pda.q16-ito.2, cu-ec-pda.q16-ito.2]\n"
+            "    devices: [film.s16-sub.2, top-film.s16-sub.2]\n"
             "    pretreatment: plasma\n"
-            "    cv_deposition: 10 cycles\n"
-            "    ca_protonation: '+0.25 V, 60 s'\n"
+            "    deposition: 10 cycles\n"
+            "    treatment: '+0.25 V, 60 s'\n"
             "    batches: ['B1 (2026-12-01)']\n"
             "  C2_120s:\n"
             "    devices: []\n"
-            "    planned_devices: [pda.q24-ito.2, pda.q26-ito.2]\n"
+            "    planned_devices: [film.s24-sub.2, film.s26-sub.2]\n"
             "    pretreatment: plasma\n"
             "    batches: ['B3 (planned)', 'B4 x2 s2s (planned)']\n"
         )
@@ -2222,11 +2335,11 @@ def selftest():
         bm0 = bm_data["batch_matrices"][0]
         assert [b["id"] for b in bm0["batches"]] == ["B1", "B3", "B4"], bm0["batches"]
         c0_pill = bm0["conditions"][0]["cells"]["B1"][0]
-        assert c0_pill["pill_id"] == "q16" and c0_pill["sealed"] is True and c0_pill["status"] == "sealed", c0_pill
+        assert c0_pill["pill_id"] == "s16" and c0_pill["sealed"] is True and c0_pill["status"] == "sealed", c0_pill
         c2_b4 = bm0["conditions"][1]["cells"]["B4"]
-        assert [x["pill_id"] for x in c2_b4] == ["q24", "q26"] and all(x["planned"] for x in c2_b4), c2_b4
-        bm_dev = next(d for d in bm_data["devices"] if d["id"] == "q16-ito.2")
-        assert bm_dev["sealed"] is True, bm_dev
+        assert [x["pill_id"] for x in c2_b4] == ["s24", "s26"] and all(x["planned"] for x in c2_b4), c2_b4
+        bm_dev = next(d for d in bm_data["devices"] if d["id"] == "s16-sub.2")
+        assert bm_dev["sealed"] is True and bm_dev["has_crossbar"] is True, bm_dev
         bm_html = write_dashboard(proj, proj / "dashboard/rstack-bm.html").read_text()
         for expected in (
             "function batchMatrixHTML",
@@ -2240,7 +2353,7 @@ def selftest():
             'data-pin',
             "@media (max-width:1180px)",
             '"batch_matrices":',
-            '"pill_id": "q16"',
+            '"pill_id": "s16"',
         ):
             assert expected in bm_html, expected
 
@@ -2256,42 +2369,59 @@ def selftest():
                 check_view._check_decls(check_view._split_decls(body), hdr, ov_errs)
         assert not ov_errs, ov_errs
 
-        # All-Samples Matrix when docs/reports/samples.csv exists (with 6-digit DDMMYY raw files)
+        # Schema-driven All-Samples Matrix when docs/reports/samples.csv exists (with 6-digit DDMMYY raw files)
         (proj / "data/raw/2026-10-05").mkdir(parents=True, exist_ok=True)
         (proj / "data/raw/2026-10-06").mkdir(parents=True, exist_ok=True)
-        (proj / "data/raw/2026-10-05/20261005-142100_autolab-usth.cv_[pda.q13-ito.2]_cv.deposition_r.[5cycles].txt").write_text(
-            "Potential applied (V);Time (s);WE(1).Current (A);Scan\n0;0;1e-7;1\n0.5;5;2e-7;10\n"
+        (proj / "data/raw/2026-10-05/20261005-142100_inst-a.cv_[film.s13-sub.2]_cv.dep_r.[5cycles].txt").write_text(
+            "Potential applied (V);Time (s);Channel.Current (A);Scan\n0;0;1e-7;1\n0.5;5;2e-7;10\n"
         )
-        (proj / "data/raw/2026-10-05/20261005-151800_autolab-usth.ca_[pda.q13-ito.2]_ca.protonation_r.[0.25V-60s].txt").write_text(
-            "Time (s);WE(1).Potential (V);WE(1).Current (A)\n0;0.25;1e-6\n60;0.25;1e-6\n"
+        (proj / "data/raw/2026-10-05/20261005-151800_inst-a.ca_[film.s13-sub.2]_ca.treat_r.[0.25V-60s].txt").write_text(
+            "Time (s);Channel.Potential (V);Channel.Current (A)\n0;0.25;1e-6\n60;0.25;1e-6\n"
         )
-        (proj / "data/raw/2026-10-06/061026-140302_keithley-2400.dual-sweep_[cu-ec-pda.q13-ito.2_r1-c1]_iv.dual-sweep_r.[skim]_001.txt").write_text(
+        (proj / "data/raw/2026-10-06/061026-140302_smu-1.dual-sweep_[top-film.s13-sub.2_r1-c1]_iv.sweep_r.[skim]_001.txt").write_text(
             "LabVIEW Measurement\n***End_of_Header***\nX_Value\tU\tI\n\t0\t1e-9\n\t1\t1e-6\n"
         )
         (proj / "data/raw/2026-05-12").mkdir(parents=True, exist_ok=True)
-        (proj / "data/raw/2026-05-12/20260512-100000_keithley-2400.dual-sweep_[cu-c-pda.c1-ito.1_r1-c1]_iv.dual-sweep.txt").write_text(
+        (proj / "data/raw/2026-05-12/20260512-100000_smu-1.dual-sweep_[ctrl.c1-sub.1_r1-c1]_iv.sweep.txt").write_text(
             "LabVIEW Measurement\n***End_of_Header***\nX_Value\tU\tI\n\t0\t1e-9\n"
         )
+        (proj / "docs/reports/samples.yaml").write_text(
+            "matrix:\n"
+            "  id_col: sample\n"
+            "  batch_col: made\n"
+            "  row_cols: [ca, cycles]\n"
+            "  primary_studies: [iv.]\n"
+            "  fabrication_studies: [cv.dep, ca.treat]\n"
+            "  study_extractors:\n"
+            "    cycles: {study: cv.dep, column: Scan, agg: sum_max, format: '{val} cycles'}\n"
+            "    ca: {study: ca.treat, column: 'Channel.Potential (V)', time_column: 'Time (s)', agg: median_duration, format: '+{val:.2f} V, {dur} s'}\n"
+            "  value_formats:\n"
+            "    ca: {'\\+?([\\d.]+)V-(\\d+)s': '+{0} V, {1} s'}\n"
+            "    cycles: {'(\\d+)': '{0} cycles'}\n"
+            "devices:\n"
+            "  film.s13-sub.2:\n    kind: device\n    name: Film s13\n"
+            "  top-film.s13-sub.2:\n    kind: device\n    parent: film.s13-sub.2\n    crossbar: {rows: 6, cols: 6}\n"
+        )
         (proj / "docs/reports/samples.csv").write_text(
-            "sample,pretreatment,post_treatment,top_electrode,thickness_nm,roughness_nm,cycles,ca,made,note\n"
-            "q7,none,heating overnight,Cu/eC,,,5,0.25V-60s,2026-08-10,no iv yet\n"
-            "q13,none,heating overnight,Cu/eC,,,,,,\n"
+            "sample,pretreatment,top_electrode,cycles,ca,made,note\n"
+            "s7,none,Au,5,0.25V-60s,2026-08-10,no sweep yet\n"
+            "s13,none,Au,,,,\n"
         )
         all_data = collect(proj, proj / "dashboard/rstack.html")
         assert len(all_data["batch_matrices"]) == 1 and all_data["batch_matrices"][0]["kind"] == "all-samples", all_data["batch_matrices"]
         all_pills = {p["id"]: p for c in all_data["batch_matrices"][0]["conditions"] for ps in c["cells"].values() for p in ps}
-        assert all_pills["q13"]["status"] == "iv" and all_pills["q13"]["device_key"] == "q13-ito.2", all_pills["q13"]
-        assert all_pills["q7"]["status"] == "made" and all_pills["q24"]["status"] == "planned"
-        assert any(d["id"] == "c1-ito.1" for d in all_data["devices"])
+        assert all_pills["s13"]["status"] == "measured" and all_pills["s13"]["device_key"] == "s13-sub.2", all_pills["s13"]
+        assert all_pills["s7"]["status"] == "made" and all_pills["s24"]["status"] == "planned"
+        assert any(d["id"] == "c1-sub.1" for d in all_data["devices"])
         all_html = write_dashboard(proj, proj / "dashboard/rstack-all.html").read_text()
         for expected in (
             "function sampleCardHTML",
             "All Samples Matrix",
             "DEVST.selectedSample",
-            ".bm-pill.is-iv",
+            ".bm-pill.is-measured",
             ".bm-pill.is-made",
             '"kind": "all-samples"',
-            '"q13-ito.2"',
+            '"s13-sub.2"',
         ):
             assert expected in all_html, expected
         assert not check_view.core_problems(all_html), check_view.core_problems(all_html)

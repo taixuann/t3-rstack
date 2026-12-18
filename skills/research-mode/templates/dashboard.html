@@ -24,6 +24,20 @@
   --gray:#3a3a3a; --green:#24493a; --yellow:#5a4a1c; --red:#5e2b27; --blue:#26405a; --purple:#3f3158; --orange:#5e3e1e; --pink:#58304a; --brown:#4a3a32;
   --ok:#4fd1a5; --warn:#e6a23c; --bad:#ff7b6b;
 }}
+html[data-theme="light"]{
+  --bg:#fff; --side:#f6f6f4; --ink:#000; --ink2:rgba(0,0,0,.64); --ink3:rgba(0,0,0,.42);
+  --line:rgba(0,0,0,.1); --line2:rgba(0,0,0,.22); --hover:rgba(0,0,0,.055); --sel:rgba(0,0,0,.09); --row:rgba(0,0,0,.03);
+  --callout:#f3f3f1; --ring:0 0 0 1px rgba(0,0,0,.14); --shade:rgba(0,0,0,.2);
+  --gray:#e6e6e3; --green:#d9ecdc; --yellow:#fbecc4; --red:#fadbd5; --blue:#d6e6f2; --purple:#e8e0f0; --orange:#f9dfc8; --pink:#f6e0ea; --brown:#eadfd9;
+  --ok:#0b7a52; --warn:#a86a00; --bad:#c0392b;
+}
+html[data-theme="dark"]{
+  --bg:#141414; --side:#1b1b1b; --ink:#fff; --ink2:rgba(255,255,255,.68); --ink3:rgba(255,255,255,.42);
+  --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.24); --hover:rgba(255,255,255,.07); --sel:rgba(255,255,255,.11); --row:rgba(255,255,255,.035);
+  --callout:#222; --ring:0 0 0 1px rgba(255,255,255,.16); --shade:rgba(255,255,255,.26);
+  --gray:#3a3a3a; --green:#24493a; --yellow:#5a4a1c; --red:#5e2b27; --blue:#26405a; --purple:#3f3158; --orange:#5e3e1e; --pink:#58304a; --brown:#4a3a32;
+  --ok:#4fd1a5; --warn:#e6a23c; --bad:#ff7b6b;
+}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
@@ -78,7 +92,7 @@ button.crumb{cursor:pointer} button.crumb:hover{background:var(--hover);text-dec
 .clk{cursor:pointer}
 .rowlink{color:inherit;text-decoration:none} .rowlink:hover{text-decoration:underline}
 .sep{color:var(--ink2)} .grow{flex:1}
-.ghost{border:0;background:none;border-radius:4px;padding:4px 6px;color:var(--ink);display:inline-flex} .ghost:hover{background:var(--hover)}
+.ghost{border:0;background:none;border-radius:4px;padding:4px 6px;color:var(--ink);display:inline-flex} .ghost:hover{background:var(--hover)} .ghost.on{background:var(--sel)}
 .page{max-width:960px;margin:0 auto;padding:30px 48px 140px}
 .pageicon{width:52px;height:52px;margin:0 0 14px;border:1.5px solid var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center}
 .pageicon .i{width:28px;height:28px}
@@ -115,7 +129,7 @@ h3{margin:20px 0 6px;font-size:15px;font-weight:700}
 .cb::after{content:"";position:absolute;inset:-4px}
 .tt{border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
 .todo.clk{cursor:pointer;border-radius:4px;padding:3px 6px;margin:0 -6px} .todo.clk:hover,.todo.sel{background:var(--hover)}
-.fbtn{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 8px 0 10px;border:0;border-radius:6px;background:var(--side);font-size:13px;color:var(--ink)} .fbtn:hover{background:var(--hover)} .fbtn b{font-weight:650} .fbtn .dn{width:13px;height:13px;transform:rotate(90deg);opacity:.6} .dd{position:relative} .ddm{position:absolute;z-index:20;top:30px;left:0;min-width:min(270px,88cqi);max-width:min(360px,94cqi);padding:4px;background:var(--bg);border:0;border-radius:8px;box-shadow:var(--ring)} .ddi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;border-radius:5px;font-size:13.5px;color:var(--ink);border:0;background:none} .ddi:hover{background:var(--hover)} .ddi.on{font-weight:650} .ddi .ck{width:16px;height:16px;display:inline-flex} .ddi .ck .i{width:14px;height:14px} .fk{min-width:44px} .frows{display:flex;flex-direction:column;margin:0 0 6px} .frow{display:grid;grid-template-columns:48px 112px 62px minmax(0,1fr) auto 26px;align-items:center;gap:8px;min-height:32px;padding:2px 6px;border-radius:5px;cursor:pointer;font-size:13.5px} .frow:hover{background:var(--hover)} .frow.on{background:var(--sel)} @container (max-width:640px){.frow{grid-template-columns:44px auto minmax(0,1fr) 26px;row-gap:2px;padding:6px}.frow .fc,.frow .fr{grid-column:2/-2}} .frow .fck{display:inline-flex;align-items:center;gap:5px} .frow .cb{width:16px;height:16px;margin:0;border-width:1.4px;border-radius:4px} .frow .cb .i{width:12px;height:12px} .frow .sw{margin:0;width:8px;height:8px} .frow .fc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .frow .fr{display:inline-flex;gap:4px;flex-wrap:wrap} .frow .fo{opacity:.35} .frow:hover .fo{opacity:1} .grp{margin:2px 0} .grp>summary{gap:8px;padding:5px 4px;font-weight:600;border-radius:5px} .grp>summary:hover{background:var(--hover)} .grp .gt{font-size:14px;font-weight:650;color:var(--ink)} .grp .gn{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums} .grp>summary .i.chev{width:14px;height:14px;opacity:.6} .grp .kids{margin:0 0 4px 9px;padding-left:10px;border-left:1px solid var(--line)} .grp>.frows{margin-left:9px;padding-left:10px;border-left:1px solid var(--line)} .ovb{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:0;border-radius:6px;background:var(--side);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap} .ovb:hover{background:var(--hover)} .ovb .i{width:14px;height:14px} .grp>summary .ovb{margin-left:auto} .ovb.quiet{background:transparent;color:var(--ink2);height:24px;font-size:12.5px;padding:0 8px} .grp>summary:hover .ovb.quiet,.ovb.quiet:hover,.ovb.quiet:focus-visible{background:var(--callout);color:var(--ink)} .ovstate{display:inline-flex;align-items:center;gap:3px;margin-right:6px} .ovstate .sw{margin:0 1px 0 0} .xsec>summary,.jcard>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 2px;list-style:none} .xsec>summary::-webkit-details-marker,.jcard>summary::-webkit-details-marker{display:none} .xsec>summary .gt{font-weight:650;font-size:17px;color:var(--ink)} .jcard>summary .gt{font-weight:650;font-size:14px;color:var(--ink)} details[open]>summary .chev{transform:rotate(90deg)} .xsec{margin:10px 0 18px} .xtop{margin-top:8px} .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline} .legend2{margin-top:8px;gap:12px;font-size:12px;color:var(--ink2)} .jcard{margin:12px 0 8px;padding:12px 14px;border-radius:8px;background:var(--side);border:0} .fl{display:block;margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--ink)} .fld{width:100%;border:0;border-radius:6px;padding:7px 9px;background:var(--bg);color:var(--ink)} .fld.sm{width:auto;padding:4px 8px} .fbar{margin:8px 0;align-items:center} .grp{margin:6px 0} .grp>summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 2px;list-style:none} .grp>summary::-webkit-details-marker{display:none} .grp .gt{font-weight:600;color:var(--ink)} .grp .kids{margin-left:14px} .btn.sm{padding:2px 10px;height:24px;font-size:12px;margin-left:auto} .grow{flex:1} .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 22px} .dcard{display:flex;gap:14px;align-items:center;padding:12px;border-radius:8px;background:var(--side);cursor:pointer;border:0} .dcard:hover{background:var(--hover)} .dcard.sel{background:var(--sel)} .dmini{flex:none;width:74px} .mini{width:100%;height:auto;display:block} .mini rect{cursor:pointer} .mini rect:hover{stroke:var(--ink);stroke-width:1.5} .dtxt{display:flex;flex-direction:column;gap:2px;min-width:0} .dtxt b{color:var(--ink);font-size:15px} .sib{margin:0 0 14px;flex-wrap:wrap} .xtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px;align-items:start;margin:4px 0 24px} .xb{width:100%;max-width:300px;height:auto;display:block} .xcell{cursor:pointer} .xcell:hover rect{stroke:var(--ink);stroke-width:2} .xcell:focus{outline:none} .xcell:focus rect{stroke:var(--ink);stroke-width:2.8}
+.fbtn{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 8px 0 10px;border:0;border-radius:6px;background:var(--side);font-size:13px;color:var(--ink)} .fbtn:hover{background:var(--hover)} .fbtn b{font-weight:650} .fbtn .dn{width:13px;height:13px;transform:rotate(90deg);opacity:.6} .dd{position:relative} .ddm{position:absolute;z-index:20;top:30px;left:0;min-width:min(270px,88cqi);max-width:min(360px,94cqi);padding:4px;background:var(--bg);border:0;border-radius:8px;box-shadow:var(--ring)} .ddi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;border-radius:5px;font-size:13.5px;color:var(--ink);border:0;background:none} .ddi:hover{background:var(--hover)} .ddi.on{font-weight:650} .ddi .ck{width:16px;height:16px;display:inline-flex} .ddi .ck .i{width:14px;height:14px} .fk{min-width:44px} .frows{display:flex;flex-direction:column;margin:0 0 6px} .frow{display:grid;grid-template-columns:48px 112px 62px minmax(0,1fr) auto var(--frow-act,26px);align-items:center;gap:8px;min-height:32px;padding:2px 6px;border-radius:5px;cursor:pointer;font-size:13.5px} .frow:hover{background:var(--hover)} .frow.on{background:var(--sel)} @container (max-width:640px){.frow{grid-template-columns:44px auto minmax(0,1fr) var(--frow-act,26px);row-gap:2px;padding:6px}.frow .fc,.frow .fr{grid-column:2/-2}} .frow .fck{display:inline-flex;align-items:center;gap:5px} .frow .cb{width:16px;height:16px;margin:0;border-width:1.4px;border-radius:4px} .frow .cb .i{width:12px;height:12px} .frow .sw{margin:0;width:8px;height:8px} .frow .fc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .frow .fr{display:inline-flex;gap:4px;flex-wrap:wrap} .frow .fo{opacity:.35} .frow:hover .fo{opacity:1} .grp{margin:2px 0} .grp>summary{gap:8px;padding:5px 4px;font-weight:600;border-radius:5px} .grp>summary:hover{background:var(--hover)} .grp .gt{font-size:14px;font-weight:650;color:var(--ink)} .grp .gn{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums} .grp>summary .i.chev{width:14px;height:14px;opacity:.6} .grp .kids{margin:0 0 4px 9px;padding-left:10px;border-left:1px solid var(--line)} .grp>.frows{margin-left:9px;padding-left:10px;border-left:1px solid var(--line)} .ovb{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:0;border-radius:6px;background:var(--side);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap} .ovb:hover{background:var(--hover)} .ovb .i{width:14px;height:14px} .grp>summary .ovb{margin-left:auto} .ovb.quiet{background:transparent;color:var(--ink2);height:24px;font-size:12.5px;padding:0 8px} .grp>summary:hover .ovb.quiet,.ovb.quiet:hover,.ovb.quiet:focus-visible{background:var(--callout);color:var(--ink)} .ovstate{display:inline-flex;align-items:center;gap:3px;margin-right:6px} .ovstate .sw{margin:0 1px 0 0} .xsec>summary,.jcard>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 2px;list-style:none} .xsec>summary::-webkit-details-marker,.jcard>summary::-webkit-details-marker{display:none} .xsec>summary .gt{font-weight:650;font-size:17px;color:var(--ink)} .jcard>summary .gt{font-weight:650;font-size:14px;color:var(--ink)} details[open]>summary .chev{transform:rotate(90deg)} .xsec{margin:10px 0 18px} .xtop{margin-top:8px} .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline} .legend2{margin-top:8px;gap:12px;font-size:12px;color:var(--ink2)} .jcard{margin:12px 0 8px;padding:12px 14px;border-radius:8px;background:var(--side);border:0} .fl{display:block;margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--ink)} .fld{width:100%;border:0;border-radius:6px;padding:7px 9px;background:var(--bg);color:var(--ink)} .fld.sm{width:auto;padding:4px 8px} .fbar{margin:8px 0;align-items:center} .grp{margin:6px 0} .grp>summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 2px;list-style:none} .grp>summary::-webkit-details-marker{display:none} .grp .gt{font-weight:600;color:var(--ink)} .grp .kids{margin-left:14px} .btn.sm{padding:2px 10px;height:24px;font-size:12px;margin-left:auto} .grow{flex:1} .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 22px} .dcard{display:flex;gap:14px;align-items:center;padding:12px;border-radius:8px;background:var(--side);cursor:pointer;border:0;min-width:0} .dcard:hover{background:var(--hover)} .dcard.sel{background:var(--sel)} .dmini{flex:none;width:74px} .mini{width:100%;height:auto;display:block} .mini rect{cursor:pointer} .mini rect:hover{stroke:var(--ink);stroke-width:1.5} .dtxt{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere} .dtxt b{color:var(--ink);font-size:15px} .sib{margin:0 0 14px;flex-wrap:wrap} .xtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px;align-items:start;margin:4px 0 24px} .xb{width:100%;max-width:300px;height:auto;display:block} .xcell{cursor:pointer} .xcell:hover rect{stroke:var(--ink);stroke-width:2} .xcell:focus{outline:none} .xcell:focus rect{stroke:var(--ink);stroke-width:2.8}
 .xbar{display:grid;gap:5px;margin:12px 0;max-width:520px} .cell{height:40px;border-radius:4px;border:0;background:var(--hover);font-size:12px;color:var(--ink)} .cell:hover{background:var(--sel)} .cell.sel{outline:2px solid var(--ink);outline-offset:1px}
 .scrolled>.phead{box-shadow:var(--ring)}
 .plot{margin-top:4px} .plot svg{width:100%;height:auto;display:block;background:#fff;border-radius:6px;font-family:Arial,Helvetica,sans-serif}
@@ -163,11 +177,12 @@ summary:hover{background:var(--hover)} details>.kids{padding:2px 0 10px 26px}
 pre.code{margin:0;padding:12px 14px;background:var(--callout);border-radius:6px;overflow:auto;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
 
 /* Database views */
-.dbhead{display:flex;align-items:center;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 12px}
+.dbhead{display:flex;align-items:center;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 12px;max-width:100%}
 .tabs{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
-.vtab,.tab{border:0;background:none;padding:7px 10px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px;font-weight:500;display:inline-flex;gap:7px;align-items:center;white-space:nowrap} .vtab.on,.tab.on{color:var(--ink);border-color:var(--ink);font-weight:650} .vtab:hover,.tab:hover{background:var(--hover)}
+.vtab,.tab{border:0;background:none;padding:7px 10px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px;font-weight:500;display:inline-flex;gap:7px;align-items:center;white-space:nowrap;max-width:100%;min-width:0} .vtab.on,.tab.on{color:var(--ink);border-color:var(--ink);font-weight:650} .vtab:hover,.tab:hover{background:var(--hover)}
+@container (max-width:760px){.dbhead.tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}.dbhead.tabs::-webkit-scrollbar{display:none}.vtab,.tab{flex:0 0 auto}.vtab span:not(.meta),.tab span:not(.meta){max-width:24ch;overflow:hidden;text-overflow:ellipsis}}
 .tab-panel{min-width:0}
-.tbl{overflow:auto;max-height:64vh;border-radius:6px}
+.tbl{overflow:auto;max-height:64vh;border-radius:6px;max-width:100%;-webkit-overflow-scrolling:touch}
 .tbl:focus-visible{outline-offset:-2px}
 /* Tables with a few key columns fit the page instead of scrolling: the minor columns fold into the first cell as small lines, in two steps as the page narrows. */
 .sub1,.sub2{display:none}
@@ -200,7 +215,8 @@ iframe.view{width:100%;height:calc(100vh - 46px);border:0;background:var(--bg);d
 /* Panel 3: details */
 .right{overflow:auto;min-width:0;background:var(--bg)}
 .right .phead{background:var(--bg)}
-.rbody{padding:4px 16px 60px;font-size:14px}
+.rbody{padding:4px 16px 60px;font-size:14px;min-width:0;overflow-wrap:anywhere}
+.rbody .mono,.rbody code,.ov-card code{overflow-wrap:anywhere;word-break:break-word}
 .rbody h2{margin:22px 0 8px;font-size:13px;line-height:1.55;font-weight:700;letter-spacing:0;display:block}
 .lineage{list-style:none;margin:6px 0 0 6px;padding:0 0 0 16px;border-left:2px solid var(--ink)}
 .lineage li{position:relative;padding:0 0 16px 4px}
@@ -215,29 +231,33 @@ textarea{width:100%;min-height:76px;border:0;border-radius:6px;background:var(--
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:var(--ink2)} dd{margin:0;word-break:break-all;font-weight:500}
 .ov-sub{margin:16px 0 6px;font-size:14.5px;font-weight:700;color:var(--ink);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .ov-sub small{font-size:12.5px;font-weight:400;color:var(--ink2)}
-.ov-list{display:grid;gap:8px;margin:4px 0 12px}
-.ov-card{padding:10px 12px;border-radius:8px;background:var(--callout)}
+.ov-list{display:grid;gap:8px;margin:4px 0 12px;min-width:0}
+.ov-list>*{min-width:0}
+.ov-card{padding:10px 12px;border-radius:8px;background:var(--callout);min-width:0;max-width:100%;overflow-wrap:anywhere}
 .ov-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
 .ov-ex{margin:2px 0 4px;padding-left:10px;border-left:1px solid var(--line);display:grid;gap:4px;font-size:13px}
 .ov-sl{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:13.5px}
 .ov-aim{margin:12px 0 4px;max-width:70ch;color:var(--ink);font-size:15.5px;line-height:1.55}
 .ov-cats{margin-top:4px;font-size:13px;color:var(--ink2)}
 .ov-act{margin-top:10px}
-.ov-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:8px;background:var(--side);box-shadow:none;text-decoration:none;color:var(--ink);text-align:left;border:0}
+.ov-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:8px;background:var(--side);box-shadow:none;text-decoration:none;color:var(--ink);text-align:left;border:0;min-width:0}
 .ov-row:hover{background:var(--hover);box-shadow:none}
 .ov-row-main{flex:1;min-width:0;display:grid;gap:2px}
 .ov-row-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ov-row-sub{font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ov-row-meta{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap}
-.idea-card{padding:14px 16px;border-radius:8px;background:var(--side);box-shadow:none;display:grid;gap:10px}
-.idea-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.idea-hyp{display:grid;gap:8px;padding-top:8px;border-top:0}
-.idea-hyp-row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;font-size:13.5px}
+.idea-card{padding:14px 16px;border-radius:8px;background:var(--side);box-shadow:none;display:grid;gap:10px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.idea-card>*{min-width:0}
+.idea-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.idea-head>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.idea-hyp{display:grid;gap:8px;padding-top:8px;border-top:0;min-width:0}
+.idea-hyp-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:13.5px;min-width:0}
+.idea-hyp-row>*{min-width:0;overflow-wrap:anywhere}
 .res-sec{margin:18px 0 10px}
 .res-list{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px}
 .wr-ov-item{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-right:8px}
 .wr-list{display:grid;gap:14px;margin:8px 0 20px}
-.wr-card{padding:14px 16px;border-radius:8px;background:var(--side);box-shadow:none;display:grid;gap:10px}
+.wr-card{padding:14px 16px;border-radius:8px;background:var(--side);box-shadow:none;display:grid;gap:10px;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .wr-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .wr-title{font-size:16px;font-weight:700;color:var(--ink)}
 .wr-work{font-size:15px;font-weight:600;color:var(--ink)}
@@ -269,12 +289,16 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
 .bm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .bm-head h2{margin:0}
 .bm-legend{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
-.bm-tbl{overflow-x:auto;max-width:100%;border:0;border-radius:8px;background:var(--bg)}
-.bm-tbl table{width:100%;border-collapse:collapse;font-size:13.5px}
-.bm-tbl th{background:var(--side);padding:8px 10px;border-bottom:0;white-space:nowrap;vertical-align:top}
+.bm-tbl{overflow:auto;max-width:100%;max-height:min(68vh,620px);border:0;border-radius:8px;background:var(--bg);box-shadow:var(--ring)}
+.bm-tbl table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+.bm-tbl thead th{position:sticky;top:0;z-index:2;background:var(--side);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+.bm-tbl thead th.bm-cond{left:0;z-index:4;border-right:1px solid var(--line)}
 .bm-th-sub{display:block;font-size:11.5px;font-weight:400;color:var(--ink2);font-family:var(--mono);margin-top:2px}
-.bm-tbl td{padding:8px 10px;border-bottom:0;vertical-align:middle}
+.bm-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bm-tbl tbody tr:last-child td{border-bottom:0}
 .bm-tbl tbody tr:hover td{background:var(--row)}
+.bm-tbl tbody td.bm-cond{position:sticky;left:0;z-index:1;background:var(--bg);border-right:1px solid var(--line)}
+.bm-tbl tbody tr:hover td.bm-cond{background:var(--side)}
 .bm-cond{min-width:150px}
 .bm-cond-id{font-weight:700;color:var(--ink);font-family:var(--mono);font-size:12.5px}
 .bm-cond-meta{font-size:12px;color:var(--ink2);margin-top:2px}
@@ -289,7 +313,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
 .bm-pill.on{box-shadow:0 0 0 2px var(--ink);font-weight:700;color:var(--ink)}
 .bm-pill-sub{font-size:11px;font-weight:400;color:var(--ink2)}
 .bm-swatch{display:inline-flex;align-items:center;border:0;border-radius:4px;padding:2px 7px;font-size:11.5px;font-weight:600;color:var(--ink)}
-.bm-swatch.is-iv{background:var(--green)}
+.bm-swatch.is-iv,.bm-swatch.is-measured{background:var(--green)}
 .bm-swatch.is-made{background:var(--blue)}
 .bm-swatch.is-planned{background:var(--callout);color:var(--ink2);font-weight:500}
 .bm-pcard{margin:12px 0 18px;padding:14px 16px;border:0;border-radius:8px;background:var(--callout);display:grid;gap:10px;min-width:0;max-width:100%}
@@ -333,6 +357,25 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
 .rb-gate{margin-top:18px;padding-top:4px;border-top:0}
 .rbackdrop{display:none;position:fixed;inset:0;z-index:34;background:var(--shade)}
 
+/* Settings popover & density mode */
+.set-pop{position:fixed;top:50px;right:12px;z-index:45;width:min(310px,calc(100vw - 24px));max-height:calc(100vh - 68px);overflow:auto;background:var(--bg);color:var(--ink);border-radius:8px;box-shadow:var(--ring);padding:12px 14px;display:grid;gap:12px}
+.set-pop[hidden]{display:none}
+.set-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
+.set-row{display:grid;gap:6px}
+.set-lbl{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.set-opts{display:flex;flex-wrap:wrap;gap:6px}
+.set-opts .chip{flex:1;justify-content:center}
+html[data-density="compact"] .page{padding:20px 32px 100px}
+html[data-density="compact"] .bm-tbl thead th,html[data-density="compact"] .bm-tbl td{padding:5px 8px}
+html[data-density="compact"] th,html[data-density="compact"] td{padding:5px 8px}
+html[data-density="compact"] .bm-pill{padding:2px 7px;min-height:24px;font-size:12px}
+html[data-density="compact"] .item{min-height:26px;padding:2px 8px 2px calc(8px + var(--d,0)*18px)}
+html[data-density="compact"] .frow{min-height:28px;padding:1px 6px}
+html[data-density="compact"] .idea-card,html[data-density="compact"] .wr-card,html[data-density="compact"] .bm-pcard{padding:10px 12px}
+@media (max-width:1000px),(pointer:coarse){
+  html[data-density="compact"] .item,html[data-density="compact"] .bm-pill,html[data-density="compact"] .frow{min-height:44px}
+}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:1180px){
   .app{grid-template-columns:var(--lw,252px) auto minmax(0,1fr)}
@@ -348,16 +391,18 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
   .phead .far{display:none} .phead .crumb.cur{flex:1 1 auto;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}
 }
 @media (max-width:1000px),(pointer:coarse){
-  .item,.todo.clk,.srch,.chip,.fbtn,.ovb,.vtab,.tab,.ov-row,.tag.opt,.btn,.axsel select,.proc-sample,.rc-resize,.bm-pill,.rdrawer-btn,.rdrawer-tab{min-height:44px} .btn.sm{height:44px}
+  .item,.todo.clk,.srch,.chip,.fbtn,.ovb,.vtab,.tab,.ov-row,.tag.opt,.btn,.axsel select,.proc-sample,.bm-pill,.rdrawer-btn,.rdrawer-tab,.frow{min-height:44px} .frows{--frow-act:44px} .btn.sm{height:44px}
+  .rc-resize{position:relative;height:14px;min-height:14px} .rc-resize::before{content:"";position:absolute;inset:-15px 0}
   .demo a{display:inline-block;padding:14px 0;margin:-14px 0} /* a 44px target that leaves the one-line banner as tall as before */
   .ghost,.crumb{min-width:44px;min-height:44px;justify-content:center;align-items:center}
   .pv a,.pv .clk,.lk,.ov-card a[data-go],.wr-card a[data-go]{display:inline-flex;align-items:center;min-height:44px} button.sec{min-height:44px}
-  .cb::after{inset:-14px} .todo.clk{align-items:center} .cb{margin-top:0}
+  .cb::after{inset:-14px} .frow .cb::after{inset:-10px -6px} .todo.clk{align-items:center} .cb{margin-top:0}
   summary{min-height:44px} .rowlink{display:block;min-height:44px}
   td a:not(.rowlink){display:inline-block;padding:15px 0}
   .tt{display:block;flex:1;min-height:44px;padding:10px 0} .phead .clk{display:inline-flex;align-items:center;min-height:44px} .crumb.cur{line-height:44px} .pv a,.chip{min-width:44px;justify-content:center}
 }
-@media (max-width:600px){.phead .clk{display:none} .center .phead{gap:4px;padding:0 8px} .ov-row{flex-wrap:wrap} .idea-hyp-row{grid-template-columns:1fr;gap:4px} .proc-head{flex-direction:column;align-items:flex-start} .proc-sgrid{grid-template-columns:1fr}} /* the state is on the Overview; the crumbs need the room */
+@media (max-width:600px){.phead .clk{display:none} .center .phead{gap:4px;padding:0 8px} .ov-row{flex-wrap:wrap} .idea-hyp-row{grid-template-columns:1fr;gap:4px} .proc-head{flex-direction:column;align-items:flex-start} .proc-sgrid{grid-template-columns:1fr} .bm-cond{min-width:112px;max-width:min(160px,42vw);overflow-wrap:anywhere} .bm-tbl thead th,.bm-tbl td{padding:6px 8px} .rcstage{height:280px} .xb{max-width:340px}}
+@media (max-width:520px){.phead .crumb:not(.cur),.phead .sep{display:none}}
 </style>
 </head>
 <body>
@@ -370,6 +415,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
   <aside class="right" id="right" aria-label="Details"></aside>
 </div>
 <div class="rbackdrop" id="rbackdrop" aria-hidden="true"></div>
+<div class="set-pop" id="setPop" role="dialog" aria-label="Dashboard settings" hidden></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -403,6 +449,7 @@ const ICONS = {
   pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   expand:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
   compress:'<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
+  sliders:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
 
@@ -695,7 +742,8 @@ $("#left").addEventListener("input", e => { if(e.target.id!=="q") return; query 
 const bar = (...parts) => {
   const rc = rightDrawerCounts(), rOpen = !document.body.classList.contains("no-right");
   const lbl = typeof rightToggleLabel === "function" ? rightToggleLabel() : "Tasks";
-  return `<div class="phead"><button class="ghost" id="tgL" aria-label="Explorer" aria-controls="left" aria-expanded="${!document.body.classList.contains("no-left")}">${ic("left")}</button><button class="ghost" id="back" aria-label="Go back" title="Back">${ic("back")}</button>${parts.map((p,i)=>{const [label,to]=Array.isArray(p)?p:[p,""], far = i < parts.length-2 ? " far" : ""; return (i?`<span class="sep${i<=parts.length-2?" far":""}" aria-hidden="true">/</span>`:"")+(to?`<button class="crumb${far}" data-go="${esc(to)}" title="${esc(label)}">${esc(label)}</button>`:`<span class="crumb cur" aria-current="page" title="${esc(label)}">${esc(label)}</span>`)}).join("")}<span class="grow"></span><span class="clk" data-go="home:" title="Project state">${tag(D.state, PHASE_COLOR[D.state]||"gray")}</span><button type="button" class="rdrawer-btn${rOpen?" on":""}" id="tgR" aria-label="Toggle right panel" aria-controls="right" aria-expanded="${rOpen}">${ic("right")}<span>${esc(lbl)}</span>${rc.needsTotal>0?`<span class="rdrawer-dot" aria-hidden="true"></span>`:""}<span class="tbadge${rc.needsTotal>0?" warn":""}">${rc.total}</span></button></div>`;
+  const popOpen = Boolean($("#setPop") && !$("#setPop").hidden);
+  return `<div class="phead"><button class="ghost" id="tgL" aria-label="Explorer" aria-controls="left" aria-expanded="${!document.body.classList.contains("no-left")}">${ic("left")}</button><button class="ghost" id="back" aria-label="Go back" title="Back">${ic("back")}</button>${parts.map((p,i)=>{const [label,to]=Array.isArray(p)?p:[p,""], far = i < parts.length-2 ? " far" : ""; return (i?`<span class="sep${i<=parts.length-2?" far":""}" aria-hidden="true">/</span>`:"")+(to?`<button class="crumb${far}" data-go="${esc(to)}" title="${esc(label)}">${esc(label)}</button>`:`<span class="crumb cur" aria-current="page" title="${esc(label)}">${esc(label)}</span>`)}).join("")}<span class="grow"></span><span class="clk" data-go="home:" title="Project state">${tag(D.state, PHASE_COLOR[D.state]||"gray")}</span><button type="button" class="ghost${popOpen?" on":""}" id="setBtn" aria-haspopup="dialog" aria-controls="setPop" aria-expanded="${popOpen}" aria-label="Dashboard settings" title="Settings">${ic("sliders")}</button><button type="button" class="rdrawer-btn${rOpen?" on":""}" id="tgR" aria-label="Toggle right panel" aria-controls="right" aria-expanded="${rOpen}">${ic("right")}<span>${esc(lbl)}</span>${rc.needsTotal>0?`<span class="rdrawer-dot" aria-hidden="true"></span>`:""}<span class="tbadge${rc.needsTotal>0?" warn":""}">${rc.total}</span></button></div>`;
 };
 const prop = (icon, label, val) => `<div class="prop"><div class="pl">${ic(icon)}${label}</div><div class="pv">${val}</div></div>`;
 const head = (icon, title, props, small) => `<div class="pageicon">${ic(icon)}</div><h1${small?' class="small"':""}>${esc(title)}</h1><div class="props">${props}</div>`;
@@ -1095,15 +1143,19 @@ function regStatusCell(r){
 function regTable(reg, focusDev){
   if(!reg.length) return "";
   const repIds = new Set((D.reports||[]).map(x => x.name));
-  return `<h2>Devices &amp; Making Conditions <small>${reg.length}</small></h2><div class="tbl"><table><thead><tr><th>Device ID</th><th>Kind</th><th>Substrate</th><th>Pretreatment</th><th>Film &amp; Condition</th><th>Parent</th><th>Used in</th><th>Crossbar / Status</th></tr></thead><tbody>${reg.map(r => {
+  const hasParent = reg.some(r => Boolean(r.parent));
+  const hasSub = reg.some(r => Boolean(r.substrate));
+  const hasPre = reg.some(r => Boolean(r.pretreatment));
+  return `<h2>Devices &amp; Making Conditions <small>${reg.length}</small></h2><div class="tbl rt"><table><thead><tr><th>Device ID</th><th class="hid1">Kind</th>${hasSub?`<th class="hid2">Substrate</th>`:""}${hasPre?`<th class="hid2">Pretreatment</th>`:""}<th>Details &amp; Condition</th>${hasParent?`<th class="hid2">Parent</th>`:""}<th class="hid1">Used in</th><th>Status</th></tr></thead><tbody>${reg.map(r => {
     const isFocus = focusDev && (r.device_id === focusDev || r.device_key === focusDev);
     const idHtml = r.in_devices ? `<a class="mono" data-go="device:${esc(r.device_key)}"><b>${esc(r.device_id)}</b></a>` : `<b class="mono">${esc(r.device_id)}</b>`;
     const nameSub = r.name && r.name !== r.device_id ? `<div class="meta">${esc(r.name)}</div>` : "";
     const kindTag = r.kind ? tag(r.kind, r.kind==="device" ? "blue" : "gray") : "—";
-    const filmMain = r.film ? esc(r.film) : `<span class="meta">—</span>`;
+    const filmMain = r.film ? esc(r.film) : (r.fields ? Object.entries(r.fields).filter(([k]) => !["substrate","pretreatment","film"].includes(k)).slice(0,3).map(([k,v]) => `${k.replace(/_/g," ")}: ${v}`).join(" · ") : "");
     const condBits = [r.condition ? tag(r.condition, "yellow") : "", r.condition_details ? `<span class="meta">${esc(r.condition_details)}</span>` : "", r.state ? tag(r.state, "gray") : ""].filter(Boolean).join(" ");
     const usedHtml = (r.used_in||[]).map(u => repIds.has(u) ? `<button class="chip" data-go="report:${esc(u)}">${esc(u)}</button>` : tag(u, "gray")).join(" ") || `<span class="meta">—</span>`;
-    return `<tr${isFocus ? ` class="selrow" data-focus-dev="${esc(r.device_id)}"` : ""}><td>${idHtml}${isFocus ? ` ${tag("focused", "blue")}` : ""}${nameSub}</td><td>${kindTag}</td><td>${r.substrate?esc(r.substrate):`<span class="meta">—</span>`}</td><td>${r.pretreatment?esc(r.pretreatment):`<span class="meta">—</span>`}</td><td>${filmMain}${condBits?`<div style="margin-top:3px">${condBits}</div>`:""}</td><td class="mono">${r.parent?esc(r.parent):`<span class="meta">—</span>`}</td><td>${usedHtml}</td><td>${regStatusCell(r)}</td></tr>`;
+    const sub1Bits = [kindTag, ...(r.used_in||[]).slice(0,2).map(u => tag(u, "gray"))].filter(Boolean).join(" ");
+    return `<tr${isFocus ? ` class="selrow" data-focus-dev="${esc(r.device_id)}"` : ""}><td>${idHtml}${isFocus ? ` ${tag("focused", "blue")}` : ""}${nameSub}<div class="sub1 row">${sub1Bits}</div></td><td class="hid1">${kindTag}</td>${hasSub?`<td class="hid2">${r.substrate?esc(r.substrate):`<span class="meta">—</span>`}</td>`:""}${hasPre?`<td class="hid2">${r.pretreatment?esc(r.pretreatment):`<span class="meta">—</span>`}</td>`:""}<td>${filmMain?esc(filmMain):`<span class="meta">—</span>`}${condBits?`<div style="margin-top:3px">${condBits}</div>`:""}</td>${hasParent?`<td class="mono hid2">${r.parent?esc(r.parent):`<span class="meta">—</span>`}</td>`:""}<td class="hid1">${usedHtml}</td><td>${regStatusCell(r)}</td></tr>`;
   }).join("")}</tbody></table></div>`;
 }
 function sampleCardHTML(p){
@@ -1112,14 +1164,17 @@ function sampleCardHTML(p){
   const sid = p.id || p.pill_id || p.device_id || "";
   const canOpenDev = Boolean(p.in_devices && p.device_key && devOf(p.device_key));
   const hasReport = Boolean(p.report && (D.reports || []).some(r => r.name === p.report));
-  const filesTxt = p.ncv != null
-    ? `CV ${p.ncv || 0}, CA ${p.nca || 0}, I-V ${p.iv_count || 0}, other ${p.other_count || 0}`
+  const scEntries = Object.entries(p.study_counts || {});
+  const filesTxt = scEntries.length
+    ? scEntries.map(([k, v]) => `${k}: ${v}`).join(", ")
     : `${p.file_count || 0} files`;
-  const ivDatesTxt = (p.iv_days && p.iv_days.length)
-    ? p.iv_days.join(", ")
+  const datesTxt = (p.primary_days && p.primary_days.length)
+    ? p.primary_days.join(", ")
     : ((p.dates && p.dates.length) ? p.dates.join(", ") : "none");
-  const thickTxt = p.thickness_nm ? `${p.thickness_nm} nm` : "not measured";
-  const roughTxt = p.roughness_nm ? `${p.roughness_nm} nm` : "not measured";
+  const dynFields = (p.fields && p.fields.length)
+    ? p.fields.map(f => `<div><div class="meta">${esc(f.label || f.key)}</div><div>${esc(f.value || "—")}</div></div>`).join("")
+    : "";
+  const hasFilmField = (p.fields || []).some(f => f.key === "film");
   return `<div class="bm-pcard" role="region" aria-label="Sample ${esc(sid)}">
     <div class="bm-pcard-head">
       <b class="mono">${esc(sid)}</b>
@@ -1133,17 +1188,11 @@ function sampleCardHTML(p){
     </div>
     <div class="bm-pcard-grid">
       <div><div class="meta">Batch</div><div class="mono">${esc(p.batch_label || p.batch || "—")}</div></div>
-      <div><div class="meta">Pretreatment</div><div>${esc(p.pretreatment || "—")}</div></div>
-      <div><div class="meta">CV cycles</div><div>${esc(p.cv_deposition || "—")}</div></div>
-      <div><div class="meta">CA protonation</div><div>${esc(p.ca_protonation || "—")}</div></div>
-      <div><div class="meta">Post-treatment</div><div>${esc(p.post_treatment || "—")}</div></div>
-      <div><div class="meta">Top electrode</div><div>${esc(p.top_electrode || "—")}</div></div>
-      <div><div class="meta">Thickness</div><div class="mono">${esc(thickTxt)}</div></div>
-      <div><div class="meta">Roughness</div><div class="mono">${esc(roughTxt)}</div></div>
-      <div><div class="meta">Files</div><div class="mono">${esc(filesTxt)}</div></div>
-      <div><div class="meta">I-V dates</div><div class="mono">${esc(ivDatesTxt)}</div></div>
       ${p.condition ? `<div><div class="meta">Condition</div><div><b>${esc(p.condition)}</b></div></div>` : ""}
-      ${p.note != null ? `<div class="bm-pcard-wide"><div class="meta">Note</div><div>${esc(p.note || "—")}</div></div>` : (p.film ? `<div class="bm-pcard-wide"><div class="meta">Film / stack</div><div>${esc(p.film)}</div></div>` : "")}
+      ${dynFields}
+      <div><div class="meta">Files</div><div class="mono">${esc(filesTxt)}</div></div>
+      <div><div class="meta">Dates</div><div class="mono">${esc(datesTxt)}</div></div>
+      ${p.note != null ? `<div class="bm-pcard-wide"><div class="meta">Note</div><div>${esc(p.note || "—")}</div></div>` : (!hasFilmField && p.film ? `<div class="bm-pcard-wide"><div class="meta">Stack / film</div><div>${esc(p.film)}</div></div>` : "")}
     </div>
   </div>`;
 }
@@ -1156,16 +1205,18 @@ function batchMatrixHTML(activeDevId, q){
       if(!q) return true;
       const pillText = Object.values(c.cells || {}).flat().map(p => [
         p.id, p.pill_id, p.device_id, p.device_key, p.name, p.film, p.status,
-        p.pretreatment, p.top_electrode, p.post_treatment, p.note, p.batch_label, p.condition, p.report,
+        p.note, p.batch_label, p.condition, p.report,
+        ...(p.fields || []).map(f => f.label + " " + f.value),
       ].join(" ")).join(" ");
-      return [mat.report, c.id, c.pretreatment, c.cv_deposition, c.ca_protonation, c.status, pillText].join(" ").toLowerCase().includes(q);
+      const condFieldText = c.fields ? Object.values(c.fields).join(" ") : "";
+      return [mat.report, mat.title, c.id, c.label, c.sublabel, c.status, condFieldText, pillText].join(" ").toLowerCase().includes(q);
     });
     if(!conds.length) return "";
     const batches = mat.batches || [];
     const selS = DEVST.selectedSample;
     const totalSamples = conds.reduce((n, c) => n + Object.values(c.cells || {}).reduce((m, ps) => m + ps.length, 0), 0);
     const rowsHtml = conds.map(c => {
-      const condMeta = [c.ca_protonation, c.cv_deposition, c.pretreatment].filter(Boolean).join(" · ");
+      const condMeta = c.sublabel || (c.fields ? Object.values(c.fields).filter(Boolean).join(" · ") : "");
       const stTag = c.status ? `<div style="margin-top:3px">${tag(c.status, c.retired ? "gray" : statColor(c.status))}</div>` : "";
       const cellsHtml = batches.map(b => {
         const pills = (c.cells && c.cells[b.id]) || [];
@@ -1178,42 +1229,39 @@ function batchMatrixHTML(activeDevId, q){
           const dot = p.sealed ? `<span class="sdot s-green" title="Sealed"></span>` : (p.in_devices ? `<span class="sdot s-yellow" title="Unsealed / measured"></span>` : "");
           const sub = (p.in_devices && p.total_junctions > 0)
             ? `<span class="bm-pill-sub">${p.measured_junctions}/${p.total_junctions}</span>`
-            : (p.iv_count > 0 ? `<span class="bm-pill-sub">${p.iv_count}</span>` : (p.in_devices && p.file_count > 0 ? `<span class="bm-pill-sub">${p.file_count}f</span>` : ""));
-          const ttl = [p.id || p.pill_id, p.device_id, p.status, p.batch_label, p.pretreatment, p.ca_protonation, p.cv_deposition].filter(Boolean).join(" · ");
+            : (p.primary_count > 0 && p.primary_count !== p.file_count ? `<span class="bm-pill-sub">${p.primary_count}</span>` : (p.in_devices && p.file_count > 0 ? `<span class="bm-pill-sub">${p.file_count}f</span>` : ""));
+          const ttl = [p.id || p.pill_id, p.device_id, p.status, p.batch_label, ...(p.fields || []).slice(0, 3).map(f => f.value).filter(Boolean)].filter(Boolean).join(" · ");
           return `<button type="button" class="${cls}" data-bmpill="${esc(mat.report)}|${esc(c.id)}|${esc(p.pill_id)}" aria-pressed="${isSel ? "true" : "false"}" title="${esc(ttl)}">${dot}<span>${esc(p.pill_id)}</span>${sub}</button>`;
         }).join("")}</div></td>`;
       }).join("");
-      if(isAll){
-        const rowTitle = c.ca_protonation || c.id || "Condition unknown";
-        const rowSub = c.cv_deposition || "";
-        return `<tr><td class="bm-cond"><div class="bm-cond-id">${esc(rowTitle)}</div>${rowSub ? `<div class="bm-cond-meta">${esc(rowSub)}</div>` : ""}</td>${cellsHtml}</tr>`;
-      }
-      return `<tr><td class="bm-cond"><div class="bm-cond-id">${esc(c.id)}</div>${condMeta ? `<div class="bm-cond-meta">${esc(condMeta)}</div>` : ""}${stTag}</td>${cellsHtml}</tr>`;
+      const rowTitle = c.label || c.id || "Condition unknown";
+      return `<tr><td class="bm-cond"><div class="bm-cond-id">${esc(rowTitle)}</div>${condMeta ? `<div class="bm-cond-meta">${esc(condMeta)}</div>` : ""}${stTag}</td>${cellsHtml}</tr>`;
     }).join("");
     const pcard = (selS && selS.matrixReport === mat.report) ? sampleCardHTML(selS) : "";
     const headTitle = isAll
-      ? `<h2>All Samples Matrix <small>${totalSamples} samples · ${conds.length} conditions · ${batches.length} batches</small></h2>`
-      : `<h2>Batch × Condition Matrix <small><a data-go="report:${esc(mat.report)}">${esc(mat.report)}</a> · ${conds.length} conditions · ${batches.length} batches</small></h2>`;
+      ? `<h2>${esc(mat.title || "All Samples Matrix")} <small>${totalSamples} samples · ${conds.length} conditions · ${batches.length} batches</small></h2>`
+      : `<h2>${esc(mat.title || "Batch × Condition Matrix")} <small><a data-go="report:${esc(mat.report)}">${esc(mat.report)}</a> · ${conds.length} conditions · ${batches.length} batches</small></h2>`;
+    const leg = mat.legend || {};
     const legend = isAll
-      ? `<div class="bm-legend"><span class="bm-swatch is-iv">I-V data</span><span class="bm-swatch is-made">No I-V yet</span><span class="bm-swatch is-planned">Planned</span><span><span class="sdot s-green"></span>Sealed</span><span><span class="sdot s-yellow"></span>Unsealed</span></div>`
+      ? `<div class="bm-legend"><span class="bm-swatch is-measured">${esc(leg.measured || "Measured")}</span><span class="bm-swatch is-made">${esc(leg.made || "Logged")}</span><span class="bm-swatch is-planned">${esc(leg.planned || "Planned")}</span><span><span class="sdot s-green"></span>Sealed</span><span><span class="sdot s-yellow"></span>Unsealed</span></div>`
       : `<div class="bm-legend"><span><span class="sdot s-green"></span>Sealed</span><span><span class="sdot s-yellow"></span>Measured</span><span>${tag("planned", "gray")}</span></div>`;
     const ths = batches.map(b => `<th>${esc(b.label)}${b.sublabel ? `<span class="bm-th-sub">${esc(b.sublabel)}</span>` : ""}</th>`).join("");
     return `<div class="bm-wrap">
       <div class="bm-head">${headTitle}${legend}</div>
-      <div class="bm-tbl"><table><thead><tr><th>Condition</th>${ths}</tr></thead><tbody>${rowsHtml}</tbody></table></div>
+      <div class="bm-tbl"><table><thead><tr><th class="bm-cond">Condition</th>${ths}</tr></thead><tbody>${rowsHtml}</tbody></table></div>
       ${pcard}
     </div>`;
   }).join("");
 }
 function labDevicesBody(focusDev){
   const q = query.toLowerCase(), all = serList(), cur = route.series||"";
-  const match = d => !q || (d.id+" "+(d.name||"")+" "+(d.film||"")+" "+(d.substrate||"")+" "+(d.pretreatment||"")).toLowerCase().includes(q);
+  const match = d => !q || (d.id+" "+(d.name||"")+" "+(d.film||"")+" "+(d.substrate||"")+" "+(d.pretreatment||"")+" "+Object.values(d.fields||{}).join(" ")).toLowerCase().includes(q);
   const groups = all.filter(([k]) => !cur || k===cur).map(([k,v]) => [k, v.filter(match)]).filter(([,v]) => v.length);
   const regAll = D.device_registry || [];
   const regMatch = r => {
     if(cur && serOf({id:r.device_key}) !== cur) return false;
     if(!q) return true;
-    return [r.device_id, r.name, r.kind, r.substrate, r.pretreatment, r.film, r.condition, r.condition_details, r.parent, ...(r.used_in||[])].join(" ").toLowerCase().includes(q);
+    return [r.device_id, r.name, r.kind, r.substrate, r.pretreatment, r.film, r.condition, r.condition_details, r.parent, ...Object.values(r.fields||{}), ...(r.used_in||[])].join(" ").toLowerCase().includes(q);
   };
   const reg = regAll.filter(regMatch);
   const activeId = activeCrossbarId();
@@ -1231,7 +1279,15 @@ function labDevicesBody(focusDev){
   return `${focusBanner}${matrixHtml}${switchChips}${wbHtml}
    <div class="row" style="margin-bottom:6px"><button class="chip ${cur?"":"on"}" data-series="">All ${D.devices.length}</button>${all.map(([k,v])=>`<button class="chip ${cur===k?"on":""}" data-series="${esc(k)}">${esc(k)} series ${v.length}</button>`).join("")}</div>
    ${regTable(reg, focusDev || activeId)}
-   ${groups.map(([k,v])=>`<h2>${esc(k)} series <small>${v.length}</small></h2><div class="dgrid">${v.map(d=>`<div class="dcard clk${(focusDev||activeId)===d.id?" sel":""}" role="button" tabindex="0" data-go="device:${esc(d.id)}"><div class="dmini">${miniXB(d)}</div><div class="dtxt"><b>${esc(d.id)}</b><span class="meta">${esc(d.film||d.name||"No film recorded")}</span><span class="meta">${statusSummary(d)}</span><span class="meta mono">${d.file_count} files, ${Object.keys(d.cells||{}).length}/${(d.rows||6)*(d.cols||6)} junctions${(d.dates||[]).length?`, ${esc(d.dates.slice(-1)[0])}`:""}</span></div></div>`).join("")}</div>`).join("") || (reg.length || matrices.length ? "" : `<p class="meta">No devices recorded or matching search.</p>`)}`;
+   ${groups.map(([k,v])=>`<h2>${esc(k)} series <small>${v.length}</small></h2><div class="dgrid">${v.map(d=>{
+     const isCb = Boolean(d.has_crossbar || d.junction_count > 0);
+     const subLine = isCb ? `<span class="meta">${statusSummary(d)}</span>` : "";
+     const cntLine = isCb
+       ? `${d.file_count} files, ${Object.keys(d.cells||{}).length}/${(d.rows||6)*(d.cols||6)} junctions${(d.dates||[]).length?`, ${esc(d.dates.slice(-1)[0])}`:""}`
+       : `${d.file_count} files${(d.studies||[]).length?` · ${esc(d.studies.slice(0,3).join(", "))}`:""}${(d.dates||[]).length?`, ${esc(d.dates.slice(-1)[0])}`:""}`;
+     const desc = d.film || (d.fields ? Object.values(d.fields).slice(0,2).join(" · ") : "") || d.name || "No details recorded";
+     return `<div class="dcard clk${(focusDev||activeId)===d.id?" sel":""}" role="button" tabindex="0" data-go="device:${esc(d.id)}">${isCb?`<div class="dmini">${miniXB(d)}</div>`:`<div class="pageicon" style="margin:0;width:44px;height:44px;flex:none">${ic("chip")}</div>`}<div class="dtxt"><b>${esc(d.id)}</b><span class="meta">${esc(desc)}</span>${subLine}<span class="meta mono">${cntLine}</span></div></div>`;
+   }).join("")}</div>`).join("") || (reg.length || matrices.length ? "" : `<p class="meta">No devices recorded or matching search.</p>`)}`;
 }
 function labResourcesBody(){
   const q = query.toLowerCase(), res = D.resources || {};
@@ -1317,9 +1373,28 @@ function activePlotDevice(){
   return D.devices[0] || null;
 }
 /* junction metadata: status, flags, note. Live: data/metadata/<device>.yaml through /api/metadata. Static: this browser. */
-const JST = ["untested","ok","short","open","noisy","forming-only"], JCOL = { ok:"#bfe3cf", short:"#f4bdb3", open:"#dededa", noisy:"#f7dca4", "forming-only":"#dccbf3" };
+const JST = (D.device_config && Array.isArray(D.device_config.junction_statuses) && D.device_config.junction_statuses.length)
+  ? D.device_config.junction_statuses
+  : ["untested","ok","short","open","noisy","other"];
+const _JCOL_BASE = { ok:"#bfe3cf", short:"#f4bdb3", open:"#dededa", noisy:"#f7dca4", "forming-only":"#dccbf3", other:"#d6e6f2" };
+const _JCOL_POOL = ["#d6e6f2","#e8e0f0","#f9dfc8","#f6e0ea","#eadfd9"];
+const JCOL = Object.fromEntries(JST.filter(s => s !== "untested").map((s, i) => [s, _JCOL_BASE[s] || _JCOL_POOL[i % _JCOL_POOL.length]]));
 const DM = JSON.parse(JSON.stringify(D.dev_meta || {})); { const l = store.get("dmeta", {}); for(const dv in l) DM[dv] = Object.assign(DM[dv] || {}, l[dv]); }
-const closedS = new Set(store.get("closedS", [])); const DEVST = { group:"scope>vRange>step_icc", map:"status", closed:new Set(), log:true, logOther:false, pickAxes:false, labDev:"", selectedSample:null, hover:null, dd:"", j:true, pinned:[] }, RIDX = new Map(D.dev_records.map((r,i) => [r[0], i]));
+const PREF_DEF = { theme:"system", ivScale:"log", density:"comfortable", rightDefault:"auto" };
+const PREFS = Object.assign({}, PREF_DEF, store.get("prefs", {}));
+function applyPrefs(){
+  const root = document.documentElement;
+  if(PREFS.theme === "light" || PREFS.theme === "dark"){
+    root.dataset.theme = PREFS.theme;
+    root.style.colorScheme = PREFS.theme;
+  } else {
+    root.removeAttribute("data-theme");
+    root.style.colorScheme = "light dark";
+  }
+  root.dataset.density = PREFS.density === "compact" ? "compact" : "comfortable";
+}
+applyPrefs();
+const closedS = new Set(store.get("closedS", [])); const DEVST = { group:"scope>vRange>step_icc", map:"status", closed:new Set(), log:PREFS.ivScale !== "linear", logOther:false, pickAxes:false, labDev:"", selectedSample:null, hover:null, dd:"", j:true, pinned:[] }, RIDX = new Map(D.dev_records.map((r,i) => [r[0], i]));
 const jm = (dv, k) => (DM[dv] || {})[k] || { status:"untested", flags:[], note:"" };
 async function saveJ(dv, k, patch){
   (DM[dv] ||= {})[k] = Object.assign({}, jm(dv,k), patch); let msg = "Saved in this browser";
@@ -1334,20 +1409,20 @@ function padFill(d, k, mode, max){ const n = (d.cells||{})[k]||0, st = jm(d.id,k
 function statusSummary(d){ const c = {}; Object.keys(d.cells||{}).forEach(k => { const st = jm(d.id,k).status; c[st] = (c[st]||0)+1; }); return JST.filter(x => c[x]).map(x => `${stSw(x)}${c[x]} ${x}`).join("&emsp;") || "none"; }
 function crossbarSVG(d, sel, ring){ const rows = d.rows||6, cols = d.cols||6, padL = 30, padT = 24, st = 38, w = padL+cols*st+12, h = padT+rows*st+12, cells = d.cells||{}, max = Math.max(1, ...Object.values(cells)), mode = DEVST.map, ord = d.cell_order||{};
   let o = `<svg class="xb" viewBox="0 0 ${w} ${h}" role="group" aria-label="Crossbar ${rows} by ${cols}">`;
-  for(let c=1;c<=cols;c++){ const x = padL+(c-1)*st+st/2; o += `<rect x="${x-3}" y="${padT-6}" width="6" height="${rows*st+12}" rx="2" fill="#cfcfca"/><text x="${x}" y="${padT-10}" text-anchor="middle" font-size="10" fill="#000" font-family="var(--mono)">C${c}</text>`; }
-  for(let r=1;r<=rows;r++){ const y = padT+(r-1)*st+st/2; o += `<rect x="${padL-6}" y="${y-2.5}" width="${cols*st+12}" height="5" rx="2" fill="#b9b9b4"/><text x="${padL-10}" y="${y+3.5}" text-anchor="end" font-size="10" fill="#000" font-family="var(--mono)">R${r}</text>`; }
+  for(let c=1;c<=cols;c++){ const x = padL+(c-1)*st+st/2; o += `<rect x="${x-3}" y="${padT-6}" width="6" height="${rows*st+12}" rx="2" fill="var(--line2)"/><text x="${x}" y="${padT-10}" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="var(--mono)">C${c}</text>`; }
+  for(let r=1;r<=rows;r++){ const y = padT+(r-1)*st+st/2; o += `<rect x="${padL-6}" y="${y-2.5}" width="${cols*st+12}" height="5" rx="2" fill="var(--line2)"/><text x="${padL-10}" y="${y+3.5}" text-anchor="end" font-size="10" fill="var(--ink)" font-family="var(--mono)">R${r}</text>`; }
   for(let r=1;r<=rows;r++) for(let c=1;c<=cols;c++){ const k = `r${r}-c${c}`, n = cells[k]||0, x = padL+(c-1)*st+st/2, y = padT+(r-1)*st+st/2, m = jm(d.id,k), mark = m.flags.length || m.note;
-    const on = sel===k, stroke = on || ring.has(k) ? "#000" : n ? "#8a8a85" : "#cfcfca", txt = mode==="order" ? (ord[k]||"") : (n||"");
-    o += `<g class="xcell" data-cell="${k}" role="button" tabindex="0" aria-label="Row ${r}, column ${c}, ${n} files, ${m.status}"><title>${d.id} ${k}: ${n} files, ${m.status}${m.flags.length?", "+m.flags.join(", "):""}</title><rect x="${x-14}" y="${y-14}" width="28" height="28" rx="5" stroke="${stroke}" stroke-width="${on?2.8:ring.has(k)?1.8:1.2}" style="fill:${padFill(d,k,mode,max)}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="${n?"#000":"#9a9a95"}">${txt}</text>${mark?`<circle cx="${x+11}" cy="${y-11}" r="3" fill="#000"/>`:""}</g>`; }
+    const on = sel===k, stroke = on || ring.has(k) ? "var(--ink)" : n ? "#8a8a85" : "var(--line2)", txt = mode==="order" ? (ord[k]||"") : (n||"");
+    o += `<g class="xcell" data-cell="${k}" role="button" tabindex="0" aria-label="Row ${r}, column ${c}, ${n} files, ${m.status}"><title>${d.id} ${k}: ${n} files, ${m.status}${m.flags.length?", "+m.flags.join(", "):""}</title><rect x="${x-14}" y="${y-14}" width="28" height="28" rx="5" stroke="${stroke}" stroke-width="${on?2.8:ring.has(k)?1.8:1.2}" style="fill:${padFill(d,k,mode,max)}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="${n?"#000":"var(--ink3)"}">${txt}</text>${mark?`<circle cx="${x+11}" cy="${y-11}" r="3" fill="#000"/>`:""}</g>`; }
   return o + `</svg>`; }
 /* grouping and overlay */
-const GROUPS = [["scope>vRange>step_icc","Junction, voltage, Icc and step"],["vRange>step_icc>scope","Voltage, Icc and step, junction"],["scope>remark","Junction, remark"],["study>date","Study, date"],["date>scope","Date, junction"],["none","No grouping"]];
+const GROUPS = [["scope>vRange>step_icc","Scope, range and step"],["vRange>step_icc>scope","Range and step, scope"],["scope>remark","Scope, remark"],["study>date","Study, date"],["date>scope","Date, scope"],["none","No grouping"]];
 function dimV(r, dim){ const dev = r[2]==="device";
-  if(dim==="scope") return dev ? "Fabrication (CV and CA)" : `Junction r${r[3]}-c${r[4]}`;
+  if(dim==="scope") return dev ? "Device-wide" : `Junction r${r[3]}-c${r[4]}`;
   if(dim==="vRange") return dev ? r[5] : (r[11] || r[5]);
-  if(dim==="step_icc"){ if(dev) return r[7] || r[6]; const p = [r[13] ? "Icc "+r[13] : "", r[12] ? "step "+r[12] : ""].filter(Boolean); return p.length ? p.join(", ") : "(default)"; }
+  if(dim==="step_icc"){ if(dev) return r[7] || r[6]; const p = [r[13] ? "limit "+r[13] : "", r[12] ? "step "+r[12] : ""].filter(Boolean); return p.length ? p.join(", ") : "(default)"; }
   if(dim==="study") return r[5]; if(dim==="remark") return r[7] || "(no remark)"; if(dim==="date") return r[6]; return "All"; }
-const cond = r => r[2]==="device" ? r[5] : [r[11], r[13] ? "Icc "+r[13] : "", r[12] ? "step "+r[12] : ""].filter(Boolean).join(", ") || r[5];
+const cond = r => r[2]==="device" ? r[5] : [r[11], r[13] ? "limit "+r[13] : "", r[12] ? "step "+r[12] : ""].filter(Boolean).join(", ") || r[5];
 function rowHTML(r, on){ const k = on.indexOf(r[0]), fl = r[8] ? tag(r[8], "green") : "";
   return `<div class="frow ${k>=0?"on":""}" data-sel="${esc(r[0])}"><span class="fck"><span class="cb ${k>=0?"on":""}" role="checkbox" aria-checked="${k>=0}" tabindex="0" data-ov="${esc(r[0])}" title="Overlay this file">${k>=0?ic("check"):""}</span>${k>=0?`<i class="sw" style="background:${NAT[k%NAT.length]}"></i>`:""}</span><span class="mono fw">${esc(r[6].slice(5))} ${esc(r[10])}</span><span class="mono fj">${r[3]!=null?`r${r[3]}-c${r[4]}`:"device"}</span><span class="fc">${esc(cond(r))}${r[9]?` <span class="meta mono">#${esc(r[9])}</span>`:""}</span><span class="fr">${r[7]?tag(r[7],"purple"):""}${fl}</span><button class="ghost fo" data-go="raw:${esc(r[0])}" title="Open file page" aria-label="Open file page">${ic("ext")}</button></div>`; }
 function groupHTML(d, recs, dims, on, path){
@@ -1360,10 +1435,25 @@ function groupHTML(d, recs, dims, on, path){
 function jCard(d, sel){ const m = jm(d.id, sel);
   return `<details class="jcard" data-dk="j" ${DEVST.j!==false?"open":""}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">Junction ${esc(sel.toUpperCase())}</span>${stSw(m.status)}<span>${m.status}</span>${m.flags.map(f=>tag(f,"green")).join("")}</summary>
    <div class="row" style="margin-top:8px">${JST.map(st => `<button type="button" class="chip ${m.status===st?"on":""}" data-jst="${st}">${stSw(st)}${st}</button>`).join("")}</div>
-   <label class="fl">Flags <span class="meta">comma separated</span></label><input class="fld" id="jFlags" value="${esc(m.flags.join(", "))}" placeholder="volatile, skim-pass">
-   <label class="fl">Note</label><textarea id="jNote" aria-label="Junction note" placeholder="What you saw on this junction">${esc(m.note)}</textarea>
+   <label class="fl">Flags <span class="meta">comma separated</span></label><input class="fld" id="jFlags" value="${esc(m.flags.join(", "))}" placeholder="flag-1, flag-2">
+   <label class="fl">Note</label><textarea id="jNote" aria-label="Junction note" placeholder="Observations for this junction">${esc(m.note)}</textarea>
    <p class="meta">${LIVE ? `Saved to data/metadata/${esc(d.id)}.yaml` : `Saved in this browser. <a data-yaml="${esc(d.id)}">Download ${esc(d.id)}.yaml</a> and place it in data/metadata/.`}</p></details>`; }
-const shortSweepName = p => p.split("/").pop().replace(/^(?:\d{6}|\d{8})-\d{6}_/, "").replace(/^[^_]*_\[/, "[");
+const shortSweepName = p => (p || "").split("/").pop().replace(/^(?:\d{6}|\d{8})-\d{6}_/, "").replace(/^[^_]*_\[/, "[");
+function plotMetaInfo(items, paths){
+  const first = items.find(i => i.pv && i.pv.series && Object.keys(i.pv.series).length >= 2);
+  const pmeta = first && first.pv && first.pv.plot;
+  const key = first ? (first.path || first.label) : (paths[0] || "");
+  const pk = PICK[key] || {};
+  const auto = first ? pickXY(first.pv.series, key, first.pv) : null;
+  const yLabel = pk.y ? clean(pk.y) : (auto ? auto[3] : (pmeta && pmeta.yLabel) || "");
+  const xLabel = pk.x ? clean(pk.x) : (auto ? auto[2] : (pmeta && pmeta.xLabel) || "");
+  const yq = (pmeta && pmeta.yQuantity) || "";
+  const xq = (pmeta && pmeta.xQuantity) || "";
+  const isCurrent = yq === "current" || /current|\(A\)/i.test(yLabel);
+  const isVoltage = xq === "voltage" || /voltage|potential|\(V\)/i.test(xLabel);
+  const isIvLike = (isVoltage && isCurrent) || paths.some(p => /_iv\./i.test(p));
+  return { isCurrent, isIvLike, xLabel, yLabel };
+}
 function xbPlotInnerHTML(d){
   if(!d) return "";
   const hv = DEVST.hover, base = devPlotted(d), paths = hv ? (base.includes(hv) ? base : [hv]) : base;
@@ -1377,9 +1467,11 @@ function xbPlotInnerHTML(d){
     label: shortSweepName(p),
     pv: (window.__RSTACK_PREVIEW || {})[p],
   }));
-  const isIv = paths.some(p => /_iv\./i.test(p));
-  const useLog = isIv ? (DEVST.log !== false) : Boolean(DEVST.logOther);
-  const title = hv && !base.includes(hv) ? "Preview" : (isIv ? "I-V Plot" : "Plot");
+  const info = plotMetaInfo(items, paths);
+  const useLog = info.isIvLike ? (DEVST.log !== false) : Boolean(DEVST.logOther);
+  const logLbl = info.isCurrent ? "Log |I|" : "Log |y|";
+  const linLbl = info.isCurrent ? "Linear I" : "Linear";
+  const title = hv && !base.includes(hv) ? "Preview" : (info.isIvLike ? "I-V Plot" : "Plot");
   const ovTxt = base.length ? `${base.length} overlaid` : "0 files";
   const pins = DEVST.pinned || [];
   const canClear = base.length > 1 || pins.length > 0;
@@ -1398,12 +1490,14 @@ function xbPlotInnerHTML(d){
     : "";
   const sweepListHtml = paths.length > 1
     ? `<div class="xb-sweep-list">${paths.map((p, k) => `<div class="xb-sweep-row"><i class="sw" style="margin:0;background:${NAT[k % NAT.length]}"></i><button type="button" class="lk xb-sweep-name mono" data-go="raw:${esc(p)}" title="${esc(p)}">${esc(shortSweepName(p))}</button>${pins.includes(p)?`<button type="button" class="chip" data-unpin="${esc(p)}" title="Unpin">Pinned ×</button>`:`<button type="button" class="chip" data-pin="${esc(p)}" title="Pin for compare">Pin</button>`}</div>`).join("")}</div>`
-    : `<div class="xb-meta-line mono">${esc(paths[0].split("/").pop())}</div>`;
+    : paths.length
+    ? `<div class="xb-meta-line mono">${esc(paths[0].split("/").pop())}</div>`
+    : "";
   const actions = paths.length
     ? `<div class="xb-plot-actions"><button type="button" class="btn" data-go="raw:${esc(paths[0])}">${ic("file")}Open file page</button><button type="button" class="btn" data-cp="${esc(paths[0])}">${ic("copy")}Copy project path</button></div>`
     : "";
   return `<div class="xb-plot-head"><b>${esc(title)}</b><span class="tag t-gray">${esc(d.id)}${route.cell ? " · " + esc(route.cell.toUpperCase()) : ""}</span><span class="tag t-blue">${esc(ovTxt)}</span></div>
-    ${paths.length?`<div class="xb-plot-ctrl"><button type="button" class="chip ${useLog?"on":""}" data-xblog="log" aria-pressed="${useLog?"true":"false"}">Log |I|</button><button type="button" class="chip ${!useLog?"on":""}" data-xblog="linear" aria-pressed="${!useLog?"true":"false"}">Linear I</button><button type="button" class="chip ${DEVST.pickAxes?"on":""}" data-picktoggle aria-pressed="${DEVST.pickAxes?"true":"false"}">Axes</button><button type="button" class="chip ${isCurPinned?"on":""}" data-pin="${esc(paths[0])}" title="Pin active sweep to compare across junctions or devices">${isCurPinned?"Pinned":"Pin"}</button>${canClear?`<button type="button" class="chip" data-ovclear>Clear</button>`:""}</div>`:""}
+    ${paths.length?`<div class="xb-plot-ctrl"><button type="button" class="chip ${useLog?"on":""}" data-xblog="log" aria-pressed="${useLog?"true":"false"}">${logLbl}</button><button type="button" class="chip ${!useLog?"on":""}" data-xblog="linear" aria-pressed="${!useLog?"true":"false"}">${linLbl}</button><button type="button" class="chip ${DEVST.pickAxes?"on":""}" data-picktoggle aria-pressed="${DEVST.pickAxes?"true":"false"}">Axes</button><button type="button" class="chip ${isCurPinned?"on":""}" data-pin="${esc(paths[0])}" title="Pin active curve to compare across junctions or devices">${isCurPinned?"Pinned":"Pin"}</button>${canClear?`<button type="button" class="chip" data-ovclear>Clear</button>`:""}</div>`:""}
     ${plotBody}
     ${pinsHtml}
     ${paths.length ? sweepListHtml : ""}
@@ -1417,6 +1511,7 @@ function updateXbPlot(){
 }
 function crossbarWorkbenchHTML(d, opts){
   opts = opts || {};
+  const isCb = Boolean(d.has_crossbar || d.junction_count > 0);
   const sel = route.cell || "", cells = d.cells || {};
   const q = (!opts.inline && query) ? query.toLowerCase() : "";
   let recs = devRecs(d);
@@ -1425,30 +1520,32 @@ function crossbarWorkbenchHTML(d, opts){
   const ring = new Set(D.dev_records.filter(r => on.includes(r[0]) && r[3]!=null).map(r => `r${r[3]}-c${r[4]}`));
   const sc = (v, label, n) => `<button type="button" class="chip ${(route.scope||"")===v?"on":""}" data-scope="${v}">${label} ${n}</button>`;
   const mp = (v, label) => `<button type="button" class="chip ${DEVST.map===v?"on":""}" data-map="${v}">${label}</button>`;
-  const dims = DEVST.group==="none" ? [] : DEVST.group.split(">").filter(x => !(sel && x==="scope"));
+  const dims = DEVST.group==="none" ? [] : DEVST.group.split(">").filter(x => !((sel || !isCb) && x==="scope"));
   const inlineHdr = opts.inline
-    ? `<div class="xb-head"><b class="mono">${esc(d.id)}</b>${d.sealed ? tag("sealed", "green") : tag("measured", "green")}${d.film ? `<span class="meta">${esc(d.film)}</span>` : ""}<span class="meta mono">${Object.keys(cells).length}/${d.rows*d.cols} junctions · ${d.file_count} files</span><span class="grow"></span><button type="button" class="chip" data-open-rdrawer="plot">Open Plot →</button><button type="button" class="btn sm" data-go="device:${esc(d.id)}">Open device →</button></div>`
+    ? `<div class="xb-head"><b class="mono">${esc(d.id)}</b>${d.sealed ? tag("sealed", "green") : tag("measured", "green")}${d.film ? `<span class="meta">${esc(d.film)}</span>` : ""}<span class="meta mono">${isCb ? `${Object.keys(cells).length}/${d.rows*d.cols} junctions · ` : ""}${d.file_count} files</span><span class="grow"></span><button type="button" class="chip" data-open-rdrawer="plot">Open Plot →</button><button type="button" class="btn sm" data-go="device:${esc(d.id)}">Open device →</button></div>`
     : "";
-  const selMeta = sel ? jm(d.id, sel) : null;
-  const selStrip = sel
+  const selMeta = (isCb && sel) ? jm(d.id, sel) : null;
+  const selStrip = !isCb ? "" : sel
     ? `<div class="xb-jstrip">${stSw(selMeta.status)}<b class="mono">${esc(sel.toUpperCase())}</b><span class="meta">${esc(selMeta.status)}</span>${selMeta.flags.map(f=>tag(f,"green")).join("")}<span class="grow"></span><button type="button" class="chip" data-open-rdrawer="plot">Inspect in Plot →</button><button type="button" class="chip" data-cell="${esc(sel)}">All junctions</button></div>`
-    : `<p class="meta" style="margin:2px 0 0">Click a junction pad to open its I-V plot, tags, and note in the right Plot tab.</p>`;
+    : `<p class="meta" style="margin:2px 0 0">Click a junction pad to open its plot, status, and note in the right Plot tab.</p>`;
   const xbSecOpen = opts.inline ? true : (DEVST.xb !== false);
-  const xbCore = `<div class="xb-work">
+  const xbCore = isCb ? `<div class="xb-work">
     <div class="xb-map-col">
       <div>${crossbarSVG(d, sel, ring)}</div>
     </div>
     <div class="xb-ctrl-col">
       <p class="meta" style="margin:0">${d.junction_count ? "Click a pad to filter files and open its plot. Click again to show all." : "This device has no junction files, only device-wide ones."}</p>
       <div class="row"><span class="meta">Pad shows</span>${mp("status","Status")}${mp("count","Count")}${mp("order","Probe order")}</div>
-      <div class="row"><span class="meta">Scope</span>${sc("","All",d.file_count)}${sc("device","Fabrication",d.device_wide_count)}${sc("junction","Crossbar DC",d.junction_count)}</div>
+      <div class="row"><span class="meta">Scope</span>${sc("","All",d.file_count)}${sc("device","Device-wide",d.device_wide_count)}${sc("junction","Junctions",d.junction_count)}</div>
       ${DEVST.map==="status"?`<div class="row legend2">${JST.map(st=>`<span>${stSw(st)}${st}</span>`).join("")}</div>`:""}
       ${selStrip}
     </div>
-  </div>`;
-  const xbWrap = opts.inline
-    ? `${inlineHdr}${xbCore}`
-    : `<details class="xsec" data-dk="xb" ${xbSecOpen?"open":""}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">Crossbar ${d.rows}×${d.cols}</span><span class="meta">${Object.keys(cells).length} of ${d.rows*d.cols} junctions have data</span></summary>${xbCore}</details>`;
+  </div>` : "";
+  const xbWrap = !isCb
+    ? inlineHdr
+    : (opts.inline
+        ? `${inlineHdr}${xbCore}`
+        : `<details class="xsec" data-dk="xb" ${xbSecOpen?"open":""}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">Crossbar ${d.rows}×${d.cols}</span><span class="meta">${Object.keys(cells).length} of ${d.rows*d.cols} junctions have data</span></summary>${xbCore}</details>`);
   return `${xbWrap}
    <h2>Files <small>${recs.length}${recs.length>shown.length?`, first ${shown.length}`:""}${sel?`, junction ${esc(sel)}`:""}</small></h2>
    <div class="row fbar"><span class="meta fk">Study</span><button type="button" class="chip ${route.study?"":"on"}" data-study="">All</button>${(d.studies||[]).map(t=>`<button type="button" class="chip ${route.study===t?"on":""}" data-study="${esc(t)}">${esc(t)}</button>`).join("")}</div>
@@ -1458,16 +1555,23 @@ function crossbarWorkbenchHTML(d, opts){
    <p class="meta">Tick the box to overlay a file, or click a row to plot only that file.</p>`;
 }
 function vDevice(){ const d = devOf(route.id); if(!d) return notFound();
+  const isCb = Boolean(d.has_crossbar || d.junction_count > 0);
   const sib = serList().find(([k]) => k===serOf(d))[1];
+  const extraProps = Object.entries(d.fields || {})
+    .filter(([k]) => !["substrate","pretreatment","film"].includes(k))
+    .slice(0, 6)
+    .map(([k, v]) => prop("info", esc(k.replace(/_/g," ").replace(/^./, c => c.toUpperCase())), esc(v)))
+    .join("");
   return bar(["Overview","home:"],["Lab","lab:devices"],d.id) + `<div class="page"><div class="row sib">${sib.map(x=>`<button class="chip ${x.id===d.id?"on":""}" data-go="device:${esc(x.id)}" title="${esc(x.film||x.name||"")}">${esc(x.id)}${Object.keys(x.cells||{}).length?"":" ·"}</button>`).join("")}</div>
    ${head("chip", d.id,
     prop("info","Name",esc(d.name||"")) +
     (d.substrate ? prop("info","Substrate",esc(d.substrate)) : "") +
     (d.pretreatment ? prop("info","Pretreatment",esc(d.pretreatment)) : "") +
-    prop("flask","Film",esc(d.film||"none recorded")) +
+    (d.film ? prop("flask","Film",esc(d.film)) : "") +
+    extraProps +
     ((d.used_in||[]).length ? prop("doc","Used in",(d.used_in||[]).map(u=>`<a data-go="report:${esc(u)}">${esc(u)}</a>`).join(", ")) : "") +
-    prop("hash","Files",`${d.file_count} (${d.device_wide_count} device wide, ${d.junction_count} on junctions)`) +
-    prop("check","Junction status",statusSummary(d)) +
+    prop("hash","Files",isCb ? `${d.file_count} (${d.device_wide_count} device wide, ${d.junction_count} on junctions)` : `${d.file_count} files`) +
+    (isCb ? prop("check","Junction status",statusSummary(d)) : "") +
     prop("calendar","Dates",(d.dates||[]).map(x=>`<a data-go="date:${esc(x)}">${esc(x)}</a>`).join(", ")))}
    ${crossbarWorkbenchHTML(d, { inline: false })}
    ${(d.stages||[]).length?`<h2>Stages <small>${d.stages.length}</small></h2><div class="tbl"><table><thead><tr><th>Date</th><th>Scope</th><th>Study</th><th>Files</th></tr></thead>${d.stages.map(s=>`<tr class="click" data-go="date:${esc(s.date)}"><td class="mono">${esc(s.date)}</td><td>${esc(s.scope)}</td><td>${tag(s.study,techColor(s.study))}</td><td class="num">${s.count}</td></tr>`).join("")}</table></div>`:""}</div>`; }
@@ -1489,8 +1593,7 @@ document.addEventListener("click", e => {
     rightTab = "plot";
     store.set("rtab", "plot");
     selTask = null;
-    document.body.classList.remove("no-right");
-    if(!narrowR.matches) store.set("noR", false);
+    if(!narrowR.matches){ document.body.classList.remove("no-right"); store.set("noR", false); }
   }
   renderCenter();
   renderRight();
@@ -1508,8 +1611,7 @@ document.addEventListener("click", e => {
     rightTab = "plot";
     store.set("rtab", "plot");
     selTask = null;
-    document.body.classList.remove("no-right");
-    if(!narrowR.matches) store.set("noR", false);
+    if(!narrowR.matches){ document.body.classList.remove("no-right"); store.set("noR", false); }
     renderCenter();
     renderRight();
     return;
@@ -1518,7 +1620,8 @@ document.addEventListener("click", e => {
   if(xb){
     const wantLog = xb.dataset.xblog === "log";
     if(route.kind === "raw"){
-      if(/_iv\./i.test(route.id)) DEVST.log = wantLog;
+      const info = PV ? plotMetaInfo([{label:route.id.split("/").pop(), path:route.id, pv:PV}], [route.id]) : { isIvLike:false };
+      if(info.isIvLike) DEVST.log = wantLog;
       else DEVST.logOther = wantLog;
       renderRight();
       return;
@@ -1526,7 +1629,9 @@ document.addEventListener("click", e => {
     const d = activePlotDevice();
     if(!d) return;
     const hv = DEVST.hover, base = devPlotted(d), paths = hv ? (base.includes(hv) ? base : [hv]) : base;
-    if(paths.some(p => /_iv\./i.test(p))) DEVST.log = wantLog;
+    const items = paths.map(p => ({ path:p, label:shortSweepName(p), pv:(window.__RSTACK_PREVIEW || {})[p] }));
+    const info = plotMetaInfo(items, paths);
+    if(info.isIvLike) DEVST.log = wantLog;
     else DEVST.logOther = wantLog;
     updateXbPlot();
     return;
@@ -1572,8 +1677,7 @@ document.addEventListener("click", e => {
     rightTab = "plot";
     store.set("rtab", "plot");
     selTask = null;
-    document.body.classList.remove("no-right");
-    if(!narrowR.matches) store.set("noR", false);
+    if(!narrowR.matches){ document.body.classList.remove("no-right"); store.set("noR", false); }
   }
   renderCenter();
   renderRight();
@@ -2650,22 +2754,26 @@ const clean = c => c.replace(/^WE\(\d\)\./,"").replace(/ applied/,"");
 /* Default axes: the first numeric column that varies is x, the next one that varies is y. A column that never changes (n_points = 11 on every row)
    draws a vertical line, so it is not offered as a default; with no such pair there is no plot until the reader picks two columns. */
 const varies = a => { const v = a.filter(Number.isFinite); return v.length > 1 && Math.min(...v) !== Math.max(...v); };
-function pickXY(series, name = ""){ let cols = Object.keys(series).filter(c => varies(series[c])), x, y, xl, yl;
-  if(/_iv\./i.test(name) && cols.filter(c => c !== "X_Value").length >= 2) cols = cols.filter(c => c !== "X_Value"); // X_Value is the sample index of the LabVIEW export, not the voltage
+function pickXY(series, name = "", pv = null){
+  if(pv && pv.plot && pv.plot.x && pv.plot.y && series[pv.plot.x] && series[pv.plot.y]){
+    return [pv.plot.x, pv.plot.y, pv.plot.xLabel || clean(pv.plot.x), pv.plot.yLabel || clean(pv.plot.y)];
+  }
+  let cols = Object.keys(series).filter(c => varies(series[c])), x, y, xl, yl;
+  if(/_iv\./i.test(name) && cols.filter(c => c !== "X_Value").length >= 2) cols = cols.filter(c => c !== "X_Value");
   if(cols.length < 2) return null;
-  if(/_iv\./i.test(name)){ [x, y] = cols; xl = "Voltage (V)"; yl = "Current (A)"; }
-  else if(/_ca\./i.test(name)){ x = cols.find(c => /^time/i.test(c)) || cols[0]; y = cols.find(c => c!==x && /current/i.test(c)) || cols.find(c => c!==x); xl = "Time (s)"; yl = "Current (A)"; }
-  else { x = cols.find(c => /potential|voltage|\(V\)|^V$/i.test(c)) || cols[0]; y = cols.find(c => c!==x && /current|\(A\)|^I$/i.test(c)) || cols.find(c => c!==x); }
+  if(/_iv\./i.test(name)){ [x, y] = cols; xl = /^Untitled/i.test(x) ? "Voltage (V)" : clean(x); yl = /^Untitled/i.test(y) ? "Current (A)" : clean(y); }
+  else if(/_ca\./i.test(name)){ x = cols.find(c => /^time/i.test(c)) || cols[0]; y = cols.find(c => c!==x && /current/i.test(c)) || cols.find(c => c!==x); xl = clean(x); yl = clean(y); }
+  else { x = cols.find(c => /potential|voltage|\(V\)|^V$|time|\(s\)|freq|wavelength/i.test(c)) || cols[0]; y = cols.find(c => c!==x && /current|\(A\)|^I$|impedance|z''|abs|intensity/i.test(c)) || cols.find(c => c!==x); }
   return [x, y, xl || clean(x), yl || clean(y)]; }
 const PICK = {};  // x and y columns the reader chose, per file
 function plotHTML(items, o = {}){ const first = items.find(i => i.pv && i.pv.series && Object.keys(i.pv.series).length >= 2); if(!first) return `<p class="meta">Needs two numeric columns to plot.</p>`;
   const key = first.path||first.label, cols = Object.keys(first.pv.series), pk = (o.pick && PICK[key]) || {};
-  const auto = pickXY(first.pv.series, key), set = pk.x && pk.y ? [pk.x, pk.y, clean(pk.x), clean(pk.y)] : pk.x || pk.y ? null : auto, [x, y, xl, yl] = set || [pk.x || "", pk.y || ""];
+  const auto = pickXY(first.pv.series, key, first.pv), set = pk.x && pk.y ? [pk.x, pk.y, clean(pk.x), clean(pk.y)] : pk.x || pk.y ? null : auto, [x, y, xl, yl] = set || [pk.x || "", pk.y || ""];
   const sel = (id, lab, v) => `<label>${lab}<select id="${id}" data-pick="${id}"><option value="">Choose</option>${cols.map(c=>`<option value="${esc(c)}"${c===v?" selected":""}>${esc(c)}</option>`).join("")}</select></label>`;
   const picker = o.pick ? `<div class="axsel" data-pickkey="${esc(key)}">${sel("px","x",x)}${sel("py","y",y)}</div>` : "";
   if(!set) return `<div class="plot">${picker}<p class="meta">${o.pick ? "No two columns of this file vary together, so no plot is drawn. Choose an x and a y column." : "No two columns of this file vary together."}</p></div>`;
   const ser = items.filter(i => i.pv && i.pv.series && i.pv.series[x] && i.pv.series[y]).map((i,k) => ({label:i.label, x:i.pv.series[x], y:i.pv.series[y], color:NAT[k%NAT.length], dash:k>=NAT.length?"5 3":"", op:o.hi && i.path!==o.hi ? .16 : 1, w:o.hi && i.path===o.hi ? 2.1 : 1.3}));
-  return `<div class="plot">${picker}${natureSVG(ser, {x, y, xl, yl, log:!!o.log && (set===auto || /current|\(A\)|^I$/i.test(y)), pts:false})}${ser.length>1?`<div class="legend">${ser.map(r=>`<div><i style="background:${r.color}"></i>${esc(r.label)}</div>`).join("")}</div>`:""}</div>`; }
+  return `<div class="plot">${picker}${natureSVG(ser, {x, y, xl, yl, log:!!o.log, pts:false})}${ser.length>1?`<div class="legend">${ser.map(r=>`<div><i style="background:${r.color}"></i>${esc(r.label)}</div>`).join("")}</div>`:""}</div>`; }
 document.addEventListener("change", e => { const s = e.target.closest("[data-pick]"); if(!s) return; const box = s.closest("[data-pickkey]"); const key = box ? box.dataset.pickkey : (route.kind==="raw" ? route.id : ""); if(!key) return; PICK[key] = { x: $("#px").value, y: $("#py").value }; if(route.kind==="raw") renderRight(); else updateXbPlot(); document.getElementById(s.id)?.focus(); });
 const bundles = {}, loaded = new Set();
 const loadBundle = key => bundles[key] ||= new Promise(res => { const el = document.createElement("script"); el.src = "rstack-assets/preview/" + encodeURIComponent(key) + ".js?v=" + encodeURIComponent(D.generated_at); el.onload = el.onerror = () => { loaded.add(key); res(); }; document.head.appendChild(el); });
@@ -2773,22 +2881,25 @@ function updateTgR(){
 function rightPlotHTML(){
   if(route.kind === "raw"){
     const rel = route.id, rf = rel.startsWith("data/raw/") ? rawFile(rel) : null, by = usedBy[rel] ? [...usedBy[rel]] : [];
-    const useLog = /_iv\./i.test(rel) ? (DEVST.log !== false) : Boolean(DEVST.logOther);
-    return `<h3>Plot</h3>${PV ? (PV.error||PV.text ? `<p class="meta">${PV.error?esc(PV.error):"Text file, no plot."}</p>` : `<div class="xb-plot-ctrl" style="margin-bottom:6px"><button type="button" class="chip ${useLog?"on":""}" data-xblog="log">Log |I|</button><button type="button" class="chip ${!useLog?"on":""}" data-xblog="linear">Linear I</button></div>` + plotHTML([{label:rel.split("/").pop(), path:rel, pv:PV}], {log:useLog, pick:true})) : `<p class="meta">Loading preview…</p>`}<h3>File</h3><dl>${kv("Size",PV&&PV.size?kb(PV.size):rf?kb(rf.s):"")}${PV&&PV.n_rows?kv("Rows",PV.n_rows.toLocaleString()):""}</dl>
+    const info = PV ? plotMetaInfo([{label:rel.split("/").pop(), path:rel, pv:PV}], [rel]) : { isCurrent:false, isIvLike:false };
+    const useLog = info.isIvLike ? (DEVST.log !== false) : Boolean(DEVST.logOther);
+    const logLbl = info.isCurrent ? "Log |I|" : "Log |y|";
+    const linLbl = info.isCurrent ? "Linear I" : "Linear";
+    return `<h3>Plot</h3>${PV ? (PV.error||PV.text ? `<p class="meta">${PV.error?esc(PV.error):"Text file, no plot."}</p>` : `<div class="xb-plot-ctrl" style="margin-bottom:6px"><button type="button" class="chip ${useLog?"on":""}" data-xblog="log">${logLbl}</button><button type="button" class="chip ${!useLog?"on":""}" data-xblog="linear">${linLbl}</button></div>` + plotHTML([{label:rel.split("/").pop(), path:rel, pv:PV}], {log:useLog, pick:true})) : `<p class="meta">Loading preview…</p>`}<h3>File</h3><dl>${kv("Size",PV&&PV.size?kb(PV.size):rf?kb(rf.s):"")}${PV&&PV.n_rows?kv("Rows",PV.n_rows.toLocaleString()):""}</dl>
       ${PV&&PV.range?`<h3>Column ranges</h3><dl>${Object.entries(PV.range).map(([k,v])=>kv(esc(k),`<span class="mono">${fmt(v[0])} to ${fmt(v[1])}</span>`)).join("")}</dl>`:""}
       <h3>Used by ${by.length}</h3>${by.length?`<div class="stack">${by.slice(0,20).map(k=>{const [a,fg]=k.split("|"); const f=FIGS.find(x=>x.analysis===a&&x.fig===fg); return `<button class="lk" data-go="${f?"fig:"+esc(f.key):"analysis:"+esc(a)}">${esc(a.split("/").pop())} / ${esc(fg)}</button>`}).join("")}</div>`:`<p class="meta">No recorded run reads this file.</p>`}`;
   }
   const d = activePlotDevice();
-  if(!d) return `<p class="meta">No measured devices recorded yet. Select a measured sample or crossbar junction in Lab to plot curves.</p>`;
+  if(!d) return `<p class="meta">No measured devices recorded yet. Select a measured sample or device in Lab to plot curves.</p>`;
+  const isCb = Boolean(d.has_crossbar || d.junction_count > 0);
   const base = devPlotted(d);
   const devQuick = (route.kind !== "device" && route.kind !== "lab" && route.kind !== "devices" && D.devices.length > 1)
     ? `<div class="row" style="margin-bottom:10px">${D.devices.slice(0, 8).map(x => `<button type="button" class="chip ${x.id===d.id?"on":""}" data-labdev="${esc(x.id)}">${esc(x.id)}</button>`).join("")}</div>`
     : "";
   return `${devQuick}<div class="xb-plot" id="xbPlot">${xbPlotInnerHTML(d)}</div>
     <h3>Device</h3>
-    <dl>${kv("Id", route.kind === "device" ? esc(d.id) : `<a data-go="device:${esc(d.id)}">${esc(d.id)}</a>`)}${d.film?kv("Film",esc(d.film)):""}${kv("Junctions with data",`${Object.keys(d.cells||{}).length} of ${(d.rows||6)*(d.cols||6)}`)}${kv("Overlaid",`${base.length} file${base.length===1?"":"s"}${(DEVST.pinned||[]).length?` (${DEVST.pinned.length} pinned)`:""}`)}${route.cell?kv("Junction",`<span class="mono">${esc(route.cell.toUpperCase())}</span>`):""}</dl>
-    <h3>Junction</h3>
-    ${route.cell ? jCard(d, route.cell) : `<p class="meta">Click a pad on the 6×6 crossbar to set its status, flags and note.</p>`}`;
+    <dl>${kv("Id", route.kind === "device" ? esc(d.id) : `<a data-go="device:${esc(d.id)}">${esc(d.id)}</a>`)}${d.film?kv("Film",esc(d.film)):""}${isCb?kv("Junctions with data",`${Object.keys(d.cells||{}).length} of ${(d.rows||6)*(d.cols||6)}`):""}${kv("Overlaid",`${base.length} file${base.length===1?"":"s"}${(DEVST.pinned||[]).length?` (${DEVST.pinned.length} pinned)`:""}`)}${(isCb && route.cell)?kv("Junction",`<span class="mono">${esc(route.cell.toUpperCase())}</span>`):""}</dl>
+    ${isCb ? `<h3>Junction</h3>${route.cell ? jCard(d, route.cell) : `<p class="meta">Click a pad on the ${d.rows||6}×${d.cols||6} crossbar to set its status, flags and note.</p>`}` : ""}`;
 }
 function renderRight(){
   let title = "Plot", inspHtml = "";
@@ -2933,9 +3044,51 @@ function renderCenter(){
 }
 function render(){ const mo = route.kind==="date" ? route.id.slice(0,7) : route.kind==="raw" && route.id.startsWith("data/raw/") ? route.id.split("/")[2].slice(0,7) : ""; if(mo && !openM.has(mo)){ openM.add(mo); store.set("openM",[...openM]); }
   renderLeft(); renderCenter(); if(route.kind!=="raw") renderRight(); $("#center").scrollTop = 0; if(narrow.matches) scrollTo(0,0); }
+function renderSettings(){
+  const pop = $("#setPop"); if(!pop) return;
+  const rows = [
+    ["Theme", "theme", [["system","System"],["light","Light"],["dark","Dark"]]],
+    ["I-V plot scale", "ivScale", [["log","Log |I|"],["linear","Linear I"]]],
+    ["Density", "density", [["comfortable","Comfortable"],["compact","Compact"]]],
+    ["Right panel default", "rightDefault", [["auto","Auto"],["open","Open"],["closed","Closed"]]],
+  ];
+  pop.innerHTML = `<div class="set-head"><span>Settings</span><button type="button" class="ghost" id="setClose" aria-label="Close settings" title="Close">&times;</button></div>`
+    + rows.map(([lbl, key, opts]) => `<div class="set-row"><div class="set-lbl">${esc(lbl)}</div><div class="set-opts">${opts.map(([val, txt]) => `<button type="button" class="chip${PREFS[key]===val?" on":""}" data-pref="${esc(key)}" data-pval="${esc(val)}" aria-pressed="${PREFS[key]===val?"true":"false"}">${esc(txt)}</button>`).join("")}</div></div>`).join("");
+}
+function toggleSettings(open){
+  const pop = $("#setPop"), btn = $("#setBtn"); if(!pop) return;
+  const show = open === undefined ? pop.hidden : Boolean(open);
+  if(show) renderSettings();
+  pop.hidden = !show;
+  if(btn){ btn.classList.toggle("on", show); btn.setAttribute("aria-expanded", String(show)); }
+}
+function setPref(key, val){
+  PREFS[key] = val;
+  store.set("prefs", PREFS);
+  applyPrefs();
+  if(key === "ivScale"){
+    DEVST.log = val === "log";
+    renderRight();
+  }
+  if(key === "rightDefault"){
+    if(!narrowR.matches){
+      if(val === "open"){ document.body.classList.remove("no-right"); store.set("noR", false); }
+      else if(val === "closed"){ document.body.classList.add("no-right"); store.set("noR", true); }
+    } else if(val === "closed"){
+      document.body.classList.add("no-right");
+    }
+    updateTgR();
+  }
+  if(key === "theme" && route.kind === "report" && document.getElementById("rcanvas")) drawReportCanvas();
+  renderSettings();
+}
 document.addEventListener("click", e => {
   const tl = e.target.closest("#tgL"); if(tl){ document.body.classList.toggle("no-left"); if(!narrow.matches) store.set("noL", document.body.classList.contains("no-left")); tl.setAttribute("aria-expanded", String(!document.body.classList.contains("no-left"))); }
   if(e.target.closest("#back")) history.back();
+  if(e.target.closest("#setBtn")){ e.stopPropagation(); toggleSettings(); return; }
+  if(e.target.closest("#setClose")){ toggleSettings(false); $("#setBtn")?.focus(); return; }
+  const pf = e.target.closest("[data-pref]"); if(pf){ setPref(pf.dataset.pref, pf.dataset.pval); return; }
+  if($("#setPop") && !$("#setPop").hidden && !e.target.closest("#setPop")) toggleSettings(false);
   if(e.target.closest("#tgR, #tgR2")){
     document.body.classList.toggle("no-right");
     if(!narrowR.matches) store.set("noR", document.body.classList.contains("no-right"));
@@ -2960,6 +3113,7 @@ document.addEventListener("click", e => {
 });
 addEventListener("keydown", e => {
   if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); document.body.classList.remove("no-left"); $("#q").focus(); }
+  if(e.key==="Escape" && $("#setPop") && !$("#setPop").hidden){ toggleSettings(false); $("#setBtn")?.focus(); return; }
   if(e.key==="Escape" && narrowR.matches && !document.body.classList.contains("no-right") && !RCANVAS.expanded && !DEVST.dd){
     document.body.classList.add("no-right");
     updateTgR();
@@ -2968,10 +3122,15 @@ addEventListener("keydown", e => {
 });
 narrowR.addEventListener("change", e => {
   if(e.matches) document.body.classList.add("no-right");
-  else document.body.classList.toggle("no-right", Boolean(store.get("noR")));
+  else {
+    const def = PREFS.rightDefault;
+    const hide = def === "open" ? false : def === "closed" ? true : Boolean(store.get("noR"));
+    document.body.classList.toggle("no-right", hide);
+  }
   updateTgR();
 });
-if(store.get("noL") || narrow.matches) document.body.classList.add("no-left"); if(narrowR.matches || store.get("noR")) document.body.classList.add("no-right");
+if(store.get("noL") || narrow.matches) document.body.classList.add("no-left");
+if(narrowR.matches || PREFS.rightDefault === "closed" || (PREFS.rightDefault !== "open" && store.get("noR"))) document.body.classList.add("no-right");
 for(const id of ["left","center","right"]){ const el = document.getElementById(id); el.addEventListener("scroll", () => el.classList.toggle("scrolled", el.scrollTop > 4)); }
 /* Things the markup cannot say: a click target gets a tab stop and a link role, and a block that scrolls gets a tab stop so the keyboard can scroll it. */
 const hashOf = go => { const [k,...r] = go.split(":"); return "#"+k+":"+encodeURIComponent(r.join(":")); };
@@ -2979,7 +3138,7 @@ function enhance(){
   document.querySelectorAll("a[data-go]:not([href])").forEach(a => a.setAttribute("href", hashOf(a.dataset.go)));
   document.querySelectorAll("span.clk[data-go]:not([tabindex])").forEach(x => { x.setAttribute("tabindex","0"); x.setAttribute("role","link"); });
   document.querySelectorAll("tr.click[data-go]").forEach(tr => { const c = [...tr.cells].find(x => x.textContent.trim()) || tr.cells[0]; if(c && !tr.querySelector(".rowlink")) c.innerHTML = `<a class="rowlink" href="${esc(hashOf(tr.dataset.go))}" data-go="${esc(tr.dataset.go)}">${c.innerHTML}</a>`; });
-  document.querySelectorAll(".tbl,.fv,pre.code").forEach(x => { if(x.scrollWidth > x.clientWidth || x.scrollHeight > x.clientHeight) x.setAttribute("tabindex","0"); else x.removeAttribute("tabindex"); });
+  document.querySelectorAll(".tbl,.bm-tbl,.fv,pre.code").forEach(x => { if(x.scrollWidth > x.clientWidth || x.scrollHeight > x.clientHeight) x.setAttribute("tabindex","0"); else x.removeAttribute("tabindex"); });
 }
 let enhQ = 0; const enhLater = () => { cancelAnimationFrame(enhQ); enhQ = requestAnimationFrame(enhance); };
 for(const id of ["center","right"]) new MutationObserver(enhLater).observe(document.getElementById(id), {childList:true, subtree:true});
@@ -2992,7 +3151,18 @@ const clampPanelW = (isLeft, raw) => {
   const maxW = Math.max(220, Math.min(isLeft ? 480 : 720, innerWidth - otherW - 320));
   return Math.max(200, Math.min(maxW, raw));
 };
-for(const k of ["lw","rw"]){ const v = store.get(k); if(v) app.style.setProperty("--"+k, Math.max(200, Math.min(k==="lw"?480:720, v))+"px"); }
+const clampStoredPanels = () => {
+  if(innerWidth <= 1000) return;
+  for(const k of ["lw","rw"]){
+    const raw = store.get(k);
+    if(raw){
+      const v = clampPanelW(k==="lw", raw);
+      app.style.setProperty("--"+k, v+"px");
+    }
+  }
+};
+clampStoredPanels();
+addEventListener("resize", clampStoredPanels);
 document.querySelectorAll(".rz").forEach(z => z.addEventListener("pointerdown", e => {
   const left = z.dataset.rz==="L"; z.classList.add("drag"); z.setPointerCapture(e.pointerId);
   const mv = ev => { const v = clampPanelW(left, left ? ev.clientX : innerWidth - ev.clientX); app.style.setProperty(left?"--lw":"--rw", v+"px"); store.set(left?"lw":"rw", v); };
