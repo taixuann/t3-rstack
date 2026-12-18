@@ -8,11 +8,13 @@ Each project keeps up to four project-scoped role threads plus one shared worksp
 
 | Role | Scope | Owns |
 |---|---|---|
-| `hub` | Project | Front door: project state (`README.md`, `docs/rstack/README.md`), `Project admin`, `Report init`, `Brainstorming`, `Literature review`, `Inquiry`, `Custom view`, `tasks.md` / Todoist sync, phase gates, and routing work across specialist threads |
-| `lab_docs` | Project | Wet-lab & bench records: `Experimental design`, `Experiment log`, `Raw intake` |
-| `lab_analysis` | Project | Code, stats, and figures: `Analysis plan`, `Analysis run`, `Analysis review`, `Analysis reconcile`, `Package results` |
-| `writing` | Project | Manuscripts & talks: `Paper preparation`, `Paper writing`, `Paper critique`, `Paper reconcile`, `Paper package`, `Presentation`, `Peer review`, `Reviewer response` |
-| `playbook_control` | Global / workspace | Meta-workflow governance (`playbook-control`, `correct`, `reflect`, `statechart`, `skill-creator`); one thread can be referenced across multiple projects |
+| `hub` | Project | Front door: project state (`README.md`, `docs/rstack/README.md`), `tasks.md` / Todoist sync, phase gates, and routing work across specialist threads |
+| `lab_docs` | Project | Wet-lab & bench records |
+| `lab_analysis` | Project | Code, stats, and figures |
+| `writing` | Project | Manuscripts & talks |
+| `playbook_control` | Global / workspace | Meta-workflow governance; one thread can be referenced across multiple projects |
+
+Which role owns a playbook: `scripts/t3_threads.py route --project <dir> "<playbook>"` (the table lives in that script).
 
 - **Side / BTW chats:** ephemeral read-only or exploratory scratchpads (`Inquiry`, `learn-mode`, sanity checks) that keep mission threads clean; persist any keeper note to `docs/inputs/` or `docs/understanding/` before settling.
 - **Loop guard:** only `hub` routes across mission threads (`t3_thread_send`, or lazy `t3_thread_launch` + `t3_thread_group` + `t3_threads.py set-role`). Owning mission threads run their playbooks and delegate leaf work via `delegate_task`.

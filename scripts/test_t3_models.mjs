@@ -241,7 +241,7 @@ test("hooks/session-start.sh handles non-T3, T3 runtimes, off flag, and sheet pr
     const claudeDir = join(dir, "claude");
     const codexDir = join(dir, "codex");
     mkdirSync(home, { recursive: true });
-    mkdirSync(join(xdg, "rstack"), { recursive: true });
+    mkdirSync(join(xdg, "t3-rstack"), { recursive: true });
     mkdirSync(join(claudeDir, "rules"), { recursive: true });
     mkdirSync(codexDir, { recursive: true });
 
@@ -265,8 +265,8 @@ test("hooks/session-start.sh handles non-T3, T3 runtimes, off flag, and sheet pr
     assert.equal(run("antigravity").stdout.trim(), "{}");
     assert.equal(run("devin").stdout.trim(), "{}");
 
-    // Fallback to $CLAUDE_CONFIG_DIR/rules/rstack-models.md when XDG sheet is missing.
-    const claudeSheet = join(claudeDir, "rules/rstack-models.md");
+    // Fallback to $CLAUDE_CONFIG_DIR/rules/t3-rstack-models.md when XDG sheet is missing.
+    const claudeSheet = join(claudeDir, "rules/t3-rstack-models.md");
     writeFileSync(
       claudeSheet,
       "# budget: medium (high)\n# extra comment omitted\n\ncritics: claudeAgent/claude-opus-5-5 effort=high\nsession hook: on\n",
@@ -281,8 +281,8 @@ test("hooks/session-start.sh handles non-T3, T3 runtimes, off flag, and sheet pr
     assert.doesNotMatch(claudeFallback.stdout, /extra comment omitted/);
     assert.doesNotMatch(claudeFallback.stdout, /session hook:/);
 
-    // $XDG_CONFIG_HOME/rstack/models.md takes precedence over host fallback.
-    const xdgSheet = join(xdg, "rstack/models.md");
+    // $XDG_CONFIG_HOME/t3-rstack/models.md takes precedence over host fallback.
+    const xdgSheet = join(xdg, "t3-rstack/models.md");
     writeFileSync(xdgSheet, VALID_SHEET);
 
     const codexOut = run("codex", { CODEX_INTERNAL_ORIGINATOR_OVERRIDE: "T3 Code" });
@@ -296,7 +296,7 @@ test("hooks/session-start.sh handles non-T3, T3 runtimes, off flag, and sheet pr
     assert.equal(agOut.status, 0, agOut.stderr);
     const agJson = JSON.parse(agOut.stdout);
     const agMsg = agJson.injectSteps[0].systemMessage.systemMessage;
-    assert.ok(agMsg.includes("You have `rstack` on T3 Code."));
+    assert.ok(agMsg.includes("You have `t3-rstack`, `rstack` for T3 Code."));
     assert.ok(agMsg.includes("more than 2 independent works"));
     assert.ok(agMsg.includes(`Model sheet (${xdgSheet}):`));
     assert.ok(agMsg.includes("routine: claudeAgent/claude-sonnet-5-5 effort=medium"));
