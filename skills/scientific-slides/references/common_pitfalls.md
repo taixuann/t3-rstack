@@ -6,7 +6,7 @@ Content, design, and timing mistakes, with the corrections for each.
 
 ### Content Mistakes
 
-**Dry, Boring Presentations** (CRITICAL TO AVOID):
+**Dry, Boring Presentations** (avoid):
 - Problem: Text-heavy slides with no visual interest, missing research context
 - Signs: All bullet points, no images, default templates, no citations
 - Solution: 

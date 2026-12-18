@@ -42,7 +42,7 @@ Every folder a project may have, who writes it, and whether it is read-only. A p
 | `literature-knowledge/` | Reusable protocols: workflows, procedures, equipment. Its own git repo; `literature-knowledge/CLAUDE.md` is its router | wiki-mode only |
 | `tools/` | Local tools. `tools/README.md` lists each tool, its entry command, and which playbook uses it | the user |
 
-A report folder is per question. Several analyses, papers and talks may serve one question (`report:` in a piece's `target.md` names the folder). `docs/reports/<question>/results/README.md` indexes accepted results with one row per result: key claim, number + unit, and link to the result page (`analysis/<name>/docs/results.md` and `analysis/<name>/docs/results/<figure>.md`). The shared `docs/reports/resources.yaml` is a general lab inventory and must NEVER contain report-specific beaker numbers or run labels.
+A report folder is per question. Several analyses, papers and talks may serve one question (`report:` in a piece's `target.md` names the folder). `docs/reports/<question>/results/README.md` indexes accepted results with one row per result: key claim, number + unit, and link to the result page (`analysis/<name>/docs/results.md` and `analysis/<name>/docs/results/<figure>.md`). The shared `docs/reports/resources.yaml` is a general lab inventory and does not contain report-specific beaker numbers or run labels.
 
 ## Front matter by folder
 

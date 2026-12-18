@@ -48,6 +48,10 @@ CSS_NAMED_COLORS = frozenset({
     "wheat", "white", "whitesmoke", "yellow", "yellowgreen",
 })
 
+# Selectors that carry the manual theme override; they hold the same tokens as :root.
+THEME_ROOTS = {
+    f'{root}[data-theme="{mode}"]': mode for root in ("html", ":root") for mode in ("light", "dark")
+}
 HEX_RE = re.compile(r"#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b")
 COLOR_FN_RE = re.compile(r"\b(?:rgba?|hsla?)\s*\(", re.I)
 GRADIENT_RE = re.compile(r"\b(?:repeating-)?(?:linear|radial|conic)-gradient\s*\(", re.I)
@@ -205,8 +209,9 @@ def _parse_tokens(css_text: str) -> tuple[dict[str, str], dict[str, str], list[t
     clean = re.sub(r"/\*[\s\S]*?\*/", "", css_text)
     light, dark, rules = {}, {}, []
     for kind, header, body, in_dark in _walk_css_blocks(clean):
-        if kind == "rule" and header == ":root":
-            target = dark if in_dark else light
+        theme = THEME_ROOTS.get(header)
+        if kind == "rule" and (header == ":root" or theme):
+            target = dark if (theme == "dark" or in_dark) else light
             for prop, val in _split_decls(body):
                 if prop.startswith("--"):
                     target[prop] = _norm_ws(val)
@@ -330,6 +335,16 @@ def selftest() -> None:
     for name in ("dashboard.html", "provenance.html"):
         text = (tdir / name).read_text()
         assert not core_problems(text), (name, core_problems(text))
+
+    dash = (tdir / "dashboard.html").read_text()
+    assert not problems(dash), ("dashboard.html", problems(dash))
+    # the manual theme override must carry exactly the :root tokens, or the toggle drifts from the OS theme
+    css = re.sub(r"/\*[\s\S]*?\*/", "", _strip_non_css(dash)[0])
+    blocks = {h.strip(): dict(_split_decls(b)) for k, h, b, d in _walk_css_blocks(css) if k == "rule"}
+    for mode, in_dark in (("light", False), ("dark", True)):
+        root = {p: v for k, h, b, d in _walk_css_blocks(css) if k == "rule" and h.strip() == ":root" and d == in_dark for p, v in _split_decls(b) if p.startswith("--")}
+        ov = {p: v for p, v in blocks[f'html[data-theme="{mode}"]'].items() if p.startswith("--")}
+        assert ov and ov.items() <= root.items(), (mode, sorted(ov.items() - root.items())[:3])
 
     cv = (tdir / "custom-view.html").read_text()
     assert not problems(cv), ("custom-view.html", problems(cv))

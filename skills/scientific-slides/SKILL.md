@@ -34,14 +34,14 @@ Before drafting any slide outline, establish with the user:
 2. **Body**:
    - `talk`: Context/Gap -> dedicated Research Question (slides 2–3) -> Methods (1–2 slides) -> Results (one exhibit/finding per slide) -> Discussion/Limitations.
    - `lab-report`: optional Setup/Question -> Results slides.
-3. **Final slide (Closing)**: **Conclusions / Summary & Next Steps** (2–4 concise `16 pt` bullets) — stays on screen during Q&A. NEVER end on a bare `"Thank You"`, `"Thanks"`, or `"Questions?"` slide.
+3. **Final slide (Closing)**: **Conclusions / Summary & Next Steps** (2–4 concise `16 pt` bullets) — stays on screen during Q&A. Do not end on a bare `"Thank You"`, `"Thanks"`, or `"Questions?"` slide.
 4. **Optional post-closing slides (talks only)**: **References** (max 8 per slide) and labeled **Appendix** slides (`Appendix: ...`) placed after Conclusions.
 
 ## Exhibit, Figure Caption, and Takeaway Band Rules
 
 1. **Fixed uniform figure zone**: all figure slides use one fixed image zone (`y = 1.52..5.44 in`, `h = 3.92 in`) regardless of whether a takeaway band appears below, so image sizes never jump between slides.
 2. **Multi-panel figures (1, 2, or 3 side-by-side)**: NO floating blue headers above images; place **`A`, `B`, `C` (`24 pt` Regular `#000000`) at the top-left corner of each panel**.
-3. **Journal-style Figure Caption (BELOW figures, always center-aligned)**: **`Fig. N.` (`14 pt` Bold `#1B2430`) + `(A) ... (B) ...` (`14 pt` Regular `#1B2430`)**, centered (`y = 5.56 in`). Every image slide MUST have `Fig.` / `Scheme` numbering and a descriptive caption/condition line.
+3. **Journal-style Figure Caption (BELOW figures, always center-aligned)**: **`Fig. N.` (`14 pt` Bold `#1B2430`) + `(A) ... (B) ...` (`14 pt` Regular `#1B2430`)**, centered (`y = 5.56 in`). Every image slide has `Fig.` / `Scheme` numbering and a descriptive caption/condition line.
 4. **Optional Takeaway Band (BELOW caption)**: **`QUESTION` / `SUMMARY` / `KEY POINTS` (`12 pt` Bold `#1F4E8C` UPPERCASE) + `16 pt` Regular `#1B2430` text** (`y = 6.16 in`).
 5. **No shadows & clean separators**: zero shadow effects on any shape, picture, or horizontal divider rule; use `" - "` (hyphen/dash) instead of middle dot `·` in kickers, subtitles, and metadata.
 6. **One exhibit or comparison per slide**: single centered figure (`figure-full`), 2–3 side-by-side panels (`figure-compare`), or figure left (~58%) + bullets right (~38%, `figure-text`).
@@ -77,9 +77,9 @@ Default font is **Arial** (cross-platform `.pptx` and `.key`), overridable to **
 
 ## Footer & Attribution Rules
 
-- **Right corner (`12 pt` `#6B7280`)**: ALWAYS shows the slide number (`n / total`) on every content slide (all slides except Slide 1 Title slide).
+- **Right corner (`12 pt` `#6B7280`)**: Shows the slide number (`n / total`) on every content slide (all slides except Slide 1 Title slide).
 - **Left corner (`12 pt` `#6B7280`)**: ONLY for external citations/references (`Ref: Author (Year), Journal`, from `Ref:` in notes or `ref:` in YAML). If no external reference applies, leave the left footer clean/empty.
-- **No internal paths on visible slides**: NEVER display internal repo/file paths (`Source: data/raw/...`, `analysis/...`) on any visible slide. Keep internal provenance in YAML front-matter (`source:`) and speaker notes only.
+- **No internal paths on visible slides**: Do not display internal repo/file paths (`Source: data/raw/...`, `analysis/...`) on any visible slide. Keep internal provenance in YAML front-matter (`source:`) and speaker notes only.
 
 ## Default build path & number integrity
 

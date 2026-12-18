@@ -792,7 +792,7 @@ title = {Study of H\textsubscript{2}O}  % H₂O
    note = {Complete pagination not yet assigned — online-first publication}
    ```
 
-**CRITICAL**: Never leave an `@article` entry without `volume`, `pages`, and `doi` unless you have exhausted all search options and documented the reason.
+Do not leave an `@article` entry without `volume`, `pages`, and `doi` unless you have exhausted all search options and documented the reason.
 
 ### Issue 4: Cannot Find Duplicate
 

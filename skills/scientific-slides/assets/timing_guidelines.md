@@ -230,7 +230,7 @@ For 45-minute talk:
 1. Skip backup/secondary slides (prepare these in advance)
 2. Summarize instead of detailing
 3. Cut discussion, not results
-4. NEVER skip conclusions
+4. Do not skip conclusions
 
 ### Signs You're Ahead of Schedule
 

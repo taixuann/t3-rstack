@@ -425,7 +425,7 @@ Help audience track progress through talk:
 - Skip backup slides or extra examples (prepare these in advance)
 - Summarize rather than detail on secondary points
 - Never rush through conclusions—skip earlier content instead
-- NEVER say "I'll go quickly through these" (just skip them)
+- Do not say "I'll go quickly through these" (just skip them)
 
 **Time Checkpoints**:
 - 25% through talk = 25% through time
