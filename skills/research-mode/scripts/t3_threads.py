@@ -26,6 +26,16 @@ ROLES = ("hub", "lab_docs", "lab_analysis", "writing", "playbook_control")
 TOP_KEYS = ("schema_version", "environment_id", "group", "roles", "reports")
 REGISTRY_REL = Path(".rstack") / "threads.yaml"
 
+# Single source of truth for playbook ownership; SKILL.md points here instead of repeating it.
+PLAYBOOK_OWNER = {
+    "hub": ("report init", "project admin", "brainstorming", "literature review", "inquiry", "custom view"),
+    "lab_docs": ("experimental design", "experiment log", "raw intake"),
+    "lab_analysis": ("analysis plan", "analysis run", "analysis review", "analysis reconcile", "package results"),
+    "writing": ("paper preparation", "paper writing", "paper critique", "paper reconcile", "paper package",
+                "presentation", "peer review", "reviewer response"),
+    "playbook_control": ("playbook-control", "correct", "reflect", "statechart", "skill-creator"),
+}
+
 
 def registry_path(project: str | Path) -> Path:
     return Path(project).resolve() / REGISTRY_REL
@@ -266,6 +276,22 @@ def cmd_get(args: argparse.Namespace) -> int:
     return 1
 
 
+def cmd_route(args: argparse.Namespace) -> int:
+    """Print `<role> <thread id|null>` for a playbook; null means hub must lazy-spawn the role."""
+    name = args.playbook.strip().lower()
+    role = next((r for r, names in PLAYBOOK_OWNER.items() if name in names), None)
+    if role is None:
+        print(f"error: unknown playbook {args.playbook!r}", file=sys.stderr)
+        return 1
+    try:
+        val = load_registry(Path(args.project).resolve())["roles"][role]
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(role, "null" if val is None else val)
+    return 0
+
+
 def cmd_show(args: argparse.Namespace) -> int:
     project = Path(args.project).resolve()
     try:
@@ -397,6 +423,8 @@ def selftest() -> int:
             rc, out, err = _quiet(["check", "--project", str(proj)])
             assert rc == 0 and "git-ignored" in out, (rc, out, err)
 
+    assert [r for r, n in PLAYBOOK_OWNER.items() if "raw intake" in n] == ["lab_docs"]
+    assert sum(len(n) for n in PLAYBOOK_OWNER.values()) == len({x for n in PLAYBOOK_OWNER.values() for x in n})
     print("selftest ok")
     return 0
 
@@ -438,6 +466,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_get.add_argument("--project", required=True, help="Project directory")
     p_get.add_argument("key", help="Role name or report slug")
     p_get.set_defaults(func=cmd_get)
+
+    p_route = sub.add_parser("route", help="Which mission thread owns a playbook")
+    p_route.add_argument("--project", required=True, help="Project directory")
+    p_route.add_argument("playbook", help="Playbook name, e.g. 'raw intake'")
+    p_route.set_defaults(func=cmd_route)
 
     p_show = sub.add_parser("show", help="Show the thread registry")
     p_show.add_argument("--project", required=True, help="Project directory")

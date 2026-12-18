@@ -145,6 +145,7 @@ When `.rstack/threads.yaml` exists, `hub` is the single front door and routes pl
 - `writing`: `Paper preparation`, `Paper writing`, `Paper critique`, `Paper reconcile`, `Paper package`, `Presentation`, `Peer review`, `Reviewer response`
 - `playbook_control`: `playbook-control`, `correct`, `reflect`, `statechart`, `skill-creator`
 - **Side / BTW chats:** ephemeral exploratory scratchpads (`Inquiry`, `learn-mode`, quick sanity checks) that never clutter mission threads; persist any keeper note to `docs/inputs/` or `docs/understanding/` before settling.
+- **Lookup:** `scripts/t3_threads.py route --project <dir> "<playbook>"` prints the owning role and thread id (`null` = lazy-spawn); that table is the source of truth.
 - **Loop guard:** only `hub` routes across mission threads; owning mission threads execute their own playbooks and use `delegate_task` for leaf workers.
 
 **On non-T3 hosts.** Spawn subagents for playbook steps with the default agent type, or `critic` where a playbook names it. Run in the background, give file pointers instead of inlined data, and pick the model per `~/.claude/rules/rstack-models.md` (or `$HERMES_HOME/rstack-models.md` in Hermes) if it exists (see `setup-research`). Judgment, prose, `critics`, and the hardest analysis go to your strongest model; `routine` work (mechanical formatting, bulk reading, raw intake, doc sync) goes to a smaller, faster model. With no rule, omit `model`.
