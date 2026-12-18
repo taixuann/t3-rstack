@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 
 SCHEMA_VERSION = "1.0"
-ROLES = ("hub", "lab_analysis", "writing", "playbook_control")
+ROLES = ("hub", "lab_docs", "lab_analysis", "writing", "playbook_control")
 TOP_KEYS = ("schema_version", "environment_id", "group", "roles", "reports")
 REGISTRY_REL = Path(".rstack") / "threads.yaml"
 

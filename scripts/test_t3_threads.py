@@ -63,6 +63,7 @@ class TestT3ThreadsCLI(unittest.TestCase):
                     },
                     "roles": {
                         "hub": None,
+                        "lab_docs": None,
                         "lab_analysis": None,
                         "writing": None,
                         "playbook_control": None,

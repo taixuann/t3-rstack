@@ -1,6 +1,6 @@
 {
   "name": "t3-rstack",
-  "version": "0.44.0-t3.1",
+  "version": "0.44.0-t3.2",
   "description": "rstack for T3 Code (fork of taixuann/rstack): research-mode with 22 playbooks, 27 principles, one agent (critic, six modes), using-rstack, setup-research, learn-mode, wiki-mode, playbook-control, plus 26 bundled domain skills, T3-native model orchestration, and multi-thread mission routing.",
   "author": {
     "name": "taixuann"
