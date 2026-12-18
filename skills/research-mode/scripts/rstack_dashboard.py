@@ -231,15 +231,15 @@ def _read_custom_views(project: Path, out_file: Path, out_dir: Path) -> list[dic
 JSTATUS = ("untested", "ok", "short", "open", "noisy", "forming-only")
 
 
-def _read_devices(project: Path) -> tuple[list, list, dict, list]:
-    """Devices, per-file junction records, per-junction metadata, and full samples.yaml registry. Read only."""
+def _read_devices(project: Path) -> tuple[list, list, dict, list, list]:
+    """Devices, per-file junction records, per-junction metadata, samples.yaml registry, and batch matrices. Read only."""
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import device_browser
         d = device_browser.scan_project(project, preview=True)
     except Exception:
-        return [], [], {}, []
-    keys = ("id", "name", "substrate", "pretreatment", "film", "used_in", "rows", "cols", "dates", "studies", "file_count", "device_wide_count", "junction_count", "cells", "cell_order", "stages")
+        return [], [], {}, [], []
+    keys = ("id", "name", "substrate", "pretreatment", "film", "used_in", "rows", "cols", "dates", "studies", "file_count", "device_wide_count", "junction_count", "cells", "cell_order", "stages", "sealed")
     devs = [{k: x.get(k) for k in keys} for x in d.get("devices", [])]
     recs = []
     for r in d.get("records", []):
@@ -249,7 +249,8 @@ def _read_devices(project: Path) -> tuple[list, list, dict, list]:
                      p.get("vRange", ""), p.get("step", ""), p.get("compliance", "")])
     meta = {k: (v.get("junctions") or {}) for k, v in (d.get("metadata") or {}).items()}
     registry = d.get("registry") or []
-    return devs, recs, meta, registry
+    batch_matrices = d.get("batch_matrices") or []
+    return devs, recs, meta, registry, batch_matrices
 
 
 def _save_metadata(project: Path, device: str, junctions) -> str:
@@ -1538,7 +1539,7 @@ def collect(project: Path, out_file: Path) -> dict:
     reports_dir = project / "docs/reports"
     papers_dir = project / "docs/literature-review/papers"
     inputs_dir = project / "docs/inputs"
-    devices, dev_records, dev_meta, device_registry = _read_devices(project)
+    devices, dev_records, dev_meta, device_registry, batch_matrices = _read_devices(project)
     runs = _read_runs(project, out_dir)
     analyses = _read_analyses(project, out_dir)
     raw = _read_raw(project)
@@ -1595,6 +1596,7 @@ def collect(project: Path, out_file: Path) -> dict:
         "flags": flags,
         "devices": devices,
         "device_registry": device_registry,
+        "batch_matrices": batch_matrices,
         "reports": reports,
         "report_docs": report_docs,
         "writing": writing,
@@ -2175,14 +2177,70 @@ def selftest():
         assert any(e["from"] == "raw:2026-12-05" and e["to"] == "analysis:flat" and e["kind"] == "analyzes" for e in enr_g["edges"]), enr_g["edges"]
         enr_html = write_dashboard(proj, proj / "dashboard/rstack-enr.html").read_text()
 
+        # Batch matrix, inline crossbar + plot panel, right-side Tasks & Needs drawer, 1180px responsive rules
+        assert enr["batch_matrices"] == [], enr["batch_matrices"]
+        (proj / "data/raw/2026-12-01").mkdir(parents=True, exist_ok=True)
+        (proj / "data/raw/2026-12-01/.intake.log").write_text("sealed\n")
+        (proj / "data/raw/2026-12-01/20261201-133500_autolab-usth.cv_[pda.q16-ito.2]_cv.deposition.txt").write_text(
+            "Potential applied (V);Time (s);WE(1).Current (A)\n0.0;0.1;1e-7\n0.5;0.2;2e-7\n"
+        )
+        (proj / "data/raw/2026-12-01/20261201-134000_keithley-2400.dual-sweep_[cu-ec-pda.q16-ito.2_r2-c3]_iv.dual-sweep_r.[skim]_001.txt").write_text(
+            "LabVIEW Measurement\n***End_of_Header***\nX_Value\tUntitled\tUntitled 1\tUntitled 2\tComment\n"
+            "\t0.00\t1e-9\t0\tVoltage list: 0.00;1.00;0.00\n\t1.00\t1e-6\t1\n"
+        )
+        (proj / "docs/reports/samples.yaml").write_text(
+            "devices:\n"
+            "  pda.q16-ito.2:\n    kind: device\n    name: PDA q16\n    used_in: [demo-q]\n"
+            "  cu-ec-pda.q16-ito.2:\n    kind: device\n    parent: pda.q16-ito.2\n    crossbar: {rows: 6, cols: 6}\n    used_in: [demo-q]\n"
+        )
+        (rep / "samples.yaml").write_text(
+            "report: demo-q\n"
+            "conditions:\n"
+            "  C0_anchor:\n"
+            "    devices: [pda.q16-ito.2, cu-ec-pda.q16-ito.2]\n"
+            "    pretreatment: plasma\n"
+            "    cv_deposition: 10 cycles\n"
+            "    ca_protonation: '+0.25 V, 60 s'\n"
+            "    batches: ['B1 (2026-12-01)']\n"
+            "  C2_120s:\n"
+            "    devices: []\n"
+            "    planned_devices: [pda.q24-ito.2, pda.q26-ito.2]\n"
+            "    pretreatment: plasma\n"
+            "    batches: ['B3 (planned)', 'B4 x2 s2s (planned)']\n"
+        )
+        bm_data = collect(proj, proj / "dashboard/rstack.html")
+        assert len(bm_data["batch_matrices"]) == 1, bm_data["batch_matrices"]
+        bm0 = bm_data["batch_matrices"][0]
+        assert [b["id"] for b in bm0["batches"]] == ["B1", "B3", "B4"], bm0["batches"]
+        c0_pill = bm0["conditions"][0]["cells"]["B1"][0]
+        assert c0_pill["pill_id"] == "q16" and c0_pill["sealed"] is True and c0_pill["status"] == "sealed", c0_pill
+        c2_b4 = bm0["conditions"][1]["cells"]["B4"]
+        assert [x["pill_id"] for x in c2_b4] == ["q24", "q26"] and all(x["planned"] for x in c2_b4), c2_b4
+        bm_dev = next(d for d in bm_data["devices"] if d["id"] == "q16-ito.2")
+        assert bm_dev["sealed"] is True, bm_dev
+        bm_html = write_dashboard(proj, proj / "dashboard/rstack-bm.html").read_text()
+        for expected in (
+            "function batchMatrixHTML",
+            "function crossbarWorkbenchHTML",
+            "function activeCrossbarId",
+            "function rightTasksPanelHTML",
+            'id="xbPlot"',
+            'id="rbackdrop"',
+            "@media (max-width:1180px)",
+            '"batch_matrices":',
+            '"pill_id": "q16"',
+        ):
+            assert expected in bm_html, expected
+
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import check_view
         assert not check_view.core_problems(ov_html), check_view.core_problems(ov_html)
         assert not check_view.core_problems(wr_html), check_view.core_problems(wr_html)
         assert not check_view.core_problems(enr_html), check_view.core_problems(enr_html)
+        assert not check_view.core_problems(bm_html), check_view.core_problems(bm_html)
         ov_errs = []
-        for hdr, body in check_view._parse_tokens(check_view._strip_non_css(wr_html)[0])[2]:
-            if any(tok in hdr for tok in (".ov-", ".tabs", ".tab", ".idea-", ".res-", ".wr-")):
+        for hdr, body in check_view._parse_tokens(check_view._strip_non_css(bm_html)[0])[2]:
+            if any(tok in hdr for tok in (".ov-", ".tabs", ".tab", ".idea-", ".res-", ".wr-", ".bm-", ".xb-", ".rdrawer-", ".rb-", ".tbadge", ".rbackdrop")):
                 check_view._check_decls(check_view._split_decls(body), hdr, ov_errs)
         assert not ov_errs, ov_errs
     print("selftest ok")

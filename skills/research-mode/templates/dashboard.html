@@ -38,8 +38,8 @@ code{font:13px var(--mono);background:var(--hover);color:var(--ink);border-radiu
 
 /* Shell: three ruled panels */
 .demo{flex:none;padding:8px 16px;background:var(--callout);font-size:13px;line-height:1.45} .demo[hidden]{display:none} .demo b{font-weight:700}
-.app{flex:1;min-height:0;display:grid;grid-template-columns:var(--lw,252px) 1px minmax(0,1fr) 1px var(--rw,340px)}
-.rz{background:var(--line2);position:relative;cursor:col-resize}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:var(--lw,252px) auto minmax(0,1fr) auto var(--rw,340px)}
+.rz{width:1px;background:var(--line2);position:relative;cursor:col-resize}
 .rz::after{content:"";position:absolute;inset:0 -3px}
 .rz:hover,.rz.drag{background:var(--ink)}
 .left{grid-column:1}.rz[data-rz=L]{grid-column:2}.center{grid-column:3}.rz[data-rz=R]{grid-column:4}.right{grid-column:5}
@@ -151,7 +151,7 @@ tr.selrow td{background:var(--sel)}
 .rckb .row{margin-top:6px}
 .rclinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .rclinks .chip{height:auto;min-height:26px;padding:3px 10px;text-align:left;line-height:1.35}
-@media (min-width:1001px){body:not(.no-right) .rcinsp{display:none}.rcw.expanded .rcinsp:not([hidden]){display:block}}
+@media (min-width:1181px){body:not(.no-right):not(.r-tasks) .rcinsp{display:none}.rcw.expanded .rcinsp:not([hidden]){display:block}}
 @media (max-width:1000px){.rcstage{height:340px}.rcw.expanded{inset:0;border-radius:0}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:20;max-width:80vw} #toast.on{opacity:1}
 .todo.done .tt{color:var(--ink2);text-decoration:line-through}
@@ -263,15 +263,73 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
 .proc-res-sum{padding:2px 0;font-size:15px;font-weight:650;gap:8px}
 .proc-res-body{padding-top:10px;border-top:1px solid var(--line);display:grid;gap:10px}
 
+/* Batch x Condition Matrix & Crossbar Workbench */
+.bm-wrap{margin:10px 0 20px}
+.bm-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.bm-head h2{margin:0}
+.bm-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-left:auto}
+.bm-tbl{overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.bm-tbl table{width:100%;border-collapse:collapse;font-size:13.5px}
+.bm-tbl th{background:var(--side);padding:7px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.bm-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bm-cond{min-width:180px}
+.bm-cond-id{font-weight:700;color:var(--ink);font-family:var(--mono);font-size:12.5px}
+.bm-cond-meta{font-size:12px;color:var(--ink2);margin-top:2px}
+.bm-cell{min-width:88px}
+.bm-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bm-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);border-radius:6px;padding:3px 9px;min-height:28px;font-size:12.5px;font-family:var(--mono);font-weight:600;background:var(--green);color:var(--ink);white-space:nowrap}
+.bm-pill:hover{background:var(--hover)}
+.bm-pill.is-sealed,.bm-pill.is-measured{background:var(--green);border-color:var(--line2)}
+.bm-pill.is-planned{background:var(--gray);border:1px dashed var(--line2);color:var(--ink2);font-weight:500}
+.bm-pill.is-retired{background:var(--callout);border:1px solid var(--line);color:var(--ink2);text-decoration:line-through;font-weight:500}
+.bm-pill.on{box-shadow:0 0 0 2px var(--ink);font-weight:700;color:var(--ink)}
+.bm-pill-sub{font-size:11px;font-weight:400;color:var(--ink2)}
+.bm-pcard{margin:12px 0 18px;padding:12px 14px;border:1px solid var(--line2);border-radius:6px;background:var(--callout);display:grid;gap:8px}
+.bm-pcard-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bm-pcard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px 16px;font-size:13px}
+.xb-section{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.xb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.xb-work{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,1fr);gap:24px;align-items:start;margin:6px 0 18px}
+@container (max-width:740px){.xb-work{grid-template-columns:1fr}}
+.xb-map-col{display:grid;gap:10px;min-width:0}
+.xb-plot{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:var(--bg);min-width:0;display:grid;gap:10px}
+.xb-plot-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.xb-plot-head b{font-size:14px;font-weight:700;color:var(--ink)}
+.xb-plot-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.xb-meta-line{font-size:12.5px;color:var(--ink2);overflow-wrap:anywhere}
+.xb-others{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+
+/* Right-side Tasks & Needs You drawer */
+.rdrawer-btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
+.rdrawer-btn:hover{background:var(--hover)}
+.rdrawer-btn.on{background:var(--sel);border-color:var(--line2)}
+.tbadge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 6px;border-radius:99px;font-size:11.5px;font-family:var(--mono);font-weight:700;background:var(--gray);color:var(--ink)}
+.tbadge.warn{background:var(--yellow)}
+.rdrawer-dot{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:none}
+.rdrawer-tabs{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);margin:0 0 12px}
+.rdrawer-tab{border:0;background:none;padding:7px 8px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.rdrawer-tab:hover{background:var(--hover)}
+.rdrawer-tab.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:650}
+.rdrawer-mode{display:flex;align-items:center;gap:6px;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--side)}
+.rb-gate{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.rbackdrop{display:none;position:fixed;inset:0;z-index:34;background:var(--shade)}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:1180px){
+  .app{grid-template-columns:var(--lw,252px) auto minmax(0,1fr)}
+  .rz[data-rz=R]{display:none}
+  .right{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);z-index:35;background:var(--bg);border-left:1px solid var(--line2);border-top:0;overflow:auto}
+  body.no-right .right{display:none}
+  body:not(.no-right) .rbackdrop{display:block}
+}
 @media (max-width:1000px){
   body{overflow:auto;display:block} .app{grid-template-columns:1fr} .app>*{grid-column:1!important} .rz{display:none}
   .left{max-height:60vh} .page{padding:22px 18px 80px} h1{font-size:30px} iframe.view{height:70vh}
-  .right{border-top:1px solid var(--line2)} .pl{width:120px}
+  .pl{width:120px}
   .phead .far{display:none} .phead .crumb.cur{flex:1 1 auto;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}
 }
 @media (max-width:1000px),(pointer:coarse){
-  .item,.todo.clk,.srch,.chip,.fbtn,.ovb,.vtab,.tab,.ov-row,.tag.opt,.btn,.axsel select,.proc-sample,.rc-resize{min-height:44px} .btn.sm{height:44px}
+  .item,.todo.clk,.srch,.chip,.fbtn,.ovb,.vtab,.tab,.ov-row,.tag.opt,.btn,.axsel select,.proc-sample,.rc-resize,.bm-pill,.rdrawer-btn,.rdrawer-tab{min-height:44px} .btn.sm{height:44px}
   .demo a{display:inline-block;padding:14px 0;margin:-14px 0} /* a 44px target that leaves the one-line banner as tall as before */
   .ghost,.crumb{min-width:44px;min-height:44px;justify-content:center;align-items:center}
   .pv a,.pv .clk,.lk,.ov-card a[data-go],.wr-card a[data-go]{display:inline-flex;align-items:center;min-height:44px} button.sec{min-height:44px}
@@ -292,6 +350,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
   <div class="rz" data-rz="R" role="separator" aria-orientation="vertical"></div>
   <aside class="right" id="right" aria-label="Details"></aside>
 </div>
+<div class="rbackdrop" id="rbackdrop" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -305,6 +364,7 @@ const md = s => esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
 const store = { get(k,d){try{return JSON.parse(localStorage.getItem("rstack:"+D.project+":"+k)) ?? d}catch(e){return d}}, set(k,v){try{localStorage.setItem("rstack:"+D.project+":"+k,JSON.stringify(v))}catch(e){}} };
 
 const narrow = matchMedia("(max-width:1000px)");
+const narrowR = matchMedia("(max-width:1180px)");
 /* Monochrome line icons, drawn in currentColor so they follow the ink. */
 const ICONS = {
   layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', list:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
@@ -384,7 +444,22 @@ function parseReportRoute(id){
 }
 const reportForRoute = () => route.kind === "report" ? D.reports.find(x => x.name === parseReportRoute(route.id).name) : null;
 function go(kind, id){ location.hash = kind + ":" + encodeURIComponent(id||""); }
-function parseHash(){ selTask = null; rcCleanupExpand(); if(narrow.matches) document.body.classList.add("no-left"); const m = location.hash.slice(1).match(/^(\w+):(.*)$/); route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" }; if(window.__cell){ route.cell = window.__cell; window.__cell = ""; } render(); }
+function parseHash(){
+  selTask = null;
+  rcCleanupExpand();
+  if(narrow.matches) document.body.classList.add("no-left");
+  const m = location.hash.slice(1).match(/^(\w+):(.*)$/);
+  route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" };
+  if(window.__cell){ route.cell = window.__cell; window.__cell = ""; }
+  if(typeof DEVST !== "undefined"){
+    DEVST.hover = null;
+    if(route.kind === "lab" && route.id.startsWith("devices:")){
+      const resolved = resolveDeviceKey(route.id.slice(8));
+      if(resolved){ DEVST.labDev = resolved; DEVST.plannedPill = null; }
+    }
+  }
+  render();
+}
 addEventListener("hashchange", parseHash);
 document.addEventListener("click", e => {
   const sc = e.target.closest("[data-scroll]");
@@ -470,6 +545,12 @@ function ideasCount(){
   const bgItems = (D.backlog?.goals || []).reduce((n, g) => n + (g.items || []).length, 0);
   return activeHyp + bsItems + bgItems;
 }
+function rightDrawerCounts(){
+  const ny = needsYouStats();
+  const needsTotal = ny.blockerCount + ny.badRuns.length + ny.flaggedFigs.length;
+  const activeOpen = activePhaseOpenTasks();
+  return { ny, needsTotal, activeOpen, total: needsTotal + activeOpen };
+}
 function resourcesCount(){
   const res = D.resources || {};
   return ["instruments","materials","chemicals","substrates","techniques","safety"]
@@ -508,7 +589,6 @@ function renderLeft(){
   let h = `<button class="phead" data-go="home:" title="Overview">${ic("flask")}<span>${esc(D.title)}</span></button><div class="nav">
    <label class="srch">${ic("search")}<input id="q" type="search" placeholder="Search  ( / )" aria-label="Search" value="${esc(query)}"></label>
    ${item("home:","home","Overview",null,0,cur("home",""))}
-   ${item("tasks:","check","Tasks",tasksN,0,curTasks)}
    ${item("ideas:","info","Ideas",ideasN,0,curIdeas)}
    ${item("writing:","pen","Writing",(D.writing||[]).length,0,curWriting)}`;
   if(route.kind === "writing" || q){
@@ -579,7 +659,10 @@ $("#left").addEventListener("click", e => { const m = e.target.closest("[data-m]
 $("#left").addEventListener("input", e => { if(e.target.id!=="q") return; query = e.target.value.trim(); renderLeft(); if(["tasks","ideas","writing","reports","lab","provenance","decisions","date","figs","runs","analyses","group","rawlist","devices","device"].includes(route.kind)) renderCenter(); });
 
 /* ---- panel 2: building blocks ---- */
-const bar = (...parts) => `<div class="phead"><button class="ghost" id="tgL" aria-label="Explorer" aria-controls="left" aria-expanded="${!document.body.classList.contains("no-left")}">${ic("left")}</button><button class="ghost" id="back" aria-label="Go back" title="Back">${ic("back")}</button>${parts.map((p,i)=>{const [label,to]=Array.isArray(p)?p:[p,""], far = i < parts.length-2 ? " far" : ""; return (i?`<span class="sep${i<=parts.length-2?" far":""}" aria-hidden="true">/</span>`:"")+(to?`<button class="crumb${far}" data-go="${esc(to)}" title="${esc(label)}">${esc(label)}</button>`:`<span class="crumb cur" aria-current="page" title="${esc(label)}">${esc(label)}</span>`)}).join("")}<span class="grow"></span><span class="clk" data-go="home:" title="Project state">${tag(D.state, PHASE_COLOR[D.state]||"gray")}</span><button class="ghost" id="tgR" aria-label="Details" aria-controls="right" aria-expanded="${!document.body.classList.contains("no-right")}">${ic("right")}</button></div>`;
+const bar = (...parts) => {
+  const rc = rightDrawerCounts(), rOpen = !document.body.classList.contains("no-right");
+  return `<div class="phead"><button class="ghost" id="tgL" aria-label="Explorer" aria-controls="left" aria-expanded="${!document.body.classList.contains("no-left")}">${ic("left")}</button><button class="ghost" id="back" aria-label="Go back" title="Back">${ic("back")}</button>${parts.map((p,i)=>{const [label,to]=Array.isArray(p)?p:[p,""], far = i < parts.length-2 ? " far" : ""; return (i?`<span class="sep${i<=parts.length-2?" far":""}" aria-hidden="true">/</span>`:"")+(to?`<button class="crumb${far}" data-go="${esc(to)}" title="${esc(label)}">${esc(label)}</button>`:`<span class="crumb cur" aria-current="page" title="${esc(label)}">${esc(label)}</span>`)}).join("")}<span class="grow"></span><span class="clk" data-go="home:" title="Project state">${tag(D.state, PHASE_COLOR[D.state]||"gray")}</span><button type="button" class="rdrawer-btn${rOpen?" on":""}" id="tgR" aria-label="Tasks and Needs You" aria-controls="right" aria-expanded="${rOpen}">${ic("right")}<span>Tasks</span>${rc.needsTotal>0?`<span class="rdrawer-dot" aria-hidden="true"></span>`:""}<span class="tbadge${rc.needsTotal>0?" warn":""}">${rc.total}</span></button></div>`;
+};
 const prop = (icon, label, val) => `<div class="prop"><div class="pl">${ic(icon)}${label}</div><div class="pv">${val}</div></div>`;
 const head = (icon, title, props, small) => `<div class="pageicon">${ic(icon)}</div><h1${small?' class="small"':""}>${esc(title)}</h1><div class="props">${props}</div>`;
 const link = (label, href, view) => href ? (view ? `<a data-go="view:${esc(href)}">${esc(label)}</a>` : `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`) : "";
@@ -619,7 +702,7 @@ function vHome(){
     ? callout("alert",
         `<div><b>Needs You · ${ny.blockerCount ? pl(ny.blockerCount, "blocker", "blockers") : "attention required"}</b>` +
         (cats.length ? `<div class="ov-cats">${esc(cats.join(" · "))}</div>` : "") +
-        `<div class="ov-act"><button type="button" class="btn" data-go="tasks:needs">Review in Tasks → Needs You</button></div></div>`)
+        `<div class="ov-act"><button type="button" class="btn" data-open-rdrawer="needs">Review in Tasks → Needs You</button></div></div>`)
     : callout("check", `<b>Needs You · All clear.</b> Nothing waiting for your input or approval, every latest run is verified, and no figure is flagged.`);
 
   const allReps = D.reports || [];
@@ -945,6 +1028,21 @@ function vWriting(){
 
 /* ---- devices (native custom view) ---- */
 const devOf = id => D.devices.find(d => d.id===id);
+function resolveDeviceKey(id){
+  if(!id) return "";
+  if(devOf(id)) return id;
+  const reg = (D.device_registry || []).find(r => r.device_id === id || r.device_key === id);
+  return (reg && devOf(reg.device_key)) ? reg.device_key : "";
+}
+function activeCrossbarId(){
+  if(route.kind === "device") return route.id;
+  if(route.kind === "devices" || (route.kind === "lab" && route.id !== "resources" && route.id !== "raw")){
+    if(DEVST.labDev && devOf(DEVST.labDev)) return DEVST.labDev;
+    const pref = D.devices.find(x => x.junction_count > 0) || D.devices[0];
+    return pref ? pref.id : "";
+  }
+  return "";
+}
 const serOf = d => ((d.id.match(/^[a-z]+/i)||["?"])[0]).toUpperCase(), numOf = d => +((d.id.match(/\d+/)||[0])[0]);
 const serList = () => { const m = {}; D.devices.forEach(d => (m[serOf(d)] = m[serOf(d)]||[]).push(d)); return Object.entries(m).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>[k, v.sort((a,b)=>numOf(a)-numOf(b)||a.id.localeCompare(b.id))]); };
 function miniXB(d){ const R = d.rows||6, C = d.cols||6, cells = d.cells||{}, max = Math.max(1,...Object.values(cells)), s = 11, g = 2;
@@ -974,6 +1072,72 @@ function regTable(reg, focusDev){
     return `<tr${isFocus ? ` class="selrow" data-focus-dev="${esc(r.device_id)}"` : ""}><td>${idHtml}${isFocus ? ` ${tag("focused", "blue")}` : ""}${nameSub}</td><td>${kindTag}</td><td>${r.substrate?esc(r.substrate):`<span class="meta">—</span>`}</td><td>${r.pretreatment?esc(r.pretreatment):`<span class="meta">—</span>`}</td><td>${filmMain}${condBits?`<div style="margin-top:3px">${condBits}</div>`:""}</td><td class="mono">${r.parent?esc(r.parent):`<span class="meta">—</span>`}</td><td>${usedHtml}</td><td>${regStatusCell(r)}</td></tr>`;
   }).join("")}</tbody></table></div>`;
 }
+function plannedPillCardHTML(p){
+  return `<div class="bm-pcard" role="region" aria-label="Planned device ${esc(p.device_id)}">
+    <div class="bm-pcard-head">
+      <b class="mono">${esc(p.device_id)}</b>
+      ${tag(p.status || "planned", p.status === "retired" ? "gray" : "yellow")}
+      <span class="meta mono">${esc(p.pill_id)}</span>
+      <span class="grow"></span>
+      ${p.report ? `<a class="btn sm" data-go="report:${esc(p.report)}">Open report →</a>` : ""}
+      <button type="button" class="chip" data-bmclear>Close</button>
+    </div>
+    <div class="bm-pcard-grid">
+      <div><div class="meta">Condition</div><div><b>${esc(p.condition || "—")}</b></div></div>
+      <div><div class="meta">Target batch</div><div class="mono">${esc(p.batch_label || p.batch || "—")}</div></div>
+      <div><div class="meta">CA protonation</div><div>${esc(p.ca_protonation || "—")}</div></div>
+      <div><div class="meta">CV deposition</div><div>${esc(p.cv_deposition || "—")}</div></div>
+      <div><div class="meta">Pretreatment</div><div>${esc(p.pretreatment || "—")}</div></div>
+      <div><div class="meta">Film / stack</div><div>${esc(p.film || "—")}</div></div>
+    </div>
+  </div>`;
+}
+function batchMatrixHTML(activeDevId, q){
+  const matrices = D.batch_matrices || [];
+  if(!matrices.length) return "";
+  return matrices.map(mat => {
+    const conds = (mat.conditions || []).filter(c => {
+      if(!q) return true;
+      const pillText = Object.values(c.cells || {}).flat().map(p => [p.pill_id, p.device_id, p.device_key, p.name, p.film, p.status].join(" ")).join(" ");
+      return [mat.report, c.id, c.pretreatment, c.cv_deposition, c.ca_protonation, c.status, pillText].join(" ").toLowerCase().includes(q);
+    });
+    if(!conds.length) return "";
+    const batches = mat.batches || [];
+    const rowsHtml = conds.map(c => {
+      const condMeta = [c.ca_protonation, c.cv_deposition, c.pretreatment].filter(Boolean).join(" · ");
+      const stTag = c.status ? `<div style="margin-top:3px">${tag(c.status, c.retired ? "gray" : statColor(c.status))}</div>` : "";
+      const cellsHtml = batches.map(b => {
+        const pills = (c.cells && c.cells[b.id]) || [];
+        if(!pills.length) return `<td class="bm-cell"><span class="meta">—</span></td>`;
+        return `<td class="bm-cell"><div class="bm-pills">${pills.map(p => {
+          const isSelMeas = !p.planned && p.in_devices && activeDevId && p.device_key === activeDevId && !DEVST.plannedPill;
+          const isSelPlan = DEVST.plannedPill && DEVST.plannedPill.report === mat.report && DEVST.plannedPill.condition === p.condition && DEVST.plannedPill.pill_id === p.pill_id;
+          const cls = ["bm-pill", "is-" + (p.status || "planned"), (isSelMeas || isSelPlan) ? "on" : ""].filter(Boolean).join(" ");
+          const dot = p.sealed ? `<span class="sdot s-green" title="Sealed"></span>` : (p.in_devices ? `<span class="sdot s-yellow" title="Measured"></span>` : "");
+          const sub = (p.in_devices && p.total_junctions > 0)
+            ? `<span class="bm-pill-sub">${p.measured_junctions}/${p.total_junctions}</span>`
+            : (p.in_devices && p.file_count > 0 ? `<span class="bm-pill-sub">${p.file_count}f</span>` : "");
+          const ttl = [p.device_id, p.status, p.batch_label, p.ca_protonation].filter(Boolean).join(" · ");
+          return `<button type="button" class="${cls}" data-bmpill="${esc(mat.report)}|${esc(p.condition)}|${esc(p.pill_id)}" aria-pressed="${isSelMeas || isSelPlan ? "true" : "false"}" title="${esc(ttl)}">${dot}<span>${esc(p.pill_id)}</span>${sub}</button>`;
+        }).join("")}</div></td>`;
+      }).join("");
+      return `<tr><td class="bm-cond"><div class="bm-cond-id">${esc(c.id)}</div>${condMeta ? `<div class="bm-cond-meta">${esc(condMeta)}</div>` : ""}${stTag}</td>${cellsHtml}</tr>`;
+    }).join("");
+    const pcard = (DEVST.plannedPill && DEVST.plannedPill.report === mat.report) ? plannedPillCardHTML(DEVST.plannedPill) : "";
+    return `<div class="bm-wrap">
+      <div class="bm-head">
+        <h2>Batch × Condition Matrix <small><a data-go="report:${esc(mat.report)}">${esc(mat.report)}</a> · ${conds.length} conditions · ${batches.length} batches</small></h2>
+        <div class="bm-legend">
+          <span><span class="sdot s-green"></span>Sealed</span>
+          <span><span class="sdot s-yellow"></span>Measured</span>
+          <span>${tag("planned", "gray")}</span>
+        </div>
+      </div>
+      <div class="bm-tbl"><table><thead><tr><th>Condition</th>${batches.map(b => `<th>${esc(b.label)}</th>`).join("")}</tr></thead><tbody>${rowsHtml}</tbody></table></div>
+      ${pcard}
+    </div>`;
+  }).join("");
+}
 function labDevicesBody(focusDev){
   const q = query.toLowerCase(), all = serList(), cur = route.series||"";
   const match = d => !q || (d.id+" "+(d.name||"")+" "+(d.film||"")+" "+(d.substrate||"")+" "+(d.pretreatment||"")).toLowerCase().includes(q);
@@ -985,10 +1149,22 @@ function labDevicesBody(focusDev){
     return [r.device_id, r.name, r.kind, r.substrate, r.pretreatment, r.film, r.condition, r.condition_details, r.parent, ...(r.used_in||[])].join(" ").toLowerCase().includes(q);
   };
   const reg = regAll.filter(regMatch);
+  const activeId = activeCrossbarId();
+  const activeDev = activeId ? devOf(activeId) : null;
+  const matrices = D.batch_matrices || [];
+  const matrixHtml = batchMatrixHTML(activeId, q);
+  const matrixKeys = new Set();
+  matrices.forEach(m => (m.conditions || []).forEach(c => Object.values(c.cells || {}).flat().forEach(p => { if(p.device_key) matrixKeys.add(p.device_key); })));
+  const otherDevs = D.devices.filter(d => !matrixKeys.has(d.id));
+  const switchChips = otherDevs.length
+    ? `<div class="xb-others"><span class="meta">${matrices.length ? "Other measured devices" : "Measured devices"}</span>${otherDevs.map(d => `<button type="button" class="chip ${d.id===activeId && !DEVST.plannedPill ? "on" : ""}" data-labdev="${esc(d.id)}">${esc(d.id)}${d.junction_count ? "" : ` · ${d.file_count}f`}</button>`).join("")}</div>`
+    : "";
   const focusBanner = focusDev ? `<div class="row" style="margin-bottom:8px"><span class="meta">Focused device: <b class="mono">${esc(focusDev)}</b></span><button type="button" class="chip" data-go="lab:devices">Show all</button></div>` : "";
-  return `${focusBanner}<div class="row" style="margin-bottom:6px"><button class="chip ${cur?"":"on"}" data-series="">All ${D.devices.length}</button>${all.map(([k,v])=>`<button class="chip ${cur===k?"on":""}" data-series="${esc(k)}">${esc(k)} series ${v.length}</button>`).join("")}</div>
-   ${regTable(reg, focusDev)}
-   ${groups.map(([k,v])=>`<h2>${esc(k)} series <small>${v.length}</small></h2><div class="dgrid">${v.map(d=>`<div class="dcard clk${focusDev===d.id?" sel":""}" role="button" tabindex="0" data-go="device:${esc(d.id)}"><div class="dmini">${miniXB(d)}</div><div class="dtxt"><b>${esc(d.id)}</b><span class="meta">${esc(d.film||d.name||"No film recorded")}</span><span class="meta">${statusSummary(d)}</span><span class="meta mono">${d.file_count} files, ${Object.keys(d.cells||{}).length}/${(d.rows||6)*(d.cols||6)} junctions${(d.dates||[]).length?`, ${esc(d.dates.slice(-1)[0])}`:""}</span></div></div>`).join("")}</div>`).join("") || (reg.length ? "" : `<p class="meta">No devices recorded or matching search.</p>`)}`;
+  const wbHtml = activeDev ? `<div class="xb-section">${crossbarWorkbenchHTML(activeDev, { inline: true })}</div>` : "";
+  return `${focusBanner}${matrixHtml}${switchChips}${wbHtml}
+   <div class="row" style="margin-bottom:6px"><button class="chip ${cur?"":"on"}" data-series="">All ${D.devices.length}</button>${all.map(([k,v])=>`<button class="chip ${cur===k?"on":""}" data-series="${esc(k)}">${esc(k)} series ${v.length}</button>`).join("")}</div>
+   ${regTable(reg, focusDev || activeId)}
+   ${groups.map(([k,v])=>`<h2>${esc(k)} series <small>${v.length}</small></h2><div class="dgrid">${v.map(d=>`<div class="dcard clk${(focusDev||activeId)===d.id?" sel":""}" role="button" tabindex="0" data-go="device:${esc(d.id)}"><div class="dmini">${miniXB(d)}</div><div class="dtxt"><b>${esc(d.id)}</b><span class="meta">${esc(d.film||d.name||"No film recorded")}</span><span class="meta">${statusSummary(d)}</span><span class="meta mono">${d.file_count} files, ${Object.keys(d.cells||{}).length}/${(d.rows||6)*(d.cols||6)} junctions${(d.dates||[]).length?`, ${esc(d.dates.slice(-1)[0])}`:""}</span></div></div>`).join("")}</div>`).join("") || (reg.length || matrices.length ? "" : `<p class="meta">No devices recorded or matching search.</p>`)}`;
 }
 function labResourcesBody(){
   const q = query.toLowerCase(), res = D.resources || {};
@@ -1069,7 +1245,7 @@ const devSel = d => { const recs = devRecs(d), have = (route.sel||[]).filter(p =
 /* junction metadata: status, flags, note. Live: data/metadata/<device>.yaml through /api/metadata. Static: this browser. */
 const JST = ["untested","ok","short","open","noisy","forming-only"], JCOL = { ok:"#bfe3cf", short:"#f4bdb3", open:"#dededa", noisy:"#f7dca4", "forming-only":"#dccbf3" };
 const DM = JSON.parse(JSON.stringify(D.dev_meta || {})); { const l = store.get("dmeta", {}); for(const dv in l) DM[dv] = Object.assign(DM[dv] || {}, l[dv]); }
-const closedS = new Set(store.get("closedS", [])); const DEVST = { group:"scope>vRange>step_icc", map:"status", closed:new Set() }, RIDX = new Map(D.dev_records.map((r,i) => [r[0], i]));
+const closedS = new Set(store.get("closedS", [])); const DEVST = { group:"scope>vRange>step_icc", map:"status", closed:new Set(), log:true, logOther:false, labDev:"", plannedPill:null, hover:null, dd:"" }, RIDX = new Map(D.dev_records.map((r,i) => [r[0], i]));
 const jm = (dv, k) => (DM[dv] || {})[k] || { status:"untested", flags:[], note:"" };
 async function saveJ(dv, k, patch){
   (DM[dv] ||= {})[k] = Object.assign({}, jm(dv,k), patch); let msg = "Saved in this browser";
@@ -1113,12 +1289,82 @@ function jCard(d, sel){ const m = jm(d.id, sel);
    <label class="fl">Flags <span class="meta">comma separated</span></label><input class="fld" id="jFlags" value="${esc(m.flags.join(", "))}" placeholder="volatile, skim-pass">
    <label class="fl">Note</label><textarea id="jNote" aria-label="Junction note" placeholder="What you saw on this junction">${esc(m.note)}</textarea>
    <p class="meta">${LIVE ? `Saved to data/metadata/${esc(d.id)}.yaml` : `Saved in this browser. <a data-yaml="${esc(d.id)}">Download ${esc(d.id)}.yaml</a> and place it in data/metadata/.`}</p></details>`; }
-function vDevice(){ const d = devOf(route.id); if(!d) return notFound(); const sel = route.cell||"", cells = d.cells||{}, q = query.toLowerCase();
-  let recs = devRecs(d); if(q) recs = recs.filter(r => (r[0].split("/").pop()+" "+r[7]+" "+r[8]+" "+cond(r)).toLowerCase().includes(q));
+function xbPlotHTML(d){
+  if(!d) return "";
+  const hv = DEVST.hover, base = devSel(d), paths = hv ? (base.includes(hv) ? base : [hv]) : base;
+  const dates = [...new Set(paths.map(p => p.split("/")[2]).filter(Boolean))];
+  const need = dates.filter(x => !loaded.has(x));
+  if(need.length){
+    Promise.all(need.map(loadBundle)).then(() => { updateXbPlot(); });
+  }
+  const items = paths.map(p => ({
+    path: p,
+    label: p.split("/").pop().replace(/^\d{8}-\d{6}_/, "").replace(/^[^_]*_\[/, "["),
+    pv: (window.__RSTACK_PREVIEW || {})[p],
+  }));
+  const isIv = paths.some(p => /_iv\./i.test(p));
+  const useLog = isIv ? (DEVST.log !== false) : Boolean(DEVST.logOther);
+  const title = hv && !base.includes(hv) ? "Preview" : (isIv ? "I-V Plot" : "Plot");
+  const ovTxt = base.length ? `${base.length} overlaid` : "0 files";
+  const plotBody = !paths.length
+    ? `<p class="meta">No file selected.</p>`
+    : need.length
+    ? `<p class="meta">Loading preview…</p>`
+    : plotHTML(items, { log: useLog, hi: hv && base.includes(hv) && base.length > 1 ? hv : "" });
+  const actions = paths.length
+    ? `<div class="xb-plot-actions"><button type="button" class="btn" data-go="raw:${esc(paths[0])}">${ic("file")}Open file page</button><button type="button" class="btn" data-cp="${esc(paths[0])}">${ic("copy")}Copy path</button></div>`
+    : "";
+  return `<div class="xb-plot-head"><b>${esc(title)}</b><span class="tag t-gray">${esc(ovTxt)}</span><span class="grow"></span>${paths.length?`<div class="row" style="gap:4px"><button type="button" class="chip ${useLog?"on":""}" data-xblog="log" aria-pressed="${useLog?"true":"false"}">Log |I|</button><button type="button" class="chip ${!useLog?"on":""}" data-xblog="linear" aria-pressed="${!useLog?"true":"false"}">Linear I</button></div>`:""}</div>
+    ${plotBody}
+    ${paths.length?`<div class="xb-meta-line mono">${esc(paths[0].split("/").pop())}</div>`:""}
+    ${actions}`;
+}
+function updateXbPlot(){
+  const el = document.getElementById("xbPlot");
+  const dvId = activeCrossbarId();
+  if(!el || !dvId) return;
+  const d = devOf(dvId);
+  if(d) el.innerHTML = xbPlotHTML(d);
+}
+function crossbarWorkbenchHTML(d, opts){
+  opts = opts || {};
+  const sel = route.cell || "", cells = d.cells || {};
+  const q = (!opts.inline && query) ? query.toLowerCase() : "";
+  let recs = devRecs(d);
+  if(q) recs = recs.filter(r => (r[0].split("/").pop()+" "+r[7]+" "+r[8]+" "+cond(r)).toLowerCase().includes(q));
   const picked = devSel(d), on = picked, CAP = 400, shown = recs.slice(0, CAP);
   const ring = new Set(D.dev_records.filter(r => on.includes(r[0]) && r[3]!=null).map(r => `r${r[3]}-c${r[4]}`));
-  const sc = (v, label, n) => `<button class="chip ${(route.scope||"")===v?"on":""}" data-scope="${v}">${label} ${n}</button>`, mp = (v, label) => `<button class="chip ${DEVST.map===v?"on":""}" data-map="${v}">${label}</button>`;
-  const sib = serList().find(([k]) => k===serOf(d))[1], dims = DEVST.group==="none" ? [] : DEVST.group.split(">").filter(x => !(sel && x==="scope"));
+  const sc = (v, label, n) => `<button type="button" class="chip ${(route.scope||"")===v?"on":""}" data-scope="${v}">${label} ${n}</button>`;
+  const mp = (v, label) => `<button type="button" class="chip ${DEVST.map===v?"on":""}" data-map="${v}">${label}</button>`;
+  const dims = DEVST.group==="none" ? [] : DEVST.group.split(">").filter(x => !(sel && x==="scope"));
+  const inlineHdr = opts.inline
+    ? `<div class="xb-head"><b class="mono">${esc(d.id)}</b>${d.sealed ? tag("sealed", "green") : tag("measured", "green")}${d.film ? `<span class="meta">${esc(d.film)}</span>` : ""}<span class="meta mono">${Object.keys(cells).length}/${d.rows*d.cols} junctions · ${d.file_count} files</span><span class="grow"></span><button type="button" class="btn sm" data-go="device:${esc(d.id)}">Open device →</button></div>`
+    : "";
+  const xbSecOpen = opts.inline ? true : (DEVST.xb !== false);
+  const xbCore = `<div class="xb-work">
+    <div class="xb-map-col">
+      <div>${crossbarSVG(d, sel, ring)}</div>
+      <p class="meta" style="margin:0">${d.junction_count ? "Click a pad to filter the files to that junction. Click it again to show all." : "This device has no junction files, only device-wide ones."}</p>
+      <div class="row"><span class="meta">Pad shows</span>${mp("status","Status")}${mp("count","Count")}${mp("order","Probe order")}</div>
+      <div class="row"><span class="meta">Scope</span>${sc("","All",d.file_count)}${sc("device","Fabrication",d.device_wide_count)}${sc("junction","Crossbar DC",d.junction_count)}</div>
+      ${DEVST.map==="status"?`<div class="row legend2">${JST.map(st=>`<span>${stSw(st)}${st}</span>`).join("")}</div>`:""}
+      ${sel?jCard(d, sel):`<p class="meta" style="margin:4px 0 0">Select a junction to set its status, flags and note.</p>`}
+    </div>
+    <div class="xb-plot" id="xbPlot">${xbPlotHTML(d)}</div>
+  </div>`;
+  const xbWrap = opts.inline
+    ? `${inlineHdr}${xbCore}`
+    : `<details class="xsec" data-dk="xb" ${xbSecOpen?"open":""}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">Crossbar ${d.rows}×${d.cols}</span><span class="meta">${Object.keys(cells).length} of ${d.rows*d.cols} junctions have data</span></summary>${xbCore}</details>`;
+  return `${xbWrap}
+   <h2>Files <small>${recs.length}${recs.length>shown.length?`, first ${shown.length}`:""}${sel?`, junction ${esc(sel)}`:""}</small></h2>
+   <div class="row fbar"><span class="meta fk">Study</span><button type="button" class="chip ${route.study?"":"on"}" data-study="">All</button>${(d.studies||[]).map(t=>`<button type="button" class="chip ${route.study===t?"on":""}" data-study="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+   <div class="row fbar"><div class="dd"><button type="button" class="fbtn" data-dd="group" aria-haspopup="menu" aria-expanded="${DEVST.dd==="group"}"><span class="meta">Group by</span><b>${esc(GROUPS.find(g=>g[0]===DEVST.group)[1])}</b>${ic("chev").replace('class="i"','class="i dn"')}</button>${DEVST.dd==="group"?`<div class="ddm" role="menu">${GROUPS.map(([v,l])=>`<button type="button" class="ddi ${DEVST.group===v?"on":""}" role="menuitemradio" aria-checked="${DEVST.group===v}" data-gsel="${v}"><span class="ck">${DEVST.group===v?ic("check"):""}</span>${l}</button>`).join("")}</div>`:""}</div>
+     <span class="grow"></span><span class="ovstate">${picked.map((p,i)=>`<i class="sw" style="background:${NAT[i%NAT.length]}"></i>`).join("")}<span class="meta">${picked.length} in the plot</span></span><button type="button" class="ovb" data-ovall title="Plot the first 12 files in this view together">${ic("layers")}Overlay view</button><button type="button" class="ovb" data-ovclear>Clear</button></div>
+   ${shown.length ? groupHTML(d, shown, dims, on, "") : `<p class="meta">No file matches the current filters.</p>`}
+   <p class="meta">Tick the box to overlay a file, or click a row to plot only that file.</p>`;
+}
+function vDevice(){ const d = devOf(route.id); if(!d) return notFound();
+  const sib = serList().find(([k]) => k===serOf(d))[1];
   return bar(["Overview","home:"],["Lab","lab:devices"],d.id) + `<div class="page"><div class="row sib">${sib.map(x=>`<button class="chip ${x.id===d.id?"on":""}" data-go="device:${esc(x.id)}" title="${esc(x.film||x.name||"")}">${esc(x.id)}${Object.keys(x.cells||{}).length?"":" ·"}</button>`).join("")}</div>
    ${head("chip", d.id,
     prop("info","Name",esc(d.name||"")) +
@@ -1129,41 +1375,74 @@ function vDevice(){ const d = devOf(route.id); if(!d) return notFound(); const s
     prop("hash","Files",`${d.file_count} (${d.device_wide_count} device wide, ${d.junction_count} on junctions)`) +
     prop("check","Junction status",statusSummary(d)) +
     prop("calendar","Dates",(d.dates||[]).map(x=>`<a data-go="date:${esc(x)}">${esc(x)}</a>`).join(", ")))}
-   <details class="xsec" data-dk="xb" ${DEVST.xb===false?"":"open"}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">Crossbar ${d.rows}×${d.cols}</span><span class="meta">${Object.keys(cells).length} of ${d.rows*d.cols} junctions have data</span></summary><div class="xtop"><div>${crossbarSVG(d, sel, ring)}</div><div>
-     <p class="meta">${d.junction_count ? "Click a pad to filter the files to that junction. Click it again to show all." : "This device has no junction files, only device-wide ones."}</p>
-     <div class="row"><span class="meta">Pad shows</span>${mp("status","Status")}${mp("count","Count")}${mp("order","Probe order")}</div>
-     <div class="row" style="margin-top:8px"><span class="meta">Scope</span>${sc("","All",d.file_count)}${sc("device","Fabrication",d.device_wide_count)}${sc("junction","Crossbar DC",d.junction_count)}</div>
-     ${DEVST.map==="status"?`<div class="row legend2">${JST.map(st=>`<span>${stSw(st)}${st}</span>`).join("")}</div>`:""}
-     ${sel?jCard(d, sel):`<p class="meta" style="margin-top:14px">Select a junction to set its status, flags and note.</p>`}</div></div></details>
-   <h2>Files <small>${recs.length}${recs.length>shown.length?`, first ${shown.length}`:""}${sel?`, junction ${esc(sel)}`:""}</small></h2>
-   <div class="row fbar"><span class="meta fk">Study</span><button class="chip ${route.study?"":"on"}" data-study="">All</button>${(d.studies||[]).map(t=>`<button class="chip ${route.study===t?"on":""}" data-study="${esc(t)}">${esc(t)}</button>`).join("")}</div>
-   <div class="row fbar"><div class="dd"><button class="fbtn" data-dd="group" aria-haspopup="menu" aria-expanded="${DEVST.dd==="group"}"><span class="meta">Group by</span><b>${esc(GROUPS.find(g=>g[0]===DEVST.group)[1])}</b>${ic("chev").replace('class="i"','class="i dn"')}</button>${DEVST.dd==="group"?`<div class="ddm" role="menu">${GROUPS.map(([v,l])=>`<button class="ddi ${DEVST.group===v?"on":""}" role="menuitemradio" aria-checked="${DEVST.group===v}" data-gsel="${v}"><span class="ck">${DEVST.group===v?ic("check"):""}</span>${l}</button>`).join("")}</div>`:""}</div>
-     <span class="grow"></span><span class="ovstate">${picked.map((p,i)=>`<i class="sw" style="background:${NAT[i%NAT.length]}"></i>`).join("")}<span class="meta">${picked.length} in the plot</span></span><button class="ovb" data-ovall title="Plot the first 12 files in this view together">${ic("layers")}Overlay view</button><button class="ovb" data-ovclear>Clear</button></div>
-   ${shown.length ? groupHTML(d, shown, dims, on, "") : `<p class="meta">No file matches the current filters.</p>`}
-   <p class="meta">Tick the box to overlay a file, or click a row to plot only that file. Search in the top left also filters these files.</p>
+   ${crossbarWorkbenchHTML(d, { inline: false })}
    ${(d.stages||[]).length?`<h2>Stages <small>${d.stages.length}</small></h2><div class="tbl"><table><thead><tr><th>Date</th><th>Scope</th><th>Study</th><th>Files</th></tr></thead>${d.stages.map(s=>`<tr class="click" data-go="date:${esc(s.date)}"><td class="mono">${esc(s.date)}</td><td>${esc(s.scope)}</td><td>${tag(s.study,techColor(s.study))}</td><td class="num">${s.count}</td></tr>`).join("")}</table></div>`:""}</div>`; }
-document.addEventListener("click", e => { const c = e.target.closest("[data-scope]"); if(!c || route.kind!=="device") return; route.scope = c.dataset.scope; route.cell = ""; route.sel = null; renderCenter(); renderRight(); });
+document.addEventListener("click", e => {
+  const pill = e.target.closest("[data-bmpill]");
+  if(!pill) return;
+  const [rep, condId, pillId] = pill.dataset.bmpill.split("|");
+  const mat = (D.batch_matrices || []).find(m => m.report === rep);
+  const condRow = mat && (mat.conditions || []).find(c => c.id === condId);
+  const p = condRow && Object.values(condRow.cells || {}).flat().find(x => x.pill_id === pillId);
+  if(!p) return;
+  if(!p.planned && p.in_devices && devOf(p.device_key)){
+    DEVST.labDev = p.device_key;
+    DEVST.plannedPill = null;
+    DEVST.hover = null;
+    route.cell = "";
+    route.sel = null;
+    if(route.kind === "lab" && route.id.startsWith("devices:")) route.id = "devices";
+  } else {
+    DEVST.plannedPill = Object.assign({ report: rep }, p);
+  }
+  renderCenter();
+});
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-bmclear]")){ DEVST.plannedPill = null; renderCenter(); return; }
+  const ld = e.target.closest("[data-labdev]");
+  if(ld){
+    DEVST.labDev = ld.dataset.labdev;
+    DEVST.plannedPill = null;
+    DEVST.hover = null;
+    route.cell = "";
+    route.sel = null;
+    if(route.kind === "lab" && route.id.startsWith("devices:")) route.id = "devices";
+    renderCenter();
+    return;
+  }
+  const xb = e.target.closest("[data-xblog]");
+  if(xb){
+    const wantLog = xb.dataset.xblog === "log";
+    const dvId = activeCrossbarId(), d = dvId ? devOf(dvId) : null;
+    if(!d) return;
+    const hv = DEVST.hover, base = devSel(d), paths = hv ? (base.includes(hv) ? base : [hv]) : base;
+    if(paths.some(p => /_iv\./i.test(p))) DEVST.log = wantLog;
+    else DEVST.logOther = wantLog;
+    updateXbPlot();
+  }
+});
+document.addEventListener("click", e => { const c = e.target.closest("[data-scope]"); if(!c || !activeCrossbarId()) return; route.scope = c.dataset.scope; route.cell = ""; route.sel = null; renderCenter(); });
 document.addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.classList && e.target.classList.contains("xcell")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); } });
-document.addEventListener("click", e => { const r = e.target.closest("[data-sel]"); if(!r || route.kind!=="device" || e.target.closest("[data-go],[data-ov]")) return; const d = devOf(route.id), p = r.dataset.sel;
-  route.sel = (e.shiftKey||e.metaKey||e.ctrlKey) ? (devSel(d).includes(p) ? devSel(d).filter(x=>x!==p) : [...devSel(d), p].slice(-8)) : [p]; renderCenter(); renderRight(); });
-document.addEventListener("click", e => { const c = e.target.closest("[data-study]"); if(!c || route.kind!=="device") return; route.study = c.dataset.study; route.sel = null; renderCenter(); renderRight(); });
+document.addEventListener("click", e => { const r = e.target.closest("[data-sel]"); const dvId = activeCrossbarId(); if(!r || !dvId || e.target.closest("[data-go],[data-ov]")) return; const d = devOf(dvId), p = r.dataset.sel; if(!d) return;
+  route.sel = (e.shiftKey||e.metaKey||e.ctrlKey) ? (devSel(d).includes(p) ? devSel(d).filter(x=>x!==p) : [...devSel(d), p].slice(-8)) : [p]; renderCenter(); });
+document.addEventListener("click", e => { const c = e.target.closest("[data-study]"); if(!c || !activeCrossbarId()) return; route.study = c.dataset.study; route.sel = null; renderCenter(); });
 document.addEventListener("click", async e => { const b = e.target.closest("[data-cp]"); if(b) toast(await copyText(b.dataset.cp) ? "Copied "+b.dataset.cp : "Copy failed"); });
-document.addEventListener("click", e => { const c = e.target.closest("[data-cell]"); if(!c || route.kind!=="device") return; route.cell = route.cell===c.dataset.cell ? "" : c.dataset.cell; route.sel = null; renderCenter(); renderRight(); });
+document.addEventListener("click", e => { const c = e.target.closest("[data-cell]"); if(!c || !activeCrossbarId()) return; route.cell = route.cell===c.dataset.cell ? "" : c.dataset.cell; route.sel = null; renderCenter(); });
 document.addEventListener("click", e => { const c = e.target.closest("[data-series]"); if(!c || (route.kind!=="devices" && route.kind!=="lab")) return; route.series = c.dataset.series; renderCenter(); });
 document.addEventListener("click", e => { const c = e.target.closest("[data-gocell]"); if(!c) return; e.stopPropagation(); const [id,k] = c.dataset.gocell.split("|"); window.__cell = (devOf(id).cells||{})[k] ? k : ""; go("device", id); }, true);
-const devSet = list => { route.sel = list.slice(-12); renderCenter(); renderRight(); };
-document.addEventListener("click", e => { const c = e.target.closest("[data-ov]"); if(!c || route.kind!=="device") return; const p = c.dataset.ov, cur = devSel(devOf(route.id)); devSet(cur.includes(p) ? cur.filter(x => x!==p) : [...cur, p]); });
-document.addEventListener("click", e => { const c = e.target.closest("[data-gov]"); if(!c || route.kind!=="device") return; e.preventDefault(); devSet(c.dataset.gov.split(",").map(i => D.dev_records[+i][0])); });
-document.addEventListener("click", e => { if(route.kind!=="device") return; if(e.target.closest("[data-ovall]")){ const d = devOf(route.id); devSet(devRecs(d).slice(0,12).map(r => r[0])); } else if(e.target.closest("[data-ovclear]")){ route.sel = null; renderCenter(); renderRight(); } });
+const devSet = list => { route.sel = list.slice(-12); renderCenter(); };
+document.addEventListener("click", e => { const c = e.target.closest("[data-ov]"); const dvId = activeCrossbarId(); if(!c || !dvId) return; const p = c.dataset.ov, cur = devSel(devOf(dvId)); devSet(cur.includes(p) ? cur.filter(x => x!==p) : [...cur, p]); });
+document.addEventListener("click", e => { const c = e.target.closest("[data-gov]"); if(!c || !activeCrossbarId()) return; e.preventDefault(); devSet(c.dataset.gov.split(",").map(i => D.dev_records[+i][0])); });
+document.addEventListener("click", e => { const dvId = activeCrossbarId(); if(!dvId) return; if(e.target.closest("[data-ovall]")){ const d = devOf(dvId); if(d) devSet(devRecs(d).slice(0,12).map(r => r[0])); } else if(e.target.closest("[data-ovclear]")){ route.sel = null; renderCenter(); } });
 document.addEventListener("click", e => { const c = e.target.closest("[data-map]"); if(!c) return; DEVST.map = c.dataset.map; renderCenter(); });
-document.addEventListener("click", e => { const c = e.target.closest("[data-jst]"); if(!c || route.kind!=="device" || !route.cell) return; saveJ(route.id, route.cell, { status:c.dataset.jst }).then(() => renderCenter()); renderCenter(); });
-document.addEventListener("change", e => { if(e.target.id==="gsel"){ DEVST.group = e.target.value; renderCenter(); } if(e.target.id==="jFlags" && route.cell){ saveJ(route.id, route.cell, { flags:e.target.value.split(",").map(x => x.trim()).filter(Boolean) }).then(() => renderCenter()); } });
-document.addEventListener("input", e => { if(e.target.id==="jNote" && route.cell){ const dv = route.id, k = route.cell, v = e.target.value; clearTimeout(window._jn); window._jn = setTimeout(() => saveJ(dv, k, { note:v }), 600); } });
+document.addEventListener("click", e => { const c = e.target.closest("[data-jst]"); const dvId = activeCrossbarId(); if(!c || !dvId || !route.cell) return; saveJ(dvId, route.cell, { status:c.dataset.jst }).then(() => renderCenter()); renderCenter(); });
+document.addEventListener("change", e => { if(e.target.id==="gsel"){ DEVST.group = e.target.value; renderCenter(); } const dvId = activeCrossbarId(); if(e.target.id==="jFlags" && dvId && route.cell){ saveJ(dvId, route.cell, { flags:e.target.value.split(",").map(x => x.trim()).filter(Boolean) }).then(() => renderCenter()); } });
+document.addEventListener("input", e => { const dvId = activeCrossbarId(); if(e.target.id==="jNote" && dvId && route.cell){ const k = route.cell, v = e.target.value; clearTimeout(window._jn); window._jn = setTimeout(() => saveJ(dvId, k, { note:v }), 600); } });
 document.addEventListener("toggle", e => { const t = e.target, k = t.dataset && t.dataset.gk, dk = t.dataset && t.dataset.dk; if(k) t.open ? DEVST.closed.delete(k) : DEVST.closed.add(k); if(dk) DEVST[dk] = t.open; }, true);
 document.addEventListener("click", e => { const c = e.target.closest("[data-yaml]"); if(!c) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([jYaml(c.dataset.yaml)],{type:"text/yaml"})); a.download = c.dataset.yaml+".yaml"; a.click(); });
 document.addEventListener("click", e => { const c = e.target.closest("[data-ser]"); if(!c) return; const k = c.dataset.ser; closedS.has(k) ? closedS.delete(k) : closedS.add(k); store.set("closedS",[...closedS]); renderLeft(); });
-document.addEventListener("mouseover", e => { if(route.kind!=="device") return; const r = e.target.closest("[data-sel]"), p = r ? r.dataset.sel : null; if(p!==DEVST.hover){ DEVST.hover = p; renderRight(); } });
-document.addEventListener("mouseout", e => { if(route.kind!=="device" || !DEVST.hover) return; if(!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("[data-sel]"))){ DEVST.hover = null; renderRight(); } });
+document.addEventListener("mouseover", e => { if(!activeCrossbarId()) return; const r = e.target.closest("[data-sel]"), p = r ? r.dataset.sel : null; if(p!==DEVST.hover){ DEVST.hover = p; updateXbPlot(); } });
+document.addEventListener("mouseout", e => { if(!activeCrossbarId() || !DEVST.hover) return; if(!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("[data-sel]"))){ DEVST.hover = null; updateXbPlot(); } });
 document.addEventListener("click", e => { const t = e.target.closest("[data-dd]"), g = e.target.closest("[data-gsel]");
   if(g){ DEVST.group = g.dataset.gsel; DEVST.dd = ""; renderCenter(); return; }
   if(t){ DEVST.dd = DEVST.dd===t.dataset.dd ? "" : t.dataset.dd; renderCenter(); return; }
@@ -2314,40 +2593,58 @@ document.addEventListener("keydown", e => { if(e.key==="Enter" && e.target.match
 const gateHTML = () => { const dn = D.exit_gate.filter(g=>tdone(tkey("g","","",g.text),g.done)).length;
   return `<h3>Exit gate for ${esc(D.state)}</h3>${D.exit_gate.length?`<div class="mono muted">${dn} of ${D.exit_gate.length}</div><div class="bar2"><i style="width:${100*dn/D.exit_gate.length}%"></i></div>${D.exit_gate.map((g,gi)=>todoRow(`g:${gi}`, `g:${gi}:0`, tdone(tkey("g","","",g.text),g.done), g.text, selTask&&selTask.k==="g"&&selTask.a===gi)).join("")}`:`<p class="meta">No gate checklist in docs/rstack/README.md.</p>`}
   <h3>Project</h3><dl>${kv("Reports",D.artifacts.reports.map(esc).join(", ")||"none")}${kv("Papers",D.artifacts.papers)}${kv("Inputs",D.artifacts.inputs)}</dl>`; };
+let rightTab = store.get("rtab", null), rightMode = "details";
+const isInspectorRoute = () => ["fig","run","raw","report","doc","analysis","writing"].includes(route.kind);
+function updateTgR(){
+  const tr = $("#tgR");
+  if(!tr) return;
+  const open = !document.body.classList.contains("no-right");
+  const rc = rightDrawerCounts();
+  tr.classList.toggle("on", open);
+  tr.setAttribute("aria-expanded", String(open));
+  tr.innerHTML = `${ic("right")}<span>Tasks</span>${rc.needsTotal>0?`<span class="rdrawer-dot" aria-hidden="true"></span>`:""}<span class="tbadge${rc.needsTotal>0?" warn":""}">${rc.total}</span>`;
+}
+function rightTasksPanelHTML(){
+  const rc = rightDrawerCounts();
+  const rtab = (rightTab === "needs" || rightTab === "active") ? rightTab : (rc.needsTotal > 0 ? "needs" : "active");
+  const tabs = `<div class="rdrawer-tabs" role="tablist" aria-label="Tasks and Needs You">
+    <button type="button" class="rdrawer-tab${rtab==="needs"?" on":""}" role="tab" aria-selected="${rtab==="needs"?"true":"false"}" data-rtab="needs"><span>Needs You</span><span class="tbadge${rc.needsTotal>0?" warn":""}">${rc.needsTotal}</span></button>
+    <button type="button" class="rdrawer-tab${rtab==="active"?" on":""}" role="tab" aria-selected="${rtab==="active"?"true":"false"}" data-rtab="active"><span>Active Tasks</span><span class="tbadge">${rc.activeOpen}</span></button>
+  </div>`;
+  const body = selTask
+    ? taskHTML(taskOf(selTask))
+    : rtab === "needs"
+    ? tasksNeedsBody("")
+    : (tasksActiveBody("") + `<div class="rb-gate">${gateHTML()}</div>`);
+  return tabs + body;
+}
 function renderRight(){
-  let title = "Details", h = "";
+  let title = "Tasks & Needs You", inspHtml = "";
   if(route.kind==="fig"){ const f = FIGS.find(x=>x.key===route.id); if(f){ const r = runOf(f), fl = FLAGS[f.key] || {}, prov = provOf(f.analysis); title = "Lineage and review";
-    h = `${figActions(f)}<h3>Decisions</h3>${(a=>a?decList(decisionsFor(a,f)):"")(D.analyses.find(x=>x.id===f.analysis))}<h3>Lineage</h3>${lineage(r, f)}<div class="stack">${prov?`<button class="btn" data-go="view:${esc(prov)}">${ic("term")}Open provenance page</button>`:""}${r?`<button class="btn" data-go="run:${esc(runKey(r))}">${ic("branch")}Open run record</button>`:""}</div>
+    inspHtml = `${figActions(f)}<h3>Decisions</h3>${(a=>a?decList(decisionsFor(a,f)):"")(D.analyses.find(x=>x.id===f.analysis))}<h3>Lineage</h3>${lineage(r, f)}<div class="stack">${prov?`<button class="btn" data-go="view:${esc(prov)}">${ic("term")}Open provenance page</button>`:""}${r?`<button class="btn" data-go="run:${esc(runKey(r))}">${ic("branch")}Open run record</button>`:""}</div>
      <h3>Review</h3><div class="row">${[["approved","green"],["needs-fix","yellow"],["reject","red"]].map(([s,c])=>`<button class="tag dot opt t-${c} ${fl.status===s?"on":""}" data-flag="${s}">${s}</button>`).join("")}<button class="btn" style="height:23px;font-size:13px" data-flag="">Clear</button></div>
      <h3>Note</h3><textarea id="note" aria-label="Review note" placeholder="What should change, or why it is accepted">${esc(fl.note||"")}</textarea>
      ${LIVE?"":`<div class="stack"><button class="btn" id="exportFlags">${ic("file")}Download flags.yaml</button></div>`}<p class="meta" id="saveMsg">${LIVE?"Saves to docs/rstack/flags.yaml":"Saved in this browser. Download flags.yaml and place it in docs/rstack/ to keep it."}</p>`; } }
   else if(route.kind==="run"){ const r = RUNS[route.id]; if(r){ title = "Run summary"; const f = figOfRun(r);
-    h = `${f?figActions(f):""}<h3>Lineage</h3>${lineage(r, f||{name:r.figure})}${f?`<div class="stack"><button class="btn" data-go="fig:${esc(f.key)}">${ic("image")}Open figure page</button></div>`:""}`; } }
+    inspHtml = `${f?figActions(f):""}<h3>Lineage</h3>${lineage(r, f||{name:r.figure})}${f?`<div class="stack"><button class="btn" data-go="fig:${esc(f.key)}">${ic("image")}Open figure page</button></div>`:""}`; } }
   else if(route.kind==="raw"){ title = "File details"; const rel = route.id, rf = rel.startsWith("data/raw/") ? rawFile(rel) : null, by = usedBy[rel] ? [...usedBy[rel]] : [];
-    h = `<h3>Plot</h3>${PV ? (PV.error||PV.text ? `<p class="meta">${PV.error?esc(PV.error):"Text file, no plot."}</p>` : plotHTML([{label:rel.split("/").pop(), path:rel, pv:PV}], {log:/_iv\./i.test(rel), pick:true})) : `<p class="meta">Loading preview…</p>`}<h3>File</h3><dl>${kv("Size",PV&&PV.size?kb(PV.size):rf?kb(rf.s):"")}${PV&&PV.n_rows?kv("Rows",PV.n_rows.toLocaleString()):""}</dl>
+    inspHtml = `<h3>Plot</h3>${PV ? (PV.error||PV.text ? `<p class="meta">${PV.error?esc(PV.error):"Text file, no plot."}</p>` : plotHTML([{label:rel.split("/").pop(), path:rel, pv:PV}], {log:/_iv\./i.test(rel), pick:true})) : `<p class="meta">Loading preview…</p>`}<h3>File</h3><dl>${kv("Size",PV&&PV.size?kb(PV.size):rf?kb(rf.s):"")}${PV&&PV.n_rows?kv("Rows",PV.n_rows.toLocaleString()):""}</dl>
       ${PV&&PV.range?`<h3>Column ranges</h3><dl>${Object.entries(PV.range).map(([k,v])=>kv(esc(k),`<span class="mono">${fmt(v[0])} to ${fmt(v[1])}</span>`)).join("")}</dl>`:""}
       <h3>Used by ${by.length}</h3>${by.length?`<div class="stack">${by.slice(0,20).map(k=>{const [a,fg]=k.split("|"); const f=FIGS.find(x=>x.analysis===a&&x.fig===fg); return `<button class="lk" data-go="${f?"fig:"+esc(f.key):"analysis:"+esc(a)}">${esc(a.split("/").pop())} / ${esc(fg)}</button>`}).join("")}</div>`:`<p class="meta">No recorded run reads this file.</p>`}`; }
   else if(route.kind==="report" || route.kind==="doc"){ const r = route.kind==="report" ? reportForRoute() : reportOf(route.id); if(r){
     const insp = route.kind==="report" ? reportInspectorHTML(r, false) : "";
-    if(insp){ title = "Flow inspector"; h = insp; }
+    if(insp){ title = "Flow inspector"; inspHtml = insp; }
     else {
       title = "Report";
       const procs = r.procedures || [], logs = r.log_entries || [], samps = r.samples || [];
       const rtTab = route.kind === "report" ? parseReportRoute(route.id).tab : "";
       const activeProcSlug = rtTab.startsWith("proc-") ? rtTab.slice(5) : "";
-      h = `<h3>${esc(r.title)}</h3><dl>${kv("State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"")}${kv("Updated",esc(r.updated))}${kv("Procedures",String(procs.length))}${kv("Log entries",String(logs.length))}</dl>` +
+      inspHtml = `<h3>${esc(r.title)}</h3><dl>${kv("State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"")}${kv("Updated",esc(r.updated))}${kv("Procedures",String(procs.length))}${kv("Log entries",String(logs.length))}</dl>` +
         (procs.length?`<h3>Procedures</h3><div class="stack">${procs.map(p=>`<button class="lk" data-go="${route.kind==="report"?`report:${esc(r.name)}:proc-${esc(p.slug)}`:`doc:${esc(p.rel)}`}"${(route.id===p.rel || activeProcSlug===p.slug)?' aria-current="true"':""}>${esc(p.title)}</button>`).join("")}</div>`:"") +
         (samps.length?`<h3>Samples</h3><div class="row">${samps.map(s=>s.in_devices?`<button class="chip" data-go="device:${esc(s.id)}">${esc(s.id)}</button>`:tag(s.id,"purple")).join("")}</div>`:"") +
         `<h3>Documents</h3><div class="stack">${r.docs.map(d=>`<button class="lk" data-go="doc:${esc(d.rel)}"${route.id===d.rel?' aria-current="true"':""}>${esc(d.title)}</button>`).join("")}</div>`;
     } } }
-  else if(route.kind==="analysis"){ const a = D.analyses.find(x => x.id===route.id); if(a){ title = "Analysis"; h = `<h3>Decisions</h3>${decList(decisionsFor(a))}`; } }
-  else if(route.kind==="device"){ const d = devOf(route.id); if(d){ const hv = DEVST.hover, base = devSel(d), paths = hv ? (base.includes(hv) ? base : [hv]) : base; title = hv && !base.includes(hv) ? "Preview" : "Plot";
-    const dates = [...new Set(paths.map(p => p.split("/")[2]))], need = dates.filter(x => !loaded.has(x)), cur = route.id;
-    if(need.length) Promise.all(need.map(loadBundle)).then(() => { if(route.id===cur) renderRight(); });
-    const items = paths.map(p => ({ path:p, label: p.split("/").pop().replace(/^\d{8}-\d{6}_/,"").replace(/^[^_]*_\[/,"[") , pv: (window.__RSTACK_PREVIEW||{})[p] }));
-    h = (need.length ? `<p class="meta">Loading preview…</p>` : paths.length ? plotHTML(items, {log:/_iv\./i.test(paths[0]), hi: hv && base.includes(hv) && base.length>1 ? hv : ""}) : `<p class="meta">No file selected.</p>`) +
-      `<h3>Device</h3><dl>${kv("Id",esc(d.id))}${kv("Junctions with data",`${Object.keys(d.cells||{}).length} of ${d.rows*d.cols}`)}${kv("Overlaid",`${base.length} file${base.length===1?"":"s"}`)}</dl>` +
-      (paths.length ? `<div class="stack"><button class="btn" data-go="raw:${esc(paths[0])}">${ic("file")}Open file page</button><button class="btn" data-cp="${esc(paths[0])}">${ic("copy")}Copy project path</button></div>` : ""); } }
+  else if(route.kind==="analysis"){ const a = D.analyses.find(x => x.id===route.id); if(a){ title = "Analysis"; inspHtml = `<h3>Decisions</h3>${decList(decisionsFor(a))}`; } }
   else if(route.kind==="writing" || (route.kind==="doc" && (route.id.startsWith("docs/writing/") || route.id.startsWith("docs/rstack/writing/")))){
     const ws = D.writing || [];
     const w = route.kind==="writing"
@@ -2359,7 +2656,7 @@ function renderRight(){
       const hasRep = w.report && D.reports.some(r => r.name === w.report);
       const repVal = w.report ? (hasRep ? `<button class="lk" data-go="report:${esc(w.report)}">${esc(w.report)}</button>` : esc(w.report)) : `<span class="muted">none</span>`;
       const f = w.findings || {};
-      h = `<h3>${esc(w.piece)}</h3><dl>${kv("Status",writingStatusTag(w.status))}${kv("Venue",esc(w.current_venue||"—"))}${kv("Type",esc(w.article_type||"—"))}${kv("Stage",w.stage?tag(w.stage,"gray"):"—")}${kv("Report",repVal)}${kv("Rounds",String((w.rounds||[]).length))}</dl>` +
+      inspHtml = `<h3>${esc(w.piece)}</h3><dl>${kv("Status",writingStatusTag(w.status))}${kv("Venue",esc(w.current_venue||"—"))}${kv("Type",esc(w.article_type||"—"))}${kv("Stage",w.stage?tag(w.stage,"gray"):"—")}${kv("Report",repVal)}${kv("Rounds",String((w.rounds||[]).length))}</dl>` +
         `<h3>Gates</h3><dl>${kv("report-approved",esc(g.report_approved||"pending"))}${kv("draft-ready",esc(g.draft_ready||"pending"))}${kv("critique-passed",esc(g.critique_passed||"pending"))}${kv("reconcile-passed",esc(g.reconcile_passed||"pending"))}${kv("packaged",esc(g.packaged||"pending"))}</dl>` +
         ((f.open || f.fixed || f.rejected) ? `<h3>Findings</h3><dl>${kv("Open",`${f.open||0}${f.blocks?` (${f.blocks} block)`:""}`)}${kv("Fixed",String(f.fixed||0))}${kv("Rejected",String(f.rejected||0))}</dl>` : "") +
         `<h3>Files</h3><div class="stack">${w.submissions_rel?`<button class="lk" data-go="doc:${esc(w.submissions_rel)}">submissions.yaml</button>`:""}${w.target_rel?`<button class="lk" data-go="doc:${esc(w.target_rel)}">target.md</button>`:""}${w.has_sources_lock?tag("sources.lock.yaml","green"):""}${w.has_crate?tag("RO-Crate","green"):""}</div>`;
@@ -2368,13 +2665,26 @@ function renderRight(){
       const totalRounds = ws.reduce((n, x) => n + (x.rounds || []).length, 0);
       const legCount = ws.filter(x => x.legacy_folder).length;
       const pkgCount = ws.filter(x => x.has_crate || x.gates?.packaged).length;
-      h = `<h3>Manuscripts</h3><dl>${kv("Pieces",String(ws.length))}${kv("Rounds",String(totalRounds))}${kv("Packaged",String(pkgCount))}${legCount?kv("Legacy folders",String(legCount)):""}</dl>` +
+      inspHtml = `<h3>Manuscripts</h3><dl>${kv("Pieces",String(ws.length))}${kv("Rounds",String(totalRounds))}${kv("Packaged",String(pkgCount))}${legCount?kv("Legacy folders",String(legCount)):""}</dl>` +
         (ws.length ? `<h3>Pieces</h3><div class="stack">${ws.map(x => `<div><button class="lk" data-go="writing:${esc(x.folder)}">${esc(x.piece)}</button> ${writingStatusTag(x.status)}</div>`).join("")}</div>` : `<p class="meta">No manuscripts in docs/writing/ yet.</p>`);
     }
   }
-  else h = selTask ? taskHTML(taskOf(selTask)) : gateHTML();
+
+  const hasInsp = isInspectorRoute() && Boolean(inspHtml);
+  const inTasksMode = !hasInsp || rightMode === "tasks";
+  document.body.classList.toggle("r-tasks", inTasksMode);
+  const rc = rightDrawerCounts();
+  const modeBar = hasInsp
+    ? `<div class="rdrawer-mode" role="tablist" aria-label="Drawer mode">
+        <button type="button" class="chip${rightMode!=="tasks"?" on":""}" role="tab" aria-selected="${rightMode!=="tasks"?"true":"false"}" data-rmode="details">Details</button>
+        <button type="button" class="chip${rightMode==="tasks"?" on":""}" role="tab" aria-selected="${rightMode==="tasks"?"true":"false"}" data-rmode="tasks">Tasks &amp; Needs <span class="tbadge${rc.needsTotal>0?" warn":""}">${rc.total}</span></button>
+      </div>`
+    : "";
+  const headTitle = inTasksMode ? "Tasks & Needs You" : title;
+  let h = inTasksMode ? rightTasksPanelHTML() : inspHtml;
   h = h.replace(/<(\/?)h3>/g, "<$1h2>");
-  $("#right").innerHTML = `<div class="phead"><span class="grow">${esc(title)}</span><button class="ghost" id="tgR2" aria-label="Collapse details" aria-controls="right" title="Collapse details">${ic("right")}</button></div><div class="rbody">${h}</div>`;
+  $("#right").innerHTML = `<div class="phead"><span class="grow">${esc(headTitle)}</span><button class="ghost" id="tgR2" aria-label="Collapse drawer" aria-controls="right" title="Collapse drawer">${ic("right")}</button></div>${modeBar}<div class="rbody">${h}</div>`;
+  updateTgR();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-flag]"); if(!b || route.kind!=="fig") return; setFlag(route.id, { status:b.dataset.flag }); });
 document.addEventListener("input", e => { if(e.target.id==="note") { clearTimeout(window._nt); window._nt = setTimeout(()=>setFlag(route.id,{note:e.target.value}), 500); } });
@@ -2433,10 +2743,45 @@ function render(){ const mo = route.kind==="date" ? route.id.slice(0,7) : route.
 document.addEventListener("click", e => {
   const tl = e.target.closest("#tgL"); if(tl){ document.body.classList.toggle("no-left"); if(!narrow.matches) store.set("noL", document.body.classList.contains("no-left")); tl.setAttribute("aria-expanded", String(!document.body.classList.contains("no-left"))); }
   if(e.target.closest("#back")) history.back();
-  if(e.target.closest("#tgR, #tgR2")){ document.body.classList.toggle("no-right"); store.set("noR", document.body.classList.contains("no-right")); const tr = $("#tgR"); if(tr) tr.setAttribute("aria-expanded", String(!document.body.classList.contains("no-right"))); }
+  if(e.target.closest("#tgR, #tgR2")){
+    document.body.classList.toggle("no-right");
+    if(!narrowR.matches) store.set("noR", document.body.classList.contains("no-right"));
+    updateTgR();
+  }
+  if(e.target.id === "rbackdrop"){
+    document.body.classList.add("no-right");
+    updateTgR();
+  }
+  const rt = e.target.closest("[data-rtab]");
+  if(rt){ rightTab = rt.dataset.rtab; store.set("rtab", rightTab); selTask = null; renderRight(); return; }
+  const rm = e.target.closest("[data-rmode]");
+  if(rm){ rightMode = rm.dataset.rmode; selTask = null; renderRight(); return; }
+  const od = e.target.closest("[data-open-rdrawer]");
+  if(od){
+    rightTab = od.dataset.openRdrawer || "needs";
+    store.set("rtab", rightTab);
+    if(isInspectorRoute()) rightMode = "tasks";
+    selTask = null;
+    document.body.classList.remove("no-right");
+    if(!narrowR.matches) store.set("noR", false);
+    renderRight();
+    $("#right")?.querySelector('[data-rtab], #tgR2')?.focus();
+  }
 });
-addEventListener("keydown", e => { if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); document.body.classList.remove("no-left"); $("#q").focus(); } });
-if(store.get("noL") || narrow.matches) document.body.classList.add("no-left"); if(store.get("noR")) document.body.classList.add("no-right");
+addEventListener("keydown", e => {
+  if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); document.body.classList.remove("no-left"); $("#q").focus(); }
+  if(e.key==="Escape" && narrowR.matches && !document.body.classList.contains("no-right") && !RCANVAS.expanded && !DEVST.dd){
+    document.body.classList.add("no-right");
+    updateTgR();
+    $("#tgR")?.focus();
+  }
+});
+narrowR.addEventListener("change", e => {
+  if(e.matches) document.body.classList.add("no-right");
+  else document.body.classList.toggle("no-right", Boolean(store.get("noR")));
+  updateTgR();
+});
+if(store.get("noL") || narrow.matches) document.body.classList.add("no-left"); if(narrowR.matches || store.get("noR")) document.body.classList.add("no-right");
 for(const id of ["left","center","right"]){ const el = document.getElementById(id); el.addEventListener("scroll", () => el.classList.toggle("scrolled", el.scrollTop > 4)); }
 /* Things the markup cannot say: a click target gets a tab stop and a link role, and a block that scrolls gets a tab stop so the keyboard can scroll it. */
 const hashOf = go => { const [k,...r] = go.split(":"); return "#"+k+":"+encodeURIComponent(r.join(":")); };
