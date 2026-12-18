@@ -1,6 +1,6 @@
 # The report: schema and number-check rules
 
-`docs/reports/<question>/` is the folder of one question. Its `README.md` indexes it; `procedure/<slug>.md` (or `method/design.md` for a setup), `samples.yaml` and `log.md` hold the procedure and what was done, and the shared `docs/reports/resources.yaml` holds the lab inventory; the five files below hold what a piece may say. rstack builds the five in preparation from its outputs and the user's answers. `results/README.md` is an optional index of results that answer the question, written only when needed (Analysis review); it links to result pages and copies no number. The text is checked against it by `number-check` (`skills/number-check/scripts/number_check.py`).
+`docs/reports/<question>/` is the folder of one question. Its `README.md` indexes it; `procedure/<slug>.md` (or `method/design.md` for a setup), `samples.yaml` and `log.md` hold the procedure and what was done, and the shared `docs/reports/resources.yaml` and `docs/reports/samples.yaml` hold the lab inventory and shared sample/device config; the five files below hold what a piece may say. rstack builds the five in preparation from its outputs and the user's answers. `results/README.md` is an optional index of results that answer the question, written only when needed (Analysis reconcile); each row gives the key claim, number + unit, and link to its result page (`analysis/<name>/docs/results.md` / `docs/results/<figure>.md`). The text is checked against it by `number-check` (`skills/number-check/scripts/number_check.py`).
 
 ## Files
 
@@ -20,6 +20,7 @@ Every number links to its file: `source` is a path from the project root, and th
 After approval the five evidence files are frozen (not the rest of the folder). `target.md` records their sha256 in `report_hashes`, and the draft check fails if one changed. A slide deck may use a paper's report: its `target.md` says `report: <question>`.
 
 ```yaml
+# Example (generic electrochemistry / measurement report entries)
 # claims.yaml
 - id: C1
   statement: "..."             # the user's confirmed wording

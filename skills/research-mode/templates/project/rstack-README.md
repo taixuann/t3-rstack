@@ -43,7 +43,7 @@ Each report carries its own `state:` in `docs/reports/<question>/README.md` (`ex
 Standard 7 folders: `docs/{rstack, reports, literature-review, writing, figures, inputs, understanding}`.
 
 - `rstack/` (this folder): [tasks.md](tasks.md), [decisions.tsv](decisions.tsv), `d-inquiry/`, `reviews/`
-- [reports/](../reports/): one folder per question (`README.md`, `procedure/`, `log.md`, `results/`), plus the shared `resources.yaml` and `samples.yaml`
+- [reports/](../reports/): one folder per question (`README.md`, `procedure/`, `samples.yaml`, `log.md`, `results/`), plus the shared `resources.yaml` and `samples.yaml`
 - [literature-review/](../literature-review/): `references.yaml`, `papers/`, `hyperresearch-reports/`
 - [understanding/](../understanding/): project learning notes (`learn-mode`)
 - [inputs/](../inputs/): dated raw user/supervisor inputs (immutable)

@@ -2,7 +2,7 @@
 
 Workspace-local tools and virtual environments live under `tools/`. Each tool keeps its own folder (`tools/<name>/`) and, for Python tools, its own `.venv/` (`tools/<name>/.venv/`).
 
-`/rstack:setup-research` reads this file to verify that each tool's entry command is available.
+`/t3-rstack:setup-research` reads this file to verify that each tool's entry command is available.
 
 ## Tools
 

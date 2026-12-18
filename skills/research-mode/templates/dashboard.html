@@ -371,6 +371,8 @@ html[data-density="compact"] th,html[data-density="compact"] td{padding:5px 8px}
 html[data-density="compact"] .bm-pill{padding:2px 7px;min-height:24px;font-size:12px}
 html[data-density="compact"] .item{min-height:26px;padding:2px 8px 2px calc(8px + var(--d,0)*18px)}
 html[data-density="compact"] .frow{min-height:28px;padding:1px 6px}
+.frow.is-discard{opacity:.48} .frow.is-discard:hover,.frow.is-discard.on{opacity:.85} .cur-btn{border:0;background:transparent;color:var(--ink2);border-radius:5px;padding:2px 6px;height:24px;font-size:12px;display:inline-flex;align-items:center;gap:4px} .cur-btn:hover,.cur-btn.has{background:var(--callout);color:var(--ink)} .cur-btn .i{width:13px;height:13px} @container (max-width:640px){.grp>summary{flex-wrap:wrap;row-gap:4px}}
+.cur-flags .chip{flex:0 1 auto;white-space:nowrap} .cur-note{width:100%;min-height:54px;border:0;border-radius:6px;padding:6px 8px;background:var(--bg);color:var(--ink);resize:vertical}
 html[data-density="compact"] .idea-card,html[data-density="compact"] .wr-card,html[data-density="compact"] .bm-pcard{padding:10px 12px}
 @media (max-width:1000px),(pointer:coarse){
   html[data-density="compact"] .item,html[data-density="compact"] .bm-pill,html[data-density="compact"] .frow{min-height:44px}
@@ -391,7 +393,7 @@ html[data-density="compact"] .idea-card,html[data-density="compact"] .wr-card,ht
   .phead .far{display:none} .phead .crumb.cur{flex:1 1 auto;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}
 }
 @media (max-width:1000px),(pointer:coarse){
-  .item,.todo.clk,.srch,.chip,.fbtn,.ovb,.vtab,.tab,.ov-row,.tag.opt,.btn,.axsel select,.proc-sample,.bm-pill,.rdrawer-btn,.rdrawer-tab,.frow{min-height:44px} .frows{--frow-act:44px} .btn.sm{height:44px}
+  .item,.todo.clk,.srch,.chip,.fbtn,.ovb,.vtab,.tab,.ov-row,.tag.opt,.btn,.axsel select,.proc-sample,.bm-pill,.rdrawer-btn,.rdrawer-tab,.frow,.cur-btn{min-height:44px} .cur-btn{min-width:44px;justify-content:center} .frows{--frow-act:44px} .btn.sm{height:44px}
   .rc-resize{position:relative;height:14px;min-height:14px} .rc-resize::before{content:"";position:absolute;inset:-15px 0}
   .demo a{display:inline-block;padding:14px 0;margin:-14px 0} /* a 44px target that leaves the one-line banner as tall as before */
   .ghost,.crumb{min-width:44px;min-height:44px;justify-content:center;align-items:center}
@@ -450,6 +452,8 @@ const ICONS = {
   expand:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
   compress:'<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
   sliders:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  flag:'<path d="M5 21V5M5 5h11l-2 4 2 4H5"/>',
+  pin:'<path d="M12 17v5M9 4h6l-1 5 3 3v2H7v-2l3-3z"/>',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
 
@@ -1364,7 +1368,12 @@ function vLab(forcedTab){
     ${tabPanel("lab", tab, body)}</div>`;
 }
 function devRecs(d){ return D.dev_records.filter(r => r[1]===d.id && (!route.cell || ("r"+r[3]+"-c"+r[4])===route.cell) && (!route.study || r[5]===route.study) && (!route.scope || r[2]===route.scope)); }
-const devSel = d => { const recs = devRecs(d), have = (route.sel||[]).filter(p => recs.some(r => r[0]===p)); return have.length ? have : recs.slice(0,1).map(r => r[0]); };
+const devSel = d => {
+  const recs = devRecs(d), have = (route.sel||[]).filter(p => recs.some(r => r[0]===p));
+  if(have.length) return have;
+  const active = recs.filter(r => curateInfo(d, r).verdict !== "discard");
+  return (active.length ? active : recs).slice(0,1).map(r => r[0]);
+};
 const devPlotted = d => { const base = devSel(d), pins = (DEVST.pinned || []).filter(Boolean); return [...new Set([...pins, ...base])].slice(0, 12); };
 function activePlotDevice(){
   const id = activeCrossbarId();
@@ -1380,6 +1389,10 @@ const _JCOL_BASE = { ok:"#bfe3cf", short:"#f4bdb3", open:"#dededa", noisy:"#f7dc
 const _JCOL_POOL = ["#d6e6f2","#e8e0f0","#f9dfc8","#f6e0ea","#eadfd9"];
 const JCOL = Object.fromEntries(JST.filter(s => s !== "untested").map((s, i) => [s, _JCOL_BASE[s] || _JCOL_POOL[i % _JCOL_POOL.length]]));
 const DM = JSON.parse(JSON.stringify(D.dev_meta || {})); { const l = store.get("dmeta", {}); for(const dv in l) DM[dv] = Object.assign(DM[dv] || {}, l[dv]); }
+const DCUR = JSON.parse(JSON.stringify(D.dev_cur || {})); { const l = store.get("dcur", {}); for(const dv in l){ const cur = DCUR[dv] ||= { conditions:{}, files:{} }; cur.conditions = Object.assign(cur.conditions||{}, (l[dv]||{}).conditions||{}); cur.files = Object.assign(cur.files||{}, (l[dv]||{}).files||{}); } }
+const CUR_CFG = (D.device_config && D.device_config.curation) || {};
+const CUR_VERDICTS = (Array.isArray(CUR_CFG.verdicts) && CUR_CFG.verdicts.length) ? CUR_CFG.verdicts : ["use","reference","discard"];
+const CUR_FLAGS = (Array.isArray(CUR_CFG.flags) && CUR_CFG.flags.length) ? CUR_CFG.flags : ["forming","sub-threshold","volatile","compliance-hit","breakdown","noisy","contact-lost"];
 const PREF_DEF = { theme:"system", ivScale:"log", density:"comfortable", rightDefault:"auto" };
 const PREFS = Object.assign({}, PREF_DEF, store.get("prefs", {}));
 function applyPrefs(){
@@ -1394,14 +1407,46 @@ function applyPrefs(){
   root.dataset.density = PREFS.density === "compact" ? "compact" : "comfortable";
 }
 applyPrefs();
-const closedS = new Set(store.get("closedS", [])); const DEVST = { group:"scope>vRange>step_icc", map:"status", closed:new Set(), log:PREFS.ivScale !== "linear", logOther:false, pickAxes:false, labDev:"", selectedSample:null, hover:null, dd:"", j:true, pinned:[] }, RIDX = new Map(D.dev_records.map((r,i) => [r[0], i]));
+const closedS = new Set(store.get("closedS", [])); const DEVST = { group:"scope>vRange>step_icc", map:"status", closed:new Set(), log:PREFS.ivScale !== "linear", logOther:false, pickAxes:false, showDiscarded:false, labDev:"", selectedSample:null, hover:null, dd:"", j:true, pinned:[] }, RIDX = new Map(D.dev_records.map((r,i) => [r[0], i]));
 const jm = (dv, k) => (DM[dv] || {})[k] || { status:"untested", flags:[], note:"" };
+async function postMetadata(dv){
+  const cur = DCUR[dv] || {};
+  let msg = "Saved in this browser";
+  if(LIVE){
+    try{
+      const r = await fetch("/api/metadata",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device:dv,junctions:DM[dv]||{},conditions:cur.conditions||{},files:cur.files||{}})});
+      const j = await r.json();
+      msg = j.ok ? `Saved to data/metadata/${dv}.yaml` : "Save failed: "+j.error;
+    }catch(e){ msg = "Save failed: "+e; }
+  } else {
+    store.set("dmeta", Object.assign({}, store.get("dmeta", {}), { [dv]: DM[dv]||{} }));
+    store.set("dcur", Object.assign({}, store.get("dcur", {}), { [dv]: { conditions:cur.conditions||{}, files:cur.files||{} } }));
+  }
+  toast(msg);
+}
 async function saveJ(dv, k, patch){
-  (DM[dv] ||= {})[k] = Object.assign({}, jm(dv,k), patch); let msg = "Saved in this browser";
-  if(LIVE){ try{ const r = await fetch("/api/metadata",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device:dv,junctions:DM[dv]})}); const j = await r.json(); msg = j.ok ? `Saved to data/metadata/${dv}.yaml` : "Save failed: "+j.error; }catch(e){ msg = "Save failed: "+e; } }
-  else store.set("dmeta", Object.assign({}, store.get("dmeta", {}), { [dv]: DM[dv] }));
-  toast(msg); }
-const jYaml = dv => `device: ${dv}\njunctions:\n` + Object.entries(DM[dv]||{}).filter(([,v]) => v.status!=="untested" || (v.flags||[]).length || v.note).map(([k,v]) => `  ${k}:\n    status: ${v.status}\n    flags: ${JSON.stringify(v.flags||[])}\n    note: ${JSON.stringify(v.note||"")}\n`).join("");
+  (DM[dv] ||= {})[k] = Object.assign({}, jm(dv,k), patch);
+  await postMetadata(dv);
+}
+async function saveCur(dv, kind, key, patch){
+  const bucket = ((DCUR[dv] ||= { conditions:{}, files:{} })[kind] ||= {});
+  const next = Object.assign({}, bucket[key] || {}, patch);
+  next.verdict = String(next.verdict || "").trim();
+  next.flags = (Array.isArray(next.flags) ? next.flags : []).map(x => String(x).trim()).filter(Boolean);
+  next.note = String(next.note || "").trim();
+  if(!next.verdict && !next.flags.length && !next.note) delete bucket[key];
+  else bucket[key] = next;
+  await postMetadata(dv);
+}
+const _yamlSection = (name, entries) => entries.length
+  ? `${name}:\n` + entries.map(([k,v]) => `  ${JSON.stringify(k)}:\n` + (v.status ? `    status: ${v.status}\n` : "") + (v.verdict ? `    verdict: ${v.verdict}\n` : "") + ((v.flags||[]).length ? `    flags: ${JSON.stringify(v.flags)}\n` : "") + (v.note ? `    note: ${JSON.stringify(v.note)}\n` : "")).join("")
+  : "";
+const jYaml = dv => {
+  const jEnt = Object.entries(DM[dv]||{}).filter(([,v]) => v.status!=="untested" || (v.flags||[]).length || v.note);
+  const cEnt = Object.entries(((DCUR[dv]||{}).conditions)||{});
+  const fEnt = Object.entries(((DCUR[dv]||{}).files)||{});
+  return `device: ${dv}\n` + (`junctions:\n` + jEnt.map(([k,v]) => `  ${k}:\n    status: ${v.status}\n    flags: ${JSON.stringify(v.flags||[])}\n    note: ${JSON.stringify(v.note||"")}\n`).join("")) + _yamlSection("conditions", cEnt) + _yamlSection("files", fEnt);
+};
 const stSw = st => `<i class="sw" style="background:${JCOL[st]||"#f3f3f1"};${JCOL[st]?"":"box-shadow:inset 0 0 0 1px #c9c9c4"}"></i>`;
 function padFill(d, k, mode, max){ const n = (d.cells||{})[k]||0, st = jm(d.id,k).status;
   if(!n) return "#f3f3f1"; if(mode==="status" && JCOL[st]) return JCOL[st];
@@ -1423,15 +1468,63 @@ function dimV(r, dim){ const dev = r[2]==="device";
   if(dim==="step_icc"){ if(dev) return r[7] || r[6]; const p = [r[13] ? "limit "+r[13] : "", r[12] ? "step "+r[12] : ""].filter(Boolean); return p.length ? p.join(", ") : "(default)"; }
   if(dim==="study") return r[5]; if(dim==="remark") return r[7] || "(no remark)"; if(dim==="date") return r[6]; return "All"; }
 const cond = r => r[2]==="device" ? r[5] : [r[11], r[13] ? "limit "+r[13] : "", r[12] ? "step "+r[12] : ""].filter(Boolean).join(", ") || r[5];
-function rowHTML(r, on){ const k = on.indexOf(r[0]), fl = r[8] ? tag(r[8], "green") : "";
-  return `<div class="frow ${k>=0?"on":""}" data-sel="${esc(r[0])}"><span class="fck"><span class="cb ${k>=0?"on":""}" role="checkbox" aria-checked="${k>=0}" tabindex="0" data-ov="${esc(r[0])}" title="Overlay this file">${k>=0?ic("check"):""}</span>${k>=0?`<i class="sw" style="background:${NAT[k%NAT.length]}"></i>`:""}</span><span class="mono fw">${esc(r[6].slice(5))} ${esc(r[10])}</span><span class="mono fj">${r[3]!=null?`r${r[3]}-c${r[4]}`:"device"}</span><span class="fc">${esc(cond(r))}${r[9]?` <span class="meta mono">#${esc(r[9])}</span>`:""}</span><span class="fr">${r[7]?tag(r[7],"purple"):""}${fl}</span><button class="ghost fo" data-go="raw:${esc(r[0])}" title="Open file page" aria-label="Open file page">${ic("ext")}</button></div>`; }
+const condCurKey = r => (r[3]!=null ? `r${r[3]}-c${r[4]}` : "device") + " | " + cond(r);
+const fileNameOf = rel => String(rel || "").split("/").pop();
+const verdictColor = v => v==="use" ? "green" : v==="discard" ? "red" : v==="reference" ? "blue" : "gray";
+function curateInfo(d, r){
+  let verdict = "", note = "", source = "default";
+  const flags = [], seen = new Set();
+  const addF = tok => {
+    const t = String(tok || "").trim(), tl = t.toLowerCase();
+    if(!t || ["discard","use","valid","reference"].includes(tl) || seen.has(t)) return;
+    seen.add(t); flags.push(t);
+  };
+  String(r[8] || "").split(/[,;\s]+/).forEach(tok => {
+    const tl = tok.toLowerCase();
+    if(tl === "discard"){ verdict = "discard"; source = "filename"; }
+    else if((tl === "valid" || tl === "use") && verdict !== "discard"){ verdict = "use"; source = "filename"; }
+    else addF(tok);
+  });
+  const cur = d ? (DCUR[d.id] || {}) : {};
+  const ce = (cur.conditions || {})[condCurKey(r)] || (cur.conditions || {})[cond(r)];
+  if(ce){
+    if(ce.verdict){ verdict = ce.verdict; source = "condition"; }
+    (ce.flags || []).forEach(addF);
+    if(ce.note) note = ce.note;
+  }
+  const fe = (cur.files || {})[fileNameOf(r[0])] || (cur.files || {})[r[0]];
+  if(fe){
+    if(fe.verdict){ verdict = fe.verdict; source = "file"; }
+    (fe.flags || []).forEach(addF);
+    if(fe.note) note = fe.note;
+  }
+  return { verdict, flags, note, source, condKey: condCurKey(r), fileName: fileNameOf(r[0]) };
+}
+function rowHTML(d, r, on){
+  const k = on.indexOf(r[0]), ci = curateInfo(d, r), isPinned = (DEVST.pinned||[]).includes(r[0]);
+  const vTag = ci.verdict ? tag(ci.verdict, verdictColor(ci.verdict)) : "";
+  const fTags = ci.flags.map(x => tag(x, "green")).join("");
+  const curCls = (ci.source==="file" || ci.flags.length || ci.note) ? " has" : "";
+  const selCur = CUR_TARGET && CUR_TARGET.dv===d.id && CUR_TARGET.kind==="file" && CUR_TARGET.key===ci.fileName;
+  return `<div class="frow ${k>=0?"on":""} ${ci.verdict==="discard"?"is-discard":""}" data-sel="${esc(r[0])}"><span class="fck"><span class="cb ${k>=0?"on":""}" role="checkbox" aria-checked="${k>=0}" tabindex="0" data-ov="${esc(r[0])}" title="Overlay this file">${k>=0?ic("check"):""}</span>${k>=0?`<i class="sw" style="background:${NAT[k%NAT.length]}"></i>`:""}</span><span class="mono fw">${esc(r[6].slice(5))} ${esc(r[10])}</span><span class="mono fj">${r[3]!=null?`r${r[3]}-c${r[4]}`:"device"}</span><span class="fc">${esc(cond(r))}${r[9]?` <span class="meta mono">#${esc(r[9])}</span>`:""}</span><span class="fr">${r[7]?tag(r[7],"purple"):""}${vTag}${fTags}<button type="button" class="cur-btn${isPinned?" has":""}" ${isPinned?`data-unpin="${esc(r[0])}" title="Unpin from comparison"`:`data-pin="${esc(r[0])}" title="Pin to compare across junctions or devices"`} aria-pressed="${isPinned?"true":"false"}">${ic("pin")}</button><button type="button" class="cur-btn${curCls||selCur?" has":""}" data-cur="file" data-dv="${esc(d.id)}" data-ckey="${esc(ci.fileName)}" aria-pressed="${selCur?"true":"false"}" title="Edit sweep flags in right panel" aria-label="Flag sweep ${esc(ci.fileName)}">${ic("flag")}</button></span><button class="ghost fo" data-go="raw:${esc(r[0])}" title="Open file page" aria-label="Open file page">${ic("ext")}</button></div>`;
+}
 function groupHTML(d, recs, dims, on, path){
-  if(!dims.length) return `<div class="frows">${recs.map(r => rowHTML(r, on)).join("")}</div>`;
+  if(!dims.length) return `<div class="frows">${recs.map(r => rowHTML(d, r, on)).join("")}</div>`;
   const b = new Map(); recs.forEach(r => { const k = dimV(r, dims[0]); (b.get(k) || b.set(k, []).get(k)).push(r); });
   return [...b].map(([k, rs]) => { const lab = [k]; let rest = dims.slice(1);
     while(rest.length && new Set(rs.map(r => dimV(r, rest[0]))).size===1){ lab.push(dimV(rs[0], rest[0])); rest = rest.slice(1); } /* a level with one value only adds a breadcrumb, not a box */
     const key = d.id+"|"+path+"|"+lab.join("|");
-    return `<details class="grp" data-gk="${esc(key)}" ${DEVST.closed.has(key)?"":"open"}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">${esc(lab.join("  ›  "))}</span><span class="gn">${rs.length}</span><button class="ovb quiet" data-gov="${rs.slice(0,12).map(r=>RIDX.get(r[0])).join(",")}" title="Plot ${Math.min(12,rs.length)} of these files together in the right panel">${ic("layers")}Overlay${rs.length>1?" "+Math.min(12,rs.length):""}</button></summary>${rest.length ? `<div class="kids">${groupHTML(d, rs, rest, on, key)}</div>` : groupHTML(d, rs, [], on, key)}</details>`; }).join(""); }
+    const condKeys = [...new Set(rs.map(r => condCurKey(r)))];
+    const condBtn = (!rest.length && condKeys.length === 1) ? (() => {
+      const ck = condKeys[0], ce = ((DCUR[d.id]||{}).conditions||{})[ck] || {};
+      const vBadge = ce.verdict ? tag(ce.verdict, verdictColor(ce.verdict)) : "";
+      const fBadge = (ce.flags||[]).slice(0,2).map(x => tag(x, "green")).join("");
+      const has = (ce.verdict || (ce.flags||[]).length || ce.note) ? " has" : "";
+      return `${vBadge}${fBadge}<button type="button" class="cur-btn${has}" data-cur="conditions" data-dv="${esc(d.id)}" data-ckey="${esc(ck)}" title="Flag condition group">${ic("flag")}Flag</button>`;
+    })() : "";
+    const activeRs = rs.filter(r => curateInfo(d, r).verdict !== "discard");
+    const ovRs = (activeRs.length ? activeRs : rs).slice(0, 12);
+    return `<details class="grp" data-gk="${esc(key)}" ${DEVST.closed.has(key)?"":"open"}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">${esc(lab.join("  ›  "))}</span><span class="gn">${rs.length}</span>${condBtn}<button class="ovb quiet" data-gov="${ovRs.map(r=>RIDX.get(r[0])).join(",")}" title="Plot ${ovRs.length} active files together in the right panel">${ic("layers")}Overlay${ovRs.length>1?" "+ovRs.length:""}</button></summary>${rest.length ? `<div class="kids">${groupHTML(d, rs, rest, on, key)}</div>` : groupHTML(d, rs, [], on, key)}</details>`; }).join(""); }
 function jCard(d, sel){ const m = jm(d.id, sel);
   return `<details class="jcard" data-dk="j" ${DEVST.j!==false?"open":""}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">Junction ${esc(sel.toUpperCase())}</span>${stSw(m.status)}<span>${m.status}</span>${m.flags.map(f=>tag(f,"green")).join("")}</summary>
    <div class="row" style="margin-top:8px">${JST.map(st => `<button type="button" class="chip ${m.status===st?"on":""}" data-jst="${st}">${stSw(st)}${st}</button>`).join("")}</div>
@@ -1473,23 +1566,14 @@ function xbPlotInnerHTML(d){
   const linLbl = info.isCurrent ? "Linear I" : "Linear";
   const title = hv && !base.includes(hv) ? "Preview" : (info.isIvLike ? "I-V Plot" : "Plot");
   const ovTxt = base.length ? `${base.length} overlaid` : "0 files";
-  const pins = DEVST.pinned || [];
-  const canClear = base.length > 1 || pins.length > 0;
-  const isCurPinned = paths.length > 0 && paths.every(p => pins.includes(p));
+  const canClear = base.length > 1 || (DEVST.pinned || []).length > 0;
   const plotBody = !paths.length
     ? `<p class="meta">No file selected.</p>`
     : need.length
     ? `<p class="meta">Loading preview…</p>`
     : plotHTML(items, { log: useLog, pick: Boolean(DEVST.pickAxes), hi: hv && base.includes(hv) && base.length > 1 ? hv : "" });
-  const pinsHtml = pins.length
-    ? `<div class="xb-pins"><span class="meta">Pinned</span>${pins.map(p => {
-        const k = base.indexOf(p);
-        const dot = k >= 0 ? `<i class="sw" style="margin:0;background:${NAT[k % NAT.length]}"></i>` : "";
-        return `<button type="button" class="xb-pin-chip" data-unpin="${esc(p)}" title="Unpin ${esc(p)}">${dot}<span class="mono">${esc(shortSweepName(p).slice(0, 26))}</span><span aria-hidden="true">×</span></button>`;
-      }).join("")}</div>`
-    : "";
-  const sweepListHtml = paths.length > 1
-    ? `<div class="xb-sweep-list">${paths.map((p, k) => `<div class="xb-sweep-row"><i class="sw" style="margin:0;background:${NAT[k % NAT.length]}"></i><button type="button" class="lk xb-sweep-name mono" data-go="raw:${esc(p)}" title="${esc(p)}">${esc(shortSweepName(p))}</button>${pins.includes(p)?`<button type="button" class="chip" data-unpin="${esc(p)}" title="Unpin">Pinned ×</button>`:`<button type="button" class="chip" data-pin="${esc(p)}" title="Pin for compare">Pin</button>`}</div>`).join("")}</div>`
+  const fileLine = paths.length > 1
+    ? `<div class="xb-meta-line meta">${paths.length} sweeps overlaid · primary: <span class="mono">${esc(shortSweepName(paths[0]))}</span></div>`
     : paths.length
     ? `<div class="xb-meta-line mono">${esc(paths[0].split("/").pop())}</div>`
     : "";
@@ -1497,10 +1581,9 @@ function xbPlotInnerHTML(d){
     ? `<div class="xb-plot-actions"><button type="button" class="btn" data-go="raw:${esc(paths[0])}">${ic("file")}Open file page</button><button type="button" class="btn" data-cp="${esc(paths[0])}">${ic("copy")}Copy project path</button></div>`
     : "";
   return `<div class="xb-plot-head"><b>${esc(title)}</b><span class="tag t-gray">${esc(d.id)}${route.cell ? " · " + esc(route.cell.toUpperCase()) : ""}</span><span class="tag t-blue">${esc(ovTxt)}</span></div>
-    ${paths.length?`<div class="xb-plot-ctrl"><button type="button" class="chip ${useLog?"on":""}" data-xblog="log" aria-pressed="${useLog?"true":"false"}">${logLbl}</button><button type="button" class="chip ${!useLog?"on":""}" data-xblog="linear" aria-pressed="${!useLog?"true":"false"}">${linLbl}</button><button type="button" class="chip ${DEVST.pickAxes?"on":""}" data-picktoggle aria-pressed="${DEVST.pickAxes?"true":"false"}">Axes</button><button type="button" class="chip ${isCurPinned?"on":""}" data-pin="${esc(paths[0])}" title="Pin active curve to compare across junctions or devices">${isCurPinned?"Pinned":"Pin"}</button>${canClear?`<button type="button" class="chip" data-ovclear>Clear</button>`:""}</div>`:""}
+    ${paths.length?`<div class="xb-plot-ctrl"><button type="button" class="chip ${useLog?"on":""}" data-xblog="log" aria-pressed="${useLog?"true":"false"}">${logLbl}</button><button type="button" class="chip ${!useLog?"on":""}" data-xblog="linear" aria-pressed="${!useLog?"true":"false"}">${linLbl}</button><button type="button" class="chip ${DEVST.pickAxes?"on":""}" data-picktoggle aria-pressed="${DEVST.pickAxes?"true":"false"}">Axes</button>${canClear?`<button type="button" class="chip" data-ovclear>Clear</button>`:""}</div>`:""}
     ${plotBody}
-    ${pinsHtml}
-    ${paths.length ? sweepListHtml : ""}
+    ${fileLine}
     ${actions}`;
 }
 function updateXbPlot(){
@@ -1516,7 +1599,9 @@ function crossbarWorkbenchHTML(d, opts){
   const q = (!opts.inline && query) ? query.toLowerCase() : "";
   let recs = devRecs(d);
   if(q) recs = recs.filter(r => (r[0].split("/").pop()+" "+r[7]+" "+r[8]+" "+cond(r)).toLowerCase().includes(q));
-  const picked = devPlotted(d), on = picked, CAP = 400, shown = recs.slice(0, CAP);
+  const discCount = recs.filter(r => curateInfo(d, r).verdict === "discard").length;
+  const visibleRecs = DEVST.showDiscarded ? recs : recs.filter(r => curateInfo(d, r).verdict !== "discard");
+  const picked = devPlotted(d), on = picked, CAP = 400, shown = visibleRecs.slice(0, CAP);
   const ring = new Set(D.dev_records.filter(r => on.includes(r[0]) && r[3]!=null).map(r => `r${r[3]}-c${r[4]}`));
   const sc = (v, label, n) => `<button type="button" class="chip ${(route.scope||"")===v?"on":""}" data-scope="${v}">${label} ${n}</button>`;
   const mp = (v, label) => `<button type="button" class="chip ${DEVST.map===v?"on":""}" data-map="${v}">${label}</button>`;
@@ -1546,13 +1631,23 @@ function crossbarWorkbenchHTML(d, opts){
     : (opts.inline
         ? `${inlineHdr}${xbCore}`
         : `<details class="xsec" data-dk="xb" ${xbSecOpen?"open":""}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">Crossbar ${d.rows}×${d.cols}</span><span class="meta">${Object.keys(cells).length} of ${d.rows*d.cols} junctions have data</span></summary>${xbCore}</details>`);
+  const pins = DEVST.pinned || [];
+  const pinsBar = pins.length
+    ? `<div class="xb-pins" style="margin:6px 0 10px"><span class="meta">${ic("pin")} Pinned</span>${pins.map(p => {
+        const k = picked.indexOf(p);
+        const dot = k >= 0 ? `<i class="sw" style="margin:0;background:${NAT[k % NAT.length]}"></i>` : "";
+        return `<button type="button" class="xb-pin-chip" data-unpin="${esc(p)}" title="Unpin ${esc(p)}">${dot}<span class="mono">${esc(shortSweepName(p).slice(0, 28))}</span><span aria-hidden="true">×</span></button>`;
+      }).join("")}<button type="button" class="chip" data-pinclear>Clear pinned</button></div>`
+    : "";
   return `${xbWrap}
-   <h2>Files <small>${recs.length}${recs.length>shown.length?`, first ${shown.length}`:""}${sel?`, junction ${esc(sel)}`:""}</small></h2>
+   <h2>Files <small>${visibleRecs.length}${visibleRecs.length>shown.length?`, first ${shown.length}`:""}${discCount && !DEVST.showDiscarded ? ` · ${discCount} discarded hidden` : ""}${sel?`, junction ${esc(sel)}`:""}</small></h2>
    <div class="row fbar"><span class="meta fk">Study</span><button type="button" class="chip ${route.study?"":"on"}" data-study="">All</button>${(d.studies||[]).map(t=>`<button type="button" class="chip ${route.study===t?"on":""}" data-study="${esc(t)}">${esc(t)}</button>`).join("")}</div>
    <div class="row fbar"><div class="dd"><button type="button" class="fbtn" data-dd="group" aria-haspopup="menu" aria-expanded="${DEVST.dd==="group"}"><span class="meta">Group by</span><b>${esc(GROUPS.find(g=>g[0]===DEVST.group)[1])}</b>${ic("chev").replace('class="i"','class="i dn"')}</button>${DEVST.dd==="group"?`<div class="ddm" role="menu">${GROUPS.map(([v,l])=>`<button type="button" class="ddi ${DEVST.group===v?"on":""}" role="menuitemradio" aria-checked="${DEVST.group===v}" data-gsel="${v}"><span class="ck">${DEVST.group===v?ic("check"):""}</span>${l}</button>`).join("")}</div>`:""}</div>
-     <span class="grow"></span><span class="ovstate">${picked.map((p,i)=>`<i class="sw" style="background:${NAT[i%NAT.length]}"></i>`).join("")}<span class="meta">${picked.length} in the plot</span></span><button type="button" class="ovb" data-ovall title="Plot the first 12 files in this view together">${ic("layers")}Overlay view</button><button type="button" class="ovb" data-ovclear>Clear</button></div>
-   ${shown.length ? groupHTML(d, shown, dims, on, "") : `<p class="meta">No file matches the current filters.</p>`}
-   <p class="meta">Tick the box to overlay a file, or click a row to plot only that file.</p>`;
+     ${discCount ? `<button type="button" class="chip ${DEVST.showDiscarded?"on":""}" data-showdisc aria-pressed="${DEVST.showDiscarded?"true":"false"}">Discarded (${discCount})</button>` : ""}
+     <span class="grow"></span><span class="ovstate">${picked.map((p,i)=>`<i class="sw" style="background:${NAT[i%NAT.length]}"></i>`).join("")}<span class="meta">${picked.length} in the plot</span></span><button type="button" class="ovb" data-ovall title="Plot up to 12 active (non-discarded) files in this view">${ic("layers")}Overlay view</button><button type="button" class="ovb" data-ovclear>Clear</button></div>
+   ${pinsBar}
+   ${shown.length ? groupHTML(d, shown, dims, on, "") : `<p class="meta">${discCount && !DEVST.showDiscarded ? `All ${discCount} files in this view are marked discard. Toggle "Discarded (${discCount})" to inspect them.` : "No file matches the current filters."}</p>`}
+   <p class="meta">Tick the box to overlay a file, click a row to plot only that file, pin sweeps for comparison, or click Flag to curate in the right Plot panel.</p>`;
 }
 function vDevice(){ const d = devOf(route.id); if(!d) return notFound();
   const isCb = Boolean(d.has_crossbar || d.junction_count > 0);
@@ -1661,7 +1756,8 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("click", e => { const c = e.target.closest("[data-scope]"); if(!c || !activeCrossbarId()) return; route.scope = c.dataset.scope; route.cell = ""; route.sel = null; renderCenter(); renderRight(); });
 document.addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.classList && e.target.classList.contains("xcell")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); } });
-document.addEventListener("click", e => { const r = e.target.closest("[data-sel]"); const dvId = activeCrossbarId(); if(!r || !dvId || e.target.closest("[data-go],[data-ov]")) return; const d = devOf(dvId), p = r.dataset.sel; if(!d) return;
+document.addEventListener("click", e => { const r = e.target.closest("[data-sel]"); const dvId = activeCrossbarId(); if(!r || !dvId || e.target.closest("[data-go],[data-ov],[data-cur],[data-pin],[data-unpin]")) return; const d = devOf(dvId), p = r.dataset.sel; if(!d) return;
+  if(CUR_TARGET && CUR_TARGET.dv===d.id && CUR_TARGET.kind==="file") CUR_TARGET = { dv:d.id, kind:"file", key:fileNameOf(p) };
   route.sel = (e.shiftKey||e.metaKey||e.ctrlKey) ? (devSel(d).includes(p) ? devSel(d).filter(x=>x!==p) : [...devSel(d), p].slice(-8)) : [p];
   rightTab = "plot"; store.set("rtab", "plot"); selTask = null; document.body.classList.remove("no-right"); if(!narrowR.matches) store.set("noR", false);
   renderCenter(); renderRight(); });
@@ -1687,11 +1783,100 @@ document.addEventListener("click", e => { const c = e.target.closest("[data-goce
 const devSet = list => { route.sel = list.slice(-12); rightTab = "plot"; store.set("rtab", "plot"); selTask = null; document.body.classList.remove("no-right"); if(!narrowR.matches) store.set("noR", false); renderCenter(); renderRight(); };
 document.addEventListener("click", e => { const c = e.target.closest("[data-ov]"); const dvId = activeCrossbarId(); if(!c || !dvId) return; const p = c.dataset.ov, cur = devSel(devOf(dvId)); if((DEVST.pinned||[]).includes(p)){ DEVST.pinned = DEVST.pinned.filter(x => x !== p); } devSet(cur.includes(p) ? cur.filter(x => x!==p) : [...cur, p]); });
 document.addEventListener("click", e => { const c = e.target.closest("[data-gov]"); if(!c || !activeCrossbarId()) return; e.preventDefault(); devSet(c.dataset.gov.split(",").map(i => D.dev_records[+i][0])); });
-document.addEventListener("click", e => { const dvId = activeCrossbarId(); if(!dvId && !e.target.closest("[data-ovclear]")) return; if(e.target.closest("[data-ovall]")){ const d = devOf(dvId); if(d) devSet(devRecs(d).slice(0,12).map(r => r[0])); } else if(e.target.closest("[data-ovclear]")){ route.sel = null; DEVST.pinned = []; renderCenter(); renderRight(); } });
+document.addEventListener("click", e => { const dvId = activeCrossbarId(); if(!dvId && !e.target.closest("[data-ovclear],[data-pinclear],[data-showdisc]")) return; if(e.target.closest("[data-showdisc]")){ DEVST.showDiscarded = !DEVST.showDiscarded; renderCenter(); return; } if(e.target.closest("[data-pinclear]")){ DEVST.pinned = []; renderCenter(); renderRight(); return; } if(e.target.closest("[data-ovall]")){ const d = devOf(dvId); if(d){ const active = devRecs(d).filter(r => curateInfo(d, r).verdict !== "discard"); devSet((active.length ? active : devRecs(d)).slice(0,12).map(r => r[0])); } } else if(e.target.closest("[data-ovclear]")){ route.sel = null; DEVST.pinned = []; renderCenter(); renderRight(); } });
 document.addEventListener("click", e => { const c = e.target.closest("[data-map]"); if(!c) return; DEVST.map = c.dataset.map; renderCenter(); });
 document.addEventListener("click", e => { const c = e.target.closest("[data-jst]"); const dvId = activeCrossbarId(); if(!c || !dvId || !route.cell) return; saveJ(dvId, route.cell, { status:c.dataset.jst }).then(() => { renderCenter(); renderRight(); }); renderCenter(); renderRight(); });
 document.addEventListener("change", e => { if(e.target.id==="gsel"){ DEVST.group = e.target.value; renderCenter(); } const dvId = activeCrossbarId(); if(e.target.id==="jFlags" && dvId && route.cell){ saveJ(dvId, route.cell, { flags:e.target.value.split(",").map(x => x.trim()).filter(Boolean) }).then(() => { renderCenter(); renderRight(); }); } });
 document.addEventListener("input", e => { const dvId = activeCrossbarId(); if(e.target.id==="jNote" && dvId && route.cell){ const k = route.cell, v = e.target.value; clearTimeout(window._jn); window._jn = setTimeout(() => saveJ(dvId, k, { note:v }).then(() => renderCenter()), 600); } });
+let CUR_TARGET = null;
+function curBucketKey(kind){ return kind === "file" ? "files" : "conditions"; }
+function activeCurTarget(d){
+  if(!d) return null;
+  if(CUR_TARGET && CUR_TARGET.dv === d.id) return CUR_TARGET;
+  const sel = devSel(d);
+  if(sel.length) return { dv: d.id, kind: "file", key: fileNameOf(sel[0]) };
+  return null;
+}
+function curEntry(tgt){
+  if(!tgt) return { verdict:"", flags:[], note:"" };
+  const bucket = ((DCUR[tgt.dv] || {})[curBucketKey(tgt.kind)] || {});
+  return Object.assign({ verdict:"", flags:[], note:"" }, bucket[tgt.key] || {});
+}
+function curationCardHTML(d, tgt){
+  if(!d || !tgt) return "";
+  const cur = curEntry(tgt), flSet = new Set(cur.flags || []), known = new Set([...CUR_FLAGS, ...(cur.flags||[])]);
+  const vOpts = [["","Auto"],["use","Use"],["reference","Ref"],["discard","Discard"]];
+  const rec = tgt.kind === "file" ? D.dev_records.find(r => r[1]===d.id && fileNameOf(r[0])===tgt.key) : null;
+  const altSwitch = rec
+    ? `<button type="button" class="chip" data-cur="conditions" data-dv="${esc(d.id)}" data-ckey="${esc(condCurKey(rec))}" title="Flag entire condition group instead">Switch to condition group</button>`
+    : (tgt.kind === "conditions" && devSel(d).length
+        ? `<button type="button" class="chip" data-cur="file" data-dv="${esc(d.id)}" data-ckey="${esc(fileNameOf(devSel(d)[0]))}">Switch to active sweep</button>`
+        : "");
+  const vBadge = cur.verdict ? tag(cur.verdict, verdictColor(cur.verdict)) : `<span class="meta">auto</span>`;
+  return `<details class="jcard" id="curCard" data-dk="cur" ${DEVST.cur!==false?"open":""}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">${tgt.kind==="file"?"Sweep flags":"Condition flags"}</span>${vBadge}${(cur.flags||[]).slice(0,3).map(f=>tag(f,"green")).join("")}</summary>
+    <div style="display:grid;gap:10px;margin-top:8px">
+      <div class="meta mono" style="overflow-wrap:anywhere">${esc(tgt.key)}</div>
+      ${altSwitch?`<div class="row">${altSwitch}</div>`:""}
+      <div class="set-row"><div class="set-lbl">Decision</div><div class="set-opts">${vOpts.map(([v,lbl]) => `<button type="button" class="chip${(cur.verdict||"")===v?" on":""}" data-curv="${esc(v)}">${esc(lbl)}</button>`).join("")}</div></div>
+      <div class="set-row"><div class="set-lbl">Flags</div><div class="set-opts cur-flags">${[...known].map(f => `<button type="button" class="chip${flSet.has(f)?" on":""}" data-curf="${esc(f)}">${esc(f)}</button>`).join("")}</div>
+        <input class="fld" id="curFlagsIn" value="${esc((cur.flags||[]).join(", "))}" placeholder="Add comma-separated flags"></div>
+      <div class="set-row"><div class="set-lbl">Note</div><textarea class="cur-note" id="curNoteIn" placeholder="Reason or physical state (e.g. breakdown above 2V)">${esc(cur.note||"")}</textarea></div>
+      <div class="row"><button type="button" class="chip" id="curClear">Clear</button><span class="grow"></span><span class="meta">${LIVE ? `Saved to data/metadata/${esc(d.id)}.yaml` : `<a data-yaml="${esc(d.id)}">Download ${esc(d.id)}.yaml</a>`}</span></div>
+    </div></details>`;
+}
+document.addEventListener("click", e => {
+  const cb = e.target.closest("[data-cur]");
+  if(cb){
+    e.preventDefault(); e.stopPropagation();
+    CUR_TARGET = { dv: cb.dataset.dv, kind: cb.dataset.cur, key: cb.dataset.ckey };
+    DEVST.cur = true;
+    rightTab = "plot";
+    store.set("rtab", "plot");
+    selTask = null;
+    document.body.classList.remove("no-right");
+    if(!narrowR.matches) store.set("noR", false);
+    renderCenter();
+    renderRight();
+    $("#curCard")?.scrollIntoView({ block:"nearest" });
+    return;
+  }
+  const dPlot = activePlotDevice(), tgt = activeCurTarget(dPlot);
+  const cv = e.target.closest("[data-curv]");
+  if(cv && tgt){
+    saveCur(tgt.dv, curBucketKey(tgt.kind), tgt.key, { verdict: cv.dataset.curv }).then(() => { renderCenter(); renderRight(); });
+    renderCenter(); renderRight();
+    return;
+  }
+  const cf = e.target.closest("[data-curf]");
+  if(cf && tgt){
+    const fl = new Set(curEntry(tgt).flags || []), tok = cf.dataset.curf;
+    fl.has(tok) ? fl.delete(tok) : fl.add(tok);
+    saveCur(tgt.dv, curBucketKey(tgt.kind), tgt.key, { flags: [...fl] }).then(() => { renderCenter(); renderRight(); });
+    renderCenter(); renderRight();
+    return;
+  }
+  if(e.target.id === "curClear" && tgt){
+    saveCur(tgt.dv, curBucketKey(tgt.kind), tgt.key, { verdict:"", flags:[], note:"" }).then(() => { renderCenter(); renderRight(); });
+    renderCenter(); renderRight();
+    return;
+  }
+});
+document.addEventListener("change", e => {
+  if(e.target.id === "curFlagsIn"){
+    const tgt = activeCurTarget(activePlotDevice()); if(!tgt) return;
+    const fl = e.target.value.split(",").map(x => x.trim()).filter(Boolean);
+    saveCur(tgt.dv, curBucketKey(tgt.kind), tgt.key, { flags: fl }).then(() => { renderCenter(); renderRight(); });
+    renderCenter(); renderRight();
+  }
+});
+document.addEventListener("input", e => {
+  if(e.target.id === "curNoteIn"){
+    const tgt = activeCurTarget(activePlotDevice()); if(!tgt) return;
+    const snap = Object.assign({}, tgt), val = e.target.value;
+    clearTimeout(window._cn);
+    window._cn = setTimeout(() => { saveCur(snap.dv, curBucketKey(snap.kind), snap.key, { note: val }); }, 500);
+  }
+});
 document.addEventListener("toggle", e => { const t = e.target, k = t.dataset && t.dataset.gk, dk = t.dataset && t.dataset.dk; if(k) t.open ? DEVST.closed.delete(k) : DEVST.closed.add(k); if(dk) DEVST[dk] = t.open; }, true);
 document.addEventListener("click", e => { const c = e.target.closest("[data-yaml]"); if(!c) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([jYaml(c.dataset.yaml)],{type:"text/yaml"})); a.download = c.dataset.yaml+".yaml"; a.click(); });
 document.addEventListener("click", e => { const c = e.target.closest("[data-ser]"); if(!c) return; const k = c.dataset.ser; closedS.has(k) ? closedS.delete(k) : closedS.add(k); store.set("closedS",[...closedS]); renderLeft(); });
@@ -2896,9 +3081,11 @@ function rightPlotHTML(){
   const devQuick = (route.kind !== "device" && route.kind !== "lab" && route.kind !== "devices" && D.devices.length > 1)
     ? `<div class="row" style="margin-bottom:10px">${D.devices.slice(0, 8).map(x => `<button type="button" class="chip ${x.id===d.id?"on":""}" data-labdev="${esc(x.id)}">${esc(x.id)}</button>`).join("")}</div>`
     : "";
+  const curHtml = curationCardHTML(d, activeCurTarget(d));
   return `${devQuick}<div class="xb-plot" id="xbPlot">${xbPlotInnerHTML(d)}</div>
+    ${curHtml ? `<h3>Flags</h3>${curHtml}` : ""}
     <h3>Device</h3>
-    <dl>${kv("Id", route.kind === "device" ? esc(d.id) : `<a data-go="device:${esc(d.id)}">${esc(d.id)}</a>`)}${d.film?kv("Film",esc(d.film)):""}${isCb?kv("Junctions with data",`${Object.keys(d.cells||{}).length} of ${(d.rows||6)*(d.cols||6)}`):""}${kv("Overlaid",`${base.length} file${base.length===1?"":"s"}${(DEVST.pinned||[]).length?` (${DEVST.pinned.length} pinned)`:""}`)}${(isCb && route.cell)?kv("Junction",`<span class="mono">${esc(route.cell.toUpperCase())}</span>`):""}</dl>
+    <dl>${kv("Id", route.kind === "device" ? esc(d.id) : `<a data-go="device:${esc(d.id)}">${esc(d.id)}</a>`)}${d.film?kv("Film",esc(d.film)):""}${isCb?kv("Junctions with data",`${Object.keys(d.cells||{}).length} of ${(d.rows||6)*(d.cols||6)}`):""}${kv("Overlaid",`${base.length} file${base.length===1?"":"s"}`)}${(isCb && route.cell)?kv("Junction",`<span class="mono">${esc(route.cell.toUpperCase())}</span>`):""}</dl>
     ${isCb ? `<h3>Junction</h3>${route.cell ? jCard(d, route.cell) : `<p class="meta">Click a pad on the ${d.rows||6}×${d.cols||6} crossbar to set its status, flags and note.</p>`}` : ""}`;
 }
 function renderRight(){

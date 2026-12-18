@@ -239,14 +239,14 @@ def _valid_junction_statuses(project: Path) -> tuple[str, ...]:
     return tuple(device_browser._parse_junction_statuses(samples_cfg, meta))
 
 
-def _read_devices(project: Path) -> tuple[list, list, dict, list, list, dict]:
-    """Devices, per-file junction records, per-junction metadata, samples.yaml registry, batch matrices, and config. Read only."""
+def _read_devices(project: Path) -> tuple[list, list, dict, dict, list, list, dict]:
+    """Devices, per-file junction records, per-junction metadata, condition/file curation, registry, matrices, and config."""
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import device_browser
         d = device_browser.scan_project(project, preview=True)
     except Exception:
-        return [], [], {}, [], [], {"junction_statuses": list(JSTATUS), "series_order": {}}
+        return [], [], {}, {}, [], [], {"junction_statuses": list(JSTATUS), "series_order": {}}
     keys = (
         "id", "name", "substrate", "pretreatment", "film", "fields", "used_in",
         "has_crossbar", "rows", "cols", "dates", "studies", "study_counts",
@@ -259,33 +259,88 @@ def _read_devices(project: Path) -> tuple[list, list, dict, list, list, dict]:
         recs.append([r["path"], r["device_key"], r["scope"], r.get("row"), r.get("col"), r["study"], r["date"],
                      r.get("remarks", ""), r.get("flags", ""), r.get("idx", ""), r["timestamp"][11:],
                      p.get("vRange", ""), p.get("step", ""), p.get("compliance", "")])
-    meta = {k: (v.get("junctions") or {}) for k, v in (d.get("metadata") or {}).items()}
+    raw_meta = d.get("metadata") or {}
+    meta = {k: (v.get("junctions") or {}) for k, v in raw_meta.items()}
+    dev_cur = {
+        k: {"conditions": v.get("conditions") or {}, "files": v.get("files") or {}}
+        for k, v in raw_meta.items()
+        if (v.get("conditions") or v.get("files"))
+    }
     registry = d.get("registry") or []
     batch_matrices = d.get("batch_matrices") or []
     dev_config = d.get("config") or {"junction_statuses": list(JSTATUS), "series_order": {}}
-    return devs, recs, meta, registry, batch_matrices, dev_config
+    return devs, recs, meta, dev_cur, registry, batch_matrices, dev_config
 
 
-def _save_metadata(project: Path, device: str, junctions) -> str:
+def _clean_curation_map(raw, valid_verdicts: set[str], label: str) -> tuple[dict | None, str]:
+    if raw is None:
+        return None, ""
+    if not isinstance(raw, dict):
+        return None, f"bad {label}"
+    clean = {}
+    for k, v in raw.items():
+        ks = str(k).strip()
+        if not ks or len(ks) > 260 or not isinstance(v, dict):
+            return None, f"bad {label} key {k!r}"
+        vd = str(v.get("verdict", "")).strip()
+        fl = v.get("flags", [])
+        if vd and vd not in valid_verdicts:
+            return None, f"bad verdict {vd!r} for {ks}"
+        if not isinstance(fl, list) or not all(isinstance(x, str) and len(x) < 60 for x in fl):
+            return None, f"bad flags for {ks}"
+        fl_clean = [x.strip() for x in fl if x.strip()]
+        note = str(v.get("note", ""))[:2000]
+        if vd or fl_clean or note:
+            entry = {}
+            if vd:
+                entry["verdict"] = vd
+            if fl_clean:
+                entry["flags"] = fl_clean
+            if note:
+                entry["note"] = note
+            clean[ks] = entry
+    return clean, ""
+
+
+def _save_metadata(project: Path, device: str, junctions=None, conditions=None, files=None) -> str:
     """Write data/metadata/<device>.yaml from the dashboard. Returns an error text, or '' on success."""
     import re as _re
-    if not isinstance(junctions, dict) or not device or len(device) > 80:
+    if not device or len(device) > 80:
         return "bad payload"
-    valid_statuses = set(_valid_junction_statuses(project)) | set(JSTATUS)
-    clean = {}
-    for k, v in junctions.items():
-        if not _re.fullmatch(r"r\d{1,2}-c\d{1,2}", str(k)) or not isinstance(v, dict):
-            return f"bad junction {k!r}"
-        st = v.get("status", "untested")
-        fl = v.get("flags", [])
-        if st not in valid_statuses or not isinstance(fl, list) or not all(isinstance(x, str) and len(x) < 60 for x in fl):
-            return f"bad value for {k}"
-        note = str(v.get("note", ""))[:2000]
-        if st != "untested" or fl or note:
-            clean[k] = {"status": st, "flags": fl, "note": note}
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import device_browser
-    device_browser.save_device_metadata(project, device, clean)
+    samples_cfg = device_browser.load_samples_yaml(project)
+    meta_existing = device_browser.load_metadata(project)
+
+    clean_j = None
+    if junctions is not None:
+        if not isinstance(junctions, dict):
+            return "bad junctions"
+        valid_statuses = set(device_browser._parse_junction_statuses(samples_cfg, meta_existing)) | set(JSTATUS)
+        clean_j = {}
+        for k, v in junctions.items():
+            if not _re.fullmatch(r"r\d{1,2}-c\d{1,2}", str(k)) or not isinstance(v, dict):
+                return f"bad junction {k!r}"
+            st = v.get("status", "untested")
+            fl = v.get("flags", [])
+            if st not in valid_statuses or not isinstance(fl, list) or not all(isinstance(x, str) and len(x) < 60 for x in fl):
+                return f"bad value for {k}"
+            note = str(v.get("note", ""))[:2000]
+            if st != "untested" or fl or note:
+                clean_j[k] = {"status": st, "flags": fl, "note": note}
+
+    curation_cfg = device_browser._parse_curation_config(samples_cfg, meta_existing)
+    valid_verdicts = set(curation_cfg.get("verdicts") or ()) | set(device_browser.DEFAULT_CURATION_VERDICTS)
+    clean_c, err_c = _clean_curation_map(conditions, valid_verdicts, "conditions")
+    if err_c:
+        return err_c
+    clean_f, err_f = _clean_curation_map(files, valid_verdicts, "files")
+    if err_f:
+        return err_f
+
+    if clean_j is None and clean_c is None and clean_f is None:
+        return "empty payload"
+    device_browser.save_device_metadata(project, device, clean_j, clean_c, clean_f)
     return ""
 
 
@@ -1658,7 +1713,7 @@ def collect(project: Path, out_file: Path) -> dict:
     reports_dir = project / "docs/reports"
     papers_dir = project / "docs/literature-review/papers"
     inputs_dir = project / "docs/inputs"
-    devices, dev_records, dev_meta, device_registry, batch_matrices, dev_config = _read_devices(project)
+    devices, dev_records, dev_meta, dev_cur, device_registry, batch_matrices, dev_config = _read_devices(project)
     runs = _read_runs(project, out_dir)
     analyses = _read_analyses(project, out_dir)
     raw = _read_raw(project)
@@ -1723,6 +1778,7 @@ def collect(project: Path, out_file: Path) -> dict:
         "resources": _read_resources_full(project),
         "dev_records": dev_records,
         "dev_meta": dev_meta,
+        "dev_cur": dev_cur,
         "custom_views": [v for v in _read_custom_views(project, out_file, out_dir) if not (devices and v["rel"] == "dashboard/index.html")],
         "analyses": analyses,
         "raw": raw,
@@ -1865,7 +1921,13 @@ def serve_dashboard(project: Path, out_file: Path, port: int, open_browser: bool
                     self.wfile.write(json.dumps({"ok": not err, "error": err}).encode())
                     return
                 if self.path == "/api/metadata":
-                    err = _save_metadata(project, str(payload.get("device", "")), payload.get("junctions"))
+                    err = _save_metadata(
+                        project,
+                        str(payload.get("device", "")),
+                        payload.get("junctions"),
+                        payload.get("conditions"),
+                        payload.get("files"),
+                    )
                     self.send_response(400 if err else 200)
                     self.send_header("Content-Type", "application/json")
                     self.end_headers()
@@ -2425,6 +2487,16 @@ def selftest():
         ):
             assert expected in all_html, expected
         assert not check_view.core_problems(all_html), check_view.core_problems(all_html)
+        err_c = _save_metadata(
+            proj,
+            "s13-sub.2",
+            conditions={"r1-c1 | iv.sweep": {"verdict": "reference", "flags": ["sub-threshold"], "note": "screen"}},
+            files={"061026-140302_smu-1.dual-sweep_[top-film.s13-sub.2_r1-c1]_iv.sweep_r.[skim]_001.txt": {"verdict": "discard", "flags": ["noisy"]}},
+        )
+        assert not err_c, err_c
+        cur_cov = collect(proj, proj / "dashboard/rstack-cur.html")
+        assert cur_cov["dev_cur"]["s13-sub.2"]["conditions"]["r1-c1 | iv.sweep"]["verdict"] == "reference"
+        assert "061026-140302_smu-1.dual-sweep_[top-film.s13-sub.2_r1-c1]_iv.sweep_r.[skim]_001.txt" in cur_cov["dev_cur"]["s13-sub.2"]["files"]
     print("selftest ok")
 
 

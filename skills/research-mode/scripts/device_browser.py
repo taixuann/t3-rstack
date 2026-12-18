@@ -41,6 +41,8 @@ IGNORE_FILES = {".DS_Store", ".intake.log"}
 NON_DEVICE_KINDS = frozenset({"electrode", "coupon", "benchmark", "control", "reference"})
 PREVIEW_EXTS = frozenset({".txt", ".csv", ".tsv", ".dat"})
 DEFAULT_JUNCTION_STATUSES = ("untested", "ok", "short", "open", "noisy", "other")
+DEFAULT_CURATION_VERDICTS = ("use", "reference", "discard")
+DEFAULT_CURATION_FLAGS = ("forming", "sub-threshold", "volatile", "compliance-hit", "breakdown", "noisy", "contact-lost")
 _SKIP_DEV_META_KEYS = frozenset({
     "kind", "name", "parent", "crossbar", "used_in", "devices", "planned_devices", "batches", "batch", "status",
 })
@@ -1742,8 +1744,8 @@ def build_device_registry(samples_cfg, report_conditions, chip_stats, devices_by
 
 
 def load_metadata(project):
-    """Load per-device junction flags & notes from <project>/data/metadata/*.yaml."""
-    meta_dir = project / "data/metadata"
+    """Load per-device junction, condition-group, and file curation from <project>/data/metadata/*.yaml."""
+    meta_dir = Path(project) / "data/metadata"
     out = {}
     if not meta_dir.is_dir() or yaml is None:
         return out
@@ -1751,28 +1753,176 @@ def load_metadata(project):
         try:
             doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
             dev_id = doc.get("device") or p.stem
-            out[dev_id] = {"device": dev_id, "junctions": doc.get("junctions") or {}}
+            out[dev_id] = {
+                "device": dev_id,
+                "junctions": doc.get("junctions") or {},
+                "conditions": doc.get("conditions") or {},
+                "files": doc.get("files") or {},
+            }
         except Exception:
             continue
     return out
 
 
-def save_device_metadata(project, device_id, junctions_dict):
-    """Write <project>/data/metadata/<device_id>.yaml cleanly."""
-    meta_dir = project / "data/metadata"
+def save_device_metadata(project, device_id, junctions_dict=None, conditions_dict=None, files_dict=None):
+    """Write <project>/data/metadata/<device_id>.yaml cleanly, preserving omitted sections."""
+    meta_dir = Path(project) / "data/metadata"
     meta_dir.mkdir(parents=True, exist_ok=True)
     safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", device_id)
     out_path = meta_dir / f"{safe_name}.yaml"
+    existing = {}
+    if out_path.is_file() and yaml is not None:
+        try:
+            existing = yaml.safe_load(out_path.read_text(encoding="utf-8")) or {}
+        except Exception:
+            existing = {}
+    junc = junctions_dict if junctions_dict is not None else (existing.get("junctions") or {})
+    conds = conditions_dict if conditions_dict is not None else (existing.get("conditions") or {})
+    files = files_dict if files_dict is not None else (existing.get("files") or {})
     payload = {
         "device": device_id,
         "updated": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "junctions": junctions_dict,
+        "junctions": junc,
     }
+    if conds:
+        payload["conditions"] = conds
+    if files:
+        payload["files"] = files
     if yaml is not None:
         out_path.write_text(yaml.safe_dump(payload, sort_keys=False, allow_unicode=True), encoding="utf-8")
     else:
         out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return out_path
+
+
+def _parse_curation_config(samples_cfg, metadata):
+    raw = samples_cfg.get("curation") if isinstance(samples_cfg, dict) else None
+    verdicts = list(DEFAULT_CURATION_VERDICTS)
+    flags = list(DEFAULT_CURATION_FLAGS)
+    if isinstance(raw, dict):
+        if isinstance(raw.get("verdicts"), list) and raw["verdicts"]:
+            verdicts = [str(v).strip() for v in raw["verdicts"] if str(v).strip()]
+        if isinstance(raw.get("flags"), list) and raw["flags"]:
+            flags = [str(v).strip() for v in raw["flags"] if str(v).strip()]
+    for dev in (metadata or {}).values():
+        for bucket in ("conditions", "files"):
+            for entry in (dev.get(bucket) or {}).values():
+                if not isinstance(entry, dict):
+                    continue
+                vd = str(entry.get("verdict") or "").strip()
+                if vd and vd not in verdicts:
+                    verdicts.append(vd)
+                for fl in entry.get("flags") or []:
+                    fls = str(fl).strip()
+                    if fls and fls not in flags:
+                        flags.append(fls)
+    return {"verdicts": verdicts, "flags": flags}
+
+
+def record_condition_label(record):
+    """Canonical UI condition string matching dashboard.html cond(r)."""
+    if record.get("scope") != "junction":
+        return str(record.get("study") or "")
+    p = record.get("preview") or {}
+    vr = str(p.get("vRange") or record.get("vRange") or "").strip()
+    comp = str(p.get("compliance") or record.get("compliance") or "").strip()
+    step = str(p.get("step") or record.get("step") or "").strip()
+    parts = [x for x in (vr, f"limit {comp}" if comp else "", f"step {step}" if step else "") if x]
+    return ", ".join(parts) or str(record.get("study") or "")
+
+
+def condition_curation_key(record):
+    """Canonical condition-group key: '<scope> | <condition_label>'."""
+    scope_key = (
+        f"r{record['row']}-c{record['col']}"
+        if record.get("scope") == "junction" and record.get("row") is not None and record.get("col") is not None
+        else "device"
+    )
+    return f"{scope_key} | {record_condition_label(record)}"
+
+
+def _split_tokens(raw):
+    return [t.strip() for t in re.split(r"[,;\s]+", str(raw or "")) if t.strip()]
+
+
+def resolve_record_curation(record, dev_meta=None):
+    """Resolve effective verdict/flags/note with precedence: filename _f.[...] < condition < file."""
+    verdict = ""
+    flags = []
+    seen_flags = set()
+    note = ""
+    source = "default"
+
+    def _add_flag(tok):
+        tl = tok.lower()
+        if tl in ("discard", "use", "valid", "reference"):
+            return
+        if tok not in seen_flags:
+            seen_flags.add(tok)
+            flags.append(tok)
+
+    for tok in _split_tokens(record.get("flags")):
+        tl = tok.lower()
+        if tl == "discard":
+            verdict = "discard"
+            source = "filename"
+        elif tl in ("valid", "use") and verdict != "discard":
+            verdict = "use"
+            source = "filename"
+        else:
+            _add_flag(tok)
+
+    if isinstance(dev_meta, dict):
+        conds = dev_meta.get("conditions") or {}
+        ck_scoped = condition_curation_key(record)
+        ck_plain = record_condition_label(record)
+        c_entry = conds.get(ck_scoped) or conds.get(ck_plain)
+        if isinstance(c_entry, dict):
+            cv = str(c_entry.get("verdict") or "").strip()
+            if cv:
+                verdict = cv
+                source = "condition"
+            for tok in c_entry.get("flags") or []:
+                _add_flag(str(tok).strip())
+            if c_entry.get("note"):
+                note = str(c_entry["note"])
+
+        files = dev_meta.get("files") or {}
+        f_entry = files.get(record.get("name")) or files.get(record.get("path"))
+        if isinstance(f_entry, dict):
+            fv = str(f_entry.get("verdict") or "").strip()
+            if fv:
+                verdict = fv
+                source = "file"
+            for tok in f_entry.get("flags") or []:
+                _add_flag(str(tok).strip())
+            if f_entry.get("note"):
+                note = str(f_entry["note"])
+
+    return {"verdict": verdict, "flags": flags, "note": note, "source": source}
+
+
+def filter_curated_records(project_or_scan, device=None, junction=None, include_discarded=False, include_reference=True):
+    """Return curated raw records for scripts, applying filename < condition < file precedence cleanly."""
+    scan = project_or_scan if isinstance(project_or_scan, dict) else scan_project(project_or_scan, preview=True)
+    meta = scan.get("metadata") or {}
+    out = []
+    for r in scan.get("records") or []:
+        if device and r.get("device_key") != device and r.get("chip_id") != device:
+            continue
+        if junction:
+            ck = f"r{r['row']}-c{r['col']}" if r.get("row") is not None and r.get("col") is not None else "device"
+            if ck != junction.lower():
+                continue
+        cur = resolve_record_curation(r, meta.get(r.get("device_key")))
+        if not include_discarded and cur["verdict"] == "discard":
+            continue
+        if not include_reference and cur["verdict"] == "reference":
+            continue
+        rec = dict(r)
+        rec["curation"] = cur
+        out.append(rec)
+    return out
 
 
 def _parse_series_order(samples_cfg):
@@ -1979,6 +2129,7 @@ def scan_project(project, preview=True, include_all=False):
     registry = build_device_registry(samples_cfg, report_conditions, chip_stats, devices_by_key)
     batch_matrices = load_batch_matrices(project, samples_cfg, devices_by_key, sealed_dates)
     junction_statuses = _parse_junction_statuses(samples_cfg, metadata)
+    curation_cfg = _parse_curation_config(samples_cfg, metadata)
 
     return {
         "project": project.name,
@@ -1992,6 +2143,7 @@ def scan_project(project, preview=True, include_all=False):
         "config": {
             "junction_statuses": junction_statuses,
             "series_order": series_order,
+            "curation": curation_cfg,
         },
     }
 
@@ -2267,6 +2419,27 @@ def selftest():
         assert pills_by_id["s15"]["status"] == "made" and pills_by_id["s24"]["status"] == "planned"
         row_025_10 = next(c for c in amat["conditions"] if c["id"] == "+0.25 V, 60 s · 10 cycles")
         assert [p["id"] for p in row_025_10["cells"]["2026-10-05"]] == ["s13"]
+
+        # 4. Condition-group + per-file curation precedence & partial save preservation
+        f_bad = "061026-140302_smu-1.dual-sweep_[top-film.s13-sub.2_r1-c1]_iv.sweep_r.[skim]_001.txt"
+        save_device_metadata(
+            p2,
+            "s13-sub.2",
+            junctions_dict={"r1-c1": {"status": "ok", "flags": ["volatile"], "note": ""}},
+            conditions_dict={"r1-c1 | iv.sweep": {"verdict": "reference", "flags": ["sub-threshold"], "note": ""}},
+            files_dict={f_bad: {"verdict": "discard", "flags": ["contact-lost"], "note": "probe slipped"}},
+        )
+        # Re-saving junctions alone preserves conditions & files
+        save_device_metadata(p2, "s13-sub.2", junctions_dict={"r1-c1": {"status": "ok", "flags": ["volatile"], "note": "kept"}})
+        cscan = scan_project(p2, preview=False)
+        assert cscan["metadata"]["s13-sub.2"]["conditions"]["r1-c1 | iv.sweep"]["verdict"] == "reference"
+        assert cscan["metadata"]["s13-sub.2"]["files"][f_bad]["verdict"] == "discard"
+        kept = filter_curated_records(cscan, device="s13-sub.2", include_discarded=False)
+        assert all(r["name"] != f_bad for r in kept), kept
+        all_with_disc = filter_curated_records(cscan, device="s13-sub.2", include_discarded=True)
+        match_bad = next(r for r in all_with_disc if r["name"] == f_bad)
+        assert match_bad["curation"]["verdict"] == "discard" and match_bad["curation"]["source"] == "file"
+        assert "sub-threshold" in match_bad["curation"]["flags"] and "contact-lost" in match_bad["curation"]["flags"]
     print("selftest passed")
 
 

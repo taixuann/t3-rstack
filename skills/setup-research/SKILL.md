@@ -63,7 +63,7 @@ session hook: on
 
 ### Project thread grouping (T3 Code, optional)
 
-For a project on T3 Code, initialize its local git-ignored thread registry at `<project>/.rstack/threads.yaml` so its `hub`, `lab_analysis`, and `writing` mission threads share one `t3_thread_group` UUID (see `../research-mode/references/t3-threads.md`):
+For a project on T3 Code, initialize its local git-ignored thread registry at `<project>/.rstack/threads.yaml` so its `hub`, `lab_docs`, `lab_analysis`, and `writing` mission threads share one `t3_thread_group` UUID (with optional shared `playbook_control` across projects; see `../research-mode/references/t3-threads.md`):
 
 1. Check `t3_thread_list` for an existing project group UUID, or generate a new UUID and attach the active thread via `t3_thread_group` (`action: "group"`).
 2. Ensure `.rstack/` (or `.rstack/threads.yaml`) is in the project's `.gitignore`, then run:

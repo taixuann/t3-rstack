@@ -34,7 +34,7 @@ Self-contained: this file must be completely self-contained—including its own 
 
 - **Materials / solutions / stocks:** TODO (reagents, grade, concentration, recipe, volume, overage from `docs/reports/resources.yaml`).
 - **Instrument setup:** TODO (equipment model, key settings, ranges, compliance/booking limits from `docs/reports/resources.yaml`).
-- **Specimen / unit specifications:** TODO (dimensions, substrate, cleaning, naming convention `<experiment>_<unit>_<technique>`).
+- **Specimen / unit specifications:** TODO (dimensions, substrate, cleaning, raw filename grammar `YYYYMMDD-HHMMSS_instrument.mode_[device-id]_library.study[_r.[remarks]][_f.[flags]][_NNN].ext`).
 
 ### 4. Phase-structured procedure
 

@@ -16,7 +16,7 @@ Find this session's transcript under `~/.claude/projects/<slug>/`, where `<slug>
 
 ## 2. Spawn three reviewers in parallel
 
-One message, three `Agent` calls, in the background (or `delegate_task` on T3 Code). Use the prompts in [`references/reviewers.md`](references/reviewers.md) verbatim, with the transcript path or digest substituted. Reviewers return findings in their response. Use the models from `~/.config/rstack/models.md` (`$XDG_CONFIG_HOME/rstack/models.md` when set) on T3 Code or `~/.claude/rules/rstack-models.md` on non-T3 hosts (`judgment and prose`) if present, else the role default on T3 or omit `model` elsewhere.
+One message, three `Agent` calls, in the background (or `delegate_task` on T3 Code). Use the prompts in [`references/reviewers.md`](references/reviewers.md) verbatim, with the transcript path or digest substituted. Reviewers return findings in their response. Use the models from `~/.config/t3-rstack/models.md` (`$XDG_CONFIG_HOME/t3-rstack/models.md` when set, falling back to `~/.config/rstack/models.md`) on T3 Code or `~/.claude/rules/rstack-models.md` on non-T3 hosts (`judgment and prose`) if present, else the role default on T3 or omit `model` elsewhere.
 
 ## 3. Synthesize
 
@@ -30,7 +30,7 @@ Move any Accepted item that a script, template, or check would enforce more reli
 
 Present the full Accepted / Rejected / Backlog output and wait for explicit approval before editing. The user picks the subset and may redirect routings.
 
-Edit only the canonical copy, the `rstack` GitHub repo clone (`~/academic-space/rstack-github`). Never edit the installed copy under `~/.claude/plugins/cache/`. Never push.
+Edit only the canonical plugin repository clone (e.g. `~/academic-space/t3-rstack` or `~/academic-space/rstack-github`). Never edit an installed copy under `~/.claude/plugins/cache/` or `~/.gemini/config/plugins/`. Never push.
 
 Follow each approved row's routing:
 - **Trivial edit** (a bullet, a tightened sentence, a stale fact): do it directly.
@@ -39,7 +39,7 @@ Follow each approved row's routing:
 - **Delete a playbook:** grep for references first, then remove the file, its line in `skills/research-mode/SKILL.md`, and its README row.
 - **Tune description:** the skill exists but did not trigger when it should have. Use `skill-creator`'s description loop.
 
-After edits: update the playbook list, README table, and counts in `.claude-plugin/plugin.json`. Run `claude plugin validate rstack`, bump the version, run `claude plugin update rstack@research-space`.
+After edits: update the playbook list, README table, and counts across all manifests (`plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`). Run `python3 scripts/check_plugin.py` and `claude plugin validate .` (or `rstack`), bump the version, and refresh installed copies (`bash scripts/install.sh` or `claude plugin update rstack@research-space`).
 
 ## 6. Summarize
 

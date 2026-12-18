@@ -1,0 +1,31 @@
+# Per-report samples, conditions, and remark patterns: docs/reports/<question>/samples.yaml
+# Keep shared sample/device definitions and project-wide dashboard settings in docs/reports/samples.yaml:
+#   - devices:            shared device/sample registry (kind, name, parent, crossbar, substrate, used_in)
+#   - library_studies:    shared study naming conventions
+#   - matrix:             schema-driven All-Samples Matrix config (id_col, batch_col, row_cols, study_extractors, ...)
+#   - series_order:       display ordering of device series in the dashboard
+#   - junction_statuses:  allowed junction status labels (e.g. [untested, ok, short, open, noisy, other])
+#   - curation:           custom condition/file curation verdicts and flag tags
+# Never invent sample IDs or planned runs here.
+
+report: <question>                # folder name under docs/reports/
+procedure_ref: ./procedure/<slug>.md  # default SOP linked by dashboard and provenance views
+
+# Optional top-level batch definitions (alternative to per-condition batches lists):
+# batches:
+#   B1: "YYYY-MM-DD"
+#   B2: "planned"
+
+conditions: {}
+  # cond_baseline:
+  #   devices: [<device-id>]      # registered ids in docs/reports/samples.yaml
+  #   planned_devices: []         # planned ids not yet measured
+  #   batches: ["B1 (YYYY-MM-DD)", "B2 (planned)"]
+  #   status: active              # e.g. active | retired
+  #   parameter: <value and unit> # arbitrary condition fields shown in the dashboard matrix
+
+remarks: {}
+  # <study_step>:
+  #   pattern: "r.[<token>]"      # remark token pattern used in raw filenames
+  #   analysis: "analysis/<name>/"
+  #   notes: "TODO: unknown"

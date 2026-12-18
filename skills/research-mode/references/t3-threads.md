@@ -2,16 +2,20 @@
 
 On T3 Code, a research project maps onto a small set of persistent top-level threads grouped under one project group, instead of one sprawling chat or dozens of untracked threads. A project stores its local mapping in `<project>/.rstack/threads.yaml`, managed by `skills/research-mode/scripts/t3_threads.py`.
 
-## The 3-role mission-thread pattern
+## The 5-role mission-thread pattern
 
-Each project keeps up to three project-scoped role threads plus one shared workspace-level governance thread:
+Each project keeps up to four project-scoped role threads plus one shared workspace-level governance thread (5 roles total):
 
 | Role | Scope | Owns |
 |---|---|---|
-| `hub` | Project | Project state (`README.md`, `docs/rstack/README.md`), `Project admin`, `tasks.md` / Todoist sync, phase gates, literature scoping, and routing work across specialist threads |
-| `lab_analysis` | Project | `Experimental design`, `Experiment log`, `Raw intake`, `Analysis plan`, `Analysis run`, `Analysis review`, `Analysis reconcile`, `Package results` |
-| `writing` | Project | `Paper preparation`, `Paper writing`, `Paper critique`, `Paper reconcile`, `Paper package`, `Presentation`, `Peer review`, `Reviewer response` |
-| `playbook_control` | Global / workspace | Meta-workflow governance (`playbook-control`, `figure-it-out`, `correct`, `reflect`, `skill-creator`); one thread can be referenced across multiple projects |
+| `hub` | Project | Front door: project state (`README.md`, `docs/rstack/README.md`), `Project admin`, `Report init`, `Brainstorming`, `Literature review`, `Inquiry`, `Custom view`, `tasks.md` / Todoist sync, phase gates, and routing work across specialist threads |
+| `lab_docs` | Project | Wet-lab & bench records: `Experimental design`, `Experiment log`, `Raw intake` |
+| `lab_analysis` | Project | Code, stats, and figures: `Analysis plan`, `Analysis run`, `Analysis review`, `Analysis reconcile`, `Package results` |
+| `writing` | Project | Manuscripts & talks: `Paper preparation`, `Paper writing`, `Paper critique`, `Paper reconcile`, `Paper package`, `Presentation`, `Peer review`, `Reviewer response` |
+| `playbook_control` | Global / workspace | Meta-workflow governance (`playbook-control`, `correct`, `reflect`, `statechart`, `skill-creator`); one thread can be referenced across multiple projects |
+
+- **Side / BTW chats:** ephemeral read-only or exploratory scratchpads (`Inquiry`, `learn-mode`, sanity checks) that keep mission threads clean; persist any keeper note to `docs/inputs/` or `docs/understanding/` before settling.
+- **Loop guard:** only `hub` routes across mission threads (`t3_thread_send`, or lazy `t3_thread_launch` + `t3_thread_group` + `t3_threads.py set-role`). Owning mission threads run their playbooks and delegate leaf work via `delegate_task`.
 
 Optional per-report threads live under `reports:` (`<slug>: <threadId>`). Open one only when a single question folder (`docs/reports/<slug>/`) grows large enough to need its own context window.
 
@@ -52,6 +56,7 @@ group:
   name: "<group name>"
 roles:
   hub: "<threadId or null>"
+  lab_docs: "<threadId or null>"
   lab_analysis: "<threadId or null>"
   writing: "<threadId or null>"
   playbook_control: "<threadId or null>"

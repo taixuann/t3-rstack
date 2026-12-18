@@ -8,10 +8,15 @@ Usage:
   t3_threads.py get --project DIR ROLE_OR_REPORT
   t3_threads.py show --project DIR
   t3_threads.py check --project DIR
+  t3_threads.py --selftest
 """
 import argparse
+import contextlib
+import io
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -316,11 +321,96 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def selftest() -> int:
+    """Exercise init, set-role, set-report, get, and check in a temporary directory."""
+    def _quiet(argv: list[str]) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = main(argv)
+        return rc, out.getvalue(), err.getvalue()
+
+    with tempfile.TemporaryDirectory() as td:
+        proj = Path(td) / "demo-proj"
+        proj.mkdir()
+
+        # 1. init (non-git temp dir)
+        rc, out, err = _quiet([
+            "init", "--project", str(proj),
+            "--env-id", "env-test",
+            "--group-id", "11111111-2222-3333-4444-555555555555",
+            "--group-name", "Demo Group",
+        ])
+        assert rc == 0, f"init failed: {err}"
+        data = load_registry(proj)
+        assert list(data["roles"].keys()) == list(ROLES), data["roles"]
+        assert all(v is None for v in data["roles"].values()), data["roles"]
+        assert data["reports"] == {}, data["reports"]
+
+        # 2. check outside git repo passes
+        rc, out, err = _quiet(["check", "--project", str(proj)])
+        assert rc == 0 and "not in a git repo" in out, (rc, out, err)
+
+        # 3. set-role (valid, clear with null, invalid)
+        for role, tid in (
+            ("hub", "thr-hub"),
+            ("lab_docs", "thr-docs"),
+            ("lab_analysis", "thr-ana"),
+            ("writing", "thr-write"),
+            ("playbook_control", "thr-pc"),
+        ):
+            rc, out, err = _quiet(["set-role", "--project", str(proj), role, tid])
+            assert rc == 0, f"set-role {role} failed: {err}"
+            rc_g, out_g, _ = _quiet(["get", "--project", str(proj), role])
+            assert rc_g == 0 and out_g.strip() == tid, (rc_g, out_g)
+
+        rc, out, err = _quiet(["set-role", "--project", str(proj), "playbook_control", "null"])
+        assert rc == 0 and "null" in out, (rc, out, err)
+        assert load_registry(proj)["roles"]["playbook_control"] is None
+
+        rc, _, err = _quiet(["set-role", "--project", str(proj), "bad_role", "thr-x"])
+        assert rc == 1 and "invalid role" in err, (rc, err)
+
+        # 4. set-report + get
+        rc, out, err = _quiet(["set-report", "--project", str(proj), "solid-electrolyte", "thr-rep-1"])
+        assert rc == 0 and "reports.solid-electrolyte: thr-rep-1" in out, (rc, out, err)
+        rc_g, out_g, _ = _quiet(["get", "--project", str(proj), "solid-electrolyte"])
+        assert rc_g == 0 and out_g.strip() == "thr-rep-1", (rc_g, out_g)
+
+        # 5. check inside git repo (ignored vs unignored vs tracked)
+        if shutil.which("git"):
+            subprocess.run(["git", "-C", str(proj), "init", "-q"], check=True)
+            subprocess.run(["git", "-C", str(proj), "config", "user.email", "test@example.com"], check=True)
+            subprocess.run(["git", "-C", str(proj), "config", "user.name", "Test"], check=True)
+
+            rc, _, err = _quiet(["check", "--project", str(proj)])
+            assert rc == 1 and "NOT git-ignored" in err, (rc, err)
+
+            (proj / ".gitignore").write_text(".rstack/\n", encoding="utf-8")
+            rc, out, err = _quiet(["check", "--project", str(proj)])
+            assert rc == 0 and "git-ignored" in out, (rc, out, err)
+
+            subprocess.run(["git", "-C", str(proj), "add", "-f", ".rstack/threads.yaml"], check=True)
+            rc, _, err = _quiet(["check", "--project", str(proj)])
+            assert rc == 1 and "tracked by git" in err, (rc, err)
+
+            subprocess.run(["git", "-C", str(proj), "rm", "-q", "--cached", ".rstack/threads.yaml"], check=True)
+            rc, out, err = _quiet(["check", "--project", str(proj)])
+            assert rc == 0 and "git-ignored" in out, (rc, out, err)
+
+    print("selftest ok")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Manage a project's local git-ignored T3 thread registry (.rstack/threads.yaml)."
     )
-    sub = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument(
+        "--selftest",
+        action="store_true",
+        help="Run built-in self-tests inside a temporary directory",
+    )
+    sub = parser.add_subparsers(dest="command")
 
     p_init = sub.add_parser("init", help="Initialize .rstack/threads.yaml")
     p_init.add_argument("--project", required=True, help="Project directory")
@@ -365,6 +455,10 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.selftest:
+        return selftest()
+    if not args.command:
+        parser.error("the following arguments are required: command")
     return args.func(args)
 
 

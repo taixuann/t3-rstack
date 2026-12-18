@@ -6,7 +6,7 @@ outcome: accepted
 blocking: 0
 ---
 
-Part of [README](../README.md). The review of the whole analysis. `runs` maps each accepted figure to the run reviewed, for example `runs: {iv-per-device: 20261108-113531}`. It must equal the runs in `docs/results/`; if a result is re-run and accepted, this review is stale.
+Part of [README](../README.md). The review of the whole analysis. `runs` maps each accepted figure to the run reviewed, for example `runs: {metric-summary: 20261108-113531}`. It must equal the runs in `docs/results/`; if a result is re-run and accepted, this review is stale.
 
 ## Do the claims agree?
 

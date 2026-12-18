@@ -9,7 +9,8 @@ papers:
     doi: <doi>
     status: snapshotted        # unread | snapshotted | read
     review: needs_review       # needs_review | pass | repair | blocked | no_review
-    snapshot: docs/literature-review/papers/<file>.md
+    snapshot: docs/literature-review/papers/<cite>/annotations.md
+    # analysis: docs/literature-review/papers/<cite>/alignment.md   # required when status is read
     used_in: []                # 01_context, 02_aims-and-milestones
-    parts: []                  # slugs of the work package names
+    parts: []                  # slugs of the reports or project parts this paper serves
     why: ""                    # one line: what this paper gives the project
