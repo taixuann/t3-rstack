@@ -1,0 +1,281 @@
+# materials.yaml — Single source of truth for scientific illustration materials.
+# Used by both Blender (Track A: `clay`, `cad-line`) and SVG (`flat-vector`, Track B).
+#
+# Style conventions:
+#   clay        -> soft matte/satin PBR, noise-free alpha glass (transmission=0, ior=1.0), gentle AO
+#   cad-line    -> same clean matte PBR + thin Blender Freestyle edge lines (#1E293B)
+#   flat-vector -> pure vector top/left/right face fills + crisp uniform stroke (no raster noise)
+#
+# Colors for Blender are linear RGB floats [0..1]; colors for SVG are sRGB hex.
+
+styles:
+  clay:
+    label: "Soft Matte / Clay 3D"
+    venue_fit: "Nature, Nat. Nanotechnol., Nat. Commun."
+    freestyle: false
+    exposure: -0.30
+    world_strength: 0.48
+    line_stroke_pt: 0.45
+    glass_mode: "alpha"      # noise-free alpha tint (no Cycles refraction grain)
+  cad-line:
+    label: "Hybrid 3D + Edge Line Art"
+    venue_fit: "Science, Sci. Adv., Adv. Mater."
+    freestyle: true
+    freestyle_thickness_px: 1.35
+    freestyle_color: [0.11, 0.16, 0.23]
+    exposure: -0.25
+    world_strength: 0.52
+    line_stroke_pt: 0.50
+    glass_mode: "alpha"
+  flat-vector:
+    label: "Clean Flat / Axonometric Vector"
+    venue_fit: "Nature Electronics, IEEE, Typst/Illustrator"
+    freestyle: false
+    line_stroke_pt: 0.45
+    glass_mode: "alpha"
+
+materials:
+  # ── Metals & Electrodes ──────────────────────────────────────────────────
+  gold:
+    family: metal
+    role: "Au / TiN-Au electrodes, contact pads, source/drain"
+    pbr: { col: [0.90, 0.72, 0.30], metallic: 0.18, roughness: 0.48, coat: 0.05 }
+    svg: { top: "#F6E2A2", left: "#E5C169", right: "#CFA247", stroke: "#78581D" }
+    luma_note: "Mid-bright warm metal"
+
+  gold_gate:
+    family: metal
+    role: "Buried gate electrode (clear gold tone behind gate dielectric)"
+    pbr: { col: [0.90, 0.72, 0.28], metallic: 0.12, roughness: 0.48, coat: 0.0 }
+    svg: { top: "#F2DC9B", left: "#DFBD65", right: "#C29C44", stroke: "#73541A" }
+    luma_note: "Warm mid-bright gold visible beneath gate glass"
+
+  silver:
+    family: metal
+    role: "Ag active electrode, interconnects"
+    pbr: { col: [0.78, 0.81, 0.85], metallic: 0.22, roughness: 0.44, coat: 0.08 }
+    svg: { top: "#EDF2F7", left: "#CBD5E1", right: "#94A3B8", stroke: "#475569" }
+    luma_note: "Bright cool metal"
+
+  platinum:
+    family: metal
+    role: "Pt / W / Mo inert bottom electrode"
+    pbr: { col: [0.46, 0.50, 0.55], metallic: 0.22, roughness: 0.46, coat: 0.05 }
+    svg: { top: "#CBD5E1", left: "#94A3B8", right: "#64748B", stroke: "#334155" }
+    luma_note: "Medium-dark cool metal"
+
+  copper:
+    family: metal
+    role: "Cu electrode, interconnects, coil traces"
+    pbr: { col: [0.82, 0.43, 0.24], metallic: 0.22, roughness: 0.44, coat: 0.08 }
+    svg: { top: "#FDBA74", left: "#EA8846", right: "#C25E23", stroke: "#7C2D12" }
+    luma_note: "Medium warm copper"
+
+  tin:
+    family: metal
+    role: "TiN barrier / top contact electrode"
+    pbr: { col: [0.72, 0.62, 0.36], metallic: 0.25, roughness: 0.46, coat: 0.05 }
+    svg: { top: "#DDD0A3", left: "#C2B075", right: "#9D8B52", stroke: "#5C4F28" }
+    luma_note: "Muted brass-gold"
+
+  ito:
+    family: transparent_conductor
+    role: "ITO / FTO transparent conducting oxide"
+    pbr: { col: [0.68, 0.84, 0.86], metallic: 0.0, roughness: 0.28, alpha: 0.38 }
+    svg: { top: "#E0F2F1", left: "#B2DFDB", right: "#80CBC4", stroke: "#0F766E", opacity: 0.55 }
+    luma_note: "Pale translucent teal"
+
+  # ── Substrates & Bulk Semiconductors ─────────────────────────────────────
+  substrate:
+    family: substrate
+    role: "Si wafer / base carrier slab"
+    pbr: { col: [0.58, 0.59, 0.62], metallic: 0.04, roughness: 0.68, coat: 0.0 }
+    svg: { top: "#CBD5E1", left: "#A8B0BA", right: "#88919C", stroke: "#475569" }
+    luma_note: "Neutral mid-grey base"
+
+  sio2_thermal:
+    family: substrate
+    role: "Thermal SiO2 dielectric substrate"
+    pbr: { col: [0.56, 0.69, 0.78], metallic: 0.0, roughness: 0.56, coat: 0.0 }
+    svg: { top: "#CFE3F0", left: "#A9C8DD", right: "#84AAC4", stroke: "#3B6480" }
+    luma_note: "Muted blue-grey"
+
+  silicon_active:
+    family: semiconductor
+    role: "Doped Si / channel semiconductor"
+    pbr: { col: [0.34, 0.42, 0.54], metallic: 0.08, roughness: 0.52, coat: 0.0 }
+    svg: { top: "#93A8C4", left: "#6B83A3", right: "#4F6685", stroke: "#2C3E57" }
+    luma_note: "Dark slate-blue"
+
+  perovskite:
+    family: semiconductor
+    role: "Halide perovskite absorber layer"
+    pbr: { col: [0.22, 0.20, 0.26], metallic: 0.04, roughness: 0.62, coat: 0.0 }
+    svg: { top: "#645C73", left: "#4B4459", right: "#363042", stroke: "#1E1A26" }
+    luma_note: "Very dark plum-grey"
+
+  # ── Oxides & Functional Dielectrics (Noise-Free Alpha Glass!) ────────────
+  glass_oxide:
+    family: dielectric
+    role: "HfO2 / Al2O3 / TaOx switching dielectric block"
+    pbr: { col: [0.68, 0.89, 0.94], metallic: 0.0, roughness: 0.50, alpha: 0.19, edge_tint: true }
+    svg: { top: "#E2F2F5", left: "#C5E5EC", right: "#A5D4DF", stroke: "#2B7A8C", opacity: 0.30 }
+    luma_note: "Very light translucent cyan"
+
+  glass_gate:
+    family: dielectric
+    role: "Gate dielectric slab (Al2O3 / SiO2 / h-BN)"
+    pbr: { col: [0.62, 0.85, 0.91], metallic: 0.0, roughness: 0.50, alpha: 0.22 }
+    svg: { top: "#D3EAEE", left: "#B4D9E0", right: "#94C3CD", stroke: "#326B78", opacity: 0.34 }
+    luma_note: "Light translucent slate-cyan"
+
+  oxide_solid:
+    family: dielectric
+    role: "Opaque oxide / ceramic slab (TiO2, ZnO, SiO2)"
+    pbr: { col: [0.84, 0.88, 0.92], metallic: 0.0, roughness: 0.60 }
+    svg: { top: "#F1F5F9", left: "#E2E8F0", right: "#CBD5E1", stroke: "#64748B" }
+    luma_note: "Very bright neutral ceramic"
+
+  pzt:
+    family: ferroelectric
+    role: "PZT / BaTiO3 piezoelectric / ferroelectric active layer"
+    pbr: { col: [0.64, 0.54, 0.88], metallic: 0.0, roughness: 0.50 }
+    svg: { top: "#DDD6FE", left: "#B8A5F4", right: "#947DE6", stroke: "#5B21B6" }
+    luma_note: "Mid-light soft violet"
+
+  # ── 2D Materials & Chemical Bonds ────────────────────────────────────────
+  mos2_mo:
+    family: 2d_material
+    role: "Molybdenum atom (MoS2 monolayer)"
+    pbr: { col: [0.19, 0.29, 0.43], metallic: 0.16, roughness: 0.36, coat: 0.12 }
+    svg: { top: "#4B6584", left: "#344966", right: "#24344A", stroke: "#182230" }
+    luma_note: "Dark blue-slate"
+
+  mos2_s:
+    family: 2d_material
+    role: "Sulfur atom (MoS2 monolayer)"
+    pbr: { col: [0.90, 0.74, 0.26], metallic: 0.08, roughness: 0.36, coat: 0.10 }
+    svg: { top: "#F6DC78", left: "#E5C148", right: "#C9A228", stroke: "#785D0E" }
+    luma_note: "Bright warm yellow"
+
+  bond_stick:
+    family: 2d_material
+    role: "Covalent bond cylinders (Mo-S, C-C, Si-O)"
+    pbr: { col: [0.52, 0.56, 0.61], metallic: 0.12, roughness: 0.50 }
+    svg: { top: "#94A3B8", left: "#64748B", right: "#475569", stroke: "#334155" }
+    luma_note: "Subtle mid-grey bond"
+
+  graphene_c:
+    family: 2d_material
+    role: "Carbon atom (graphene / CNT)"
+    pbr: { col: [0.24, 0.27, 0.32], metallic: 0.18, roughness: 0.38 }
+    svg: { top: "#64748B", left: "#475569", right: "#334155", stroke: "#1E293B" }
+    luma_note: "Dark graphite"
+
+  hbn_b:
+    family: 2d_material
+    role: "Boron atom (h-BN)"
+    pbr: { col: [0.91, 0.62, 0.64], metallic: 0.0, roughness: 0.42 }
+    svg: { top: "#FBCFE8", left: "#F4A3B4", right: "#DE7A90", stroke: "#881337" }
+    luma_note: "Soft pastel rose"
+
+  hbn_n:
+    family: 2d_material
+    role: "Nitrogen atom (h-BN)"
+    pbr: { col: [0.36, 0.56, 0.88], metallic: 0.0, roughness: 0.42 }
+    svg: { top: "#BFDBFE", left: "#7FAEF2", right: "#5285D6", stroke: "#1E40AF" }
+    luma_note: "Soft pastel blue"
+
+  # ── Polymers, Hydrogels & Encapsulation ──────────────────────────────────
+  glass_polymer:
+    family: polymer
+    role: "SU-8 / PDMS / Parylene-C translucent passivation"
+    pbr: { col: [0.68, 0.85, 0.94], metallic: 0.0, roughness: 0.38, alpha: 0.34 }
+    svg: { top: "#E0F2FE", left: "#BAE6FD", right: "#93D5FA", stroke: "#0369A1", opacity: 0.42 }
+    luma_note: "Very light translucent sky blue"
+
+  hydrogel:
+    family: polymer
+    role: "Bio-compatible hydrogel / ionic electrolyte"
+    pbr: { col: [0.58, 0.88, 0.84], metallic: 0.0, roughness: 0.35, alpha: 0.42 }
+    svg: { top: "#CCFBF1", left: "#99F6E4", right: "#5EEAD4", stroke: "#0F766E", opacity: 0.48 }
+    luma_note: "Soft translucent aqua"
+
+  protein_nw:
+    family: bio_polymer
+    role: "Protein nanowire / biopolymer active matrix"
+    pbr: { col: [0.95, 0.86, 0.62], metallic: 0.0, roughness: 0.58 }
+    svg: { top: "#FEF3C7", left: "#FDE68A", right: "#FCD34D", stroke: "#D97706" }
+    luma_note: "Warm pale cream-amber"
+
+  # ── Biological Tissues & Interfaces ──────────────────────────────────────
+  tissue:
+    family: biological
+    role: "Myocardium / soft living tissue substrate"
+    pbr: { col: [0.90, 0.54, 0.59], metallic: 0.0, roughness: 0.66 }
+    svg: { top: "#FECDD3", left: "#FDA4AF", right: "#FB7185", stroke: "#BE123C" }
+    luma_note: "Soft matte rose"
+
+  lipid_membrane:
+    family: biological
+    role: "Cell lipid bilayer / vesicle wall"
+    pbr: { col: [0.85, 0.72, 0.48], metallic: 0.0, roughness: 0.55 }
+    svg: { top: "#FDE68A", left: "#F2CE74", right: "#D9B04F", stroke: "#92400E" }
+    luma_note: "Warm soft tan"
+
+  neuron_body:
+    family: biological
+    role: "Biological neuron / soma / dendrite"
+    pbr: { col: [0.54, 0.72, 0.88], metallic: 0.0, roughness: 0.60 }
+    svg: { top: "#DBEAFE", left: "#93C5FD", right: "#60A5FA", stroke: "#1D4ED8" }
+    luma_note: "Soft matte cornflower"
+
+  # ── Atomic Clusters, Filaments & Dopants ─────────────────────────────────
+  atom_red:
+    family: atomic_cluster
+    role: "Active metal electrode / filament core (Cu, Ag, Me)"
+    pbr: { col: [0.86, 0.24, 0.16], metallic: 0.14, roughness: 0.30, coat: 0.28 }
+    svg: { top: "#FCA5A5", left: "#EA5442", right: "#B92B1C", stroke: "#7F1D1D" }
+    luma_note: "Mid-dark salmon red"
+
+  atom_grey:
+    family: atomic_cluster
+    role: "Inert metal electrode atoms (Pt, Au, W)"
+    pbr: { col: [0.50, 0.53, 0.57], metallic: 0.20, roughness: 0.32, coat: 0.22 }
+    svg: { top: "#E2E8F0", left: "#94A3B8", right: "#64748B", stroke: "#334155" }
+    luma_note: "Mid cool grey"
+
+  atom_yellow:
+    family: atomic_cluster
+    role: "Disordered oxide matrix spheres (SiO2, HfO2)"
+    pbr: { col: [0.88, 0.68, 0.24], metallic: 0.04, roughness: 0.34, coat: 0.20 }
+    svg: { top: "#FEF08A", left: "#EAB948", right: "#C99422", stroke: "#854D0E" }
+    luma_note: "Bright ochre yellow"
+
+  atom_green:
+    family: atomic_cluster
+    role: "Dopant / oxygen vacancy / interstitial ion"
+    pbr: { col: [0.10, 0.46, 0.20], metallic: 0.08, roughness: 0.28, coat: 0.32 }
+    svg: { top: "#86EFAC", left: "#228B4E", right: "#14532D", stroke: "#052E16" }
+    luma_note: "Dark forest green"
+
+  atom_brown:
+    family: atomic_cluster
+    role: "Passivating oxide shell (MeOx)"
+    pbr: { col: [0.40, 0.26, 0.18], metallic: 0.08, roughness: 0.34, coat: 0.22 }
+    svg: { top: "#B89A86", left: "#805C46", right: "#5A3D2B", stroke: "#3B261A" }
+    luma_note: "Dark warm umber"
+
+  atom_silver:
+    family: atomic_cluster
+    role: "Glossy upper filament cone spheres (Ag/Ti/Cu)"
+    pbr: { col: [0.76, 0.82, 0.88], metallic: 0.28, roughness: 0.28, coat: 0.25 }
+    svg: { top: "#F8FAFC", left: "#CBD5E1", right: "#8CA0B5", stroke: "#475569" }
+    luma_note: "Bright cool silver"
+
+  atom_blue:
+    family: atomic_cluster
+    role: "Lower filament tip / ionized bridge (Ag+, Vo..)"
+    pbr: { col: [0.22, 0.40, 0.64], metallic: 0.20, roughness: 0.28, coat: 0.25 }
+    svg: { top: "#93C5FD", left: "#3B6EA5", right: "#204A7A", stroke: "#172554" }
+    luma_note: "Medium-dark steel blue"

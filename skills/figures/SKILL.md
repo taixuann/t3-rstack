@@ -1,6 +1,6 @@
 ---
 name: figures
-description: "Makes publication-quality plots from measured data with figrecipe (millimetre layout, journal presets, a recipe saved with every figure), obeying the lab rules: no title, 3 to 5 ticks, decimal labels, SI-prefixed units. Use whenever results are plotted, charted or visualized for a paper, report or answer, or an existing plot looks unpolished. Not for conceptual diagrams or schematics (use schematics) and never for drawing numbers that did not come from a run."
+description: "Makes publication-quality plots from measured data with figrecipe (millimetre layout, journal presets, a recipe saved with every figure), obeying the lab rules: no title, 3 to 5 ticks, decimal labels, SI-prefixed units. Use whenever results are plotted, charted or visualized for a paper, report or answer, or an existing plot looks unpolished. Not for conceptual diagrams or schematics (use scientific-illustration) and never for drawing numbers that did not come from a run."
 summary: "Publication plots from real data: sized for the page, vector, uncertainty shown."
 category: core
 role: workflow

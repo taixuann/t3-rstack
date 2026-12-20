@@ -207,6 +207,52 @@ def _read_figures(project: Path, out_dir: Path, prov_map: dict[str, str]) -> lis
     return list(by_stem.values())
 
 
+def _read_illustrations(project: Path, out_dir: Path) -> list[dict]:
+    """Scan docs/illustrations/<slug>/ for multi-style scientific illustrations (returns [] when absent)."""
+    idir = project / "docs/illustrations"
+    if not idir.is_dir():
+        return []
+    items = []
+    for d in sorted(p for p in idir.iterdir() if p.is_dir() and not p.name.startswith(".")):
+        cfg_file = d / "illustration.yaml"
+        if not cfg_file.is_file():
+            continue
+        try:
+            cfg = yaml.safe_load(cfg_file.read_text(encoding="utf-8")) or {}
+        except Exception:
+            cfg = {}
+        slug = cfg.get("slug") or d.name
+        viewer = d / f"{slug}.html"
+        styles = []
+        rroot = d / "renders"
+        if rroot.is_dir():
+            for sid in (cfg.get("styles") or sorted(p.name for p in rroot.iterdir() if p.is_dir())):
+                sdir = rroot / sid
+                png = sdir / f"{slug}.png"
+                if png.is_file():
+                    styles.append({
+                        "id": sid,
+                        "png": _rel_href(png, out_dir),
+                        "svg": _rel_href(sdir / f"{slug}.svg", out_dir) if (sdir / f"{slug}.svg").is_file() else "",
+                        "pdf": _rel_href(sdir / f"{slug}.pdf", out_dir) if (sdir / f"{slug}.pdf").is_file() else "",
+                    })
+        default_style = cfg.get("default_style") or (styles[0]["id"] if styles else "")
+        thumb = next((s["png"] for s in styles if s["id"] == default_style), styles[0]["png"] if styles else "")
+        items.append({
+            "slug": slug,
+            "title": cfg.get("title") or slug.replace("-", " ").title(),
+            "caption": cfg.get("caption", ""),
+            "camera": (cfg.get("camera") or {}).get("mode", "ortho-iso"),
+            "preset": (cfg.get("canvas") or {}).get("preset", ""),
+            "default_style": default_style,
+            "styles": styles,
+            "thumb": thumb,
+            "viewer": _rel_href(viewer, out_dir) if viewer.is_file() else "",
+            "config_rel": cfg_file.relative_to(project).as_posix(),
+        })
+    return items
+
+
 def _read_custom_views(project: Path, out_file: Path, out_dir: Path) -> list[dict]:
     views = []
     seen = set()
@@ -1780,6 +1826,7 @@ def collect(project: Path, out_file: Path) -> dict:
         "dev_meta": dev_meta,
         "dev_cur": dev_cur,
         "custom_views": [v for v in _read_custom_views(project, out_file, out_dir) if not (devices and v["rel"] == "dashboard/index.html")],
+        "illustrations": _read_illustrations(project, out_dir),
         "analyses": analyses,
         "raw": raw,
         "artifacts": {

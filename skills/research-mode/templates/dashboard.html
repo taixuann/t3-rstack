@@ -730,6 +730,12 @@ function renderLeft(){
   h += item("provenance:decisions","list","Decisions",D.decisions.length,0,curProvDecs);
   h += item("figs:","image","All Figures",FIGS.length,0,cur("figs",""));
 
+  const ILLUS = D.illustrations || [];
+  if(ILLUS.length){
+    h += `<button class="sec" data-go="illustrations:"${cur("illustrations","")}><span>Illustrations</span><span>${ILLUS.length}</span></button>`;
+    h += ILLUS.map(it => item("illustration:"+it.slug,"layers",it.title,it.styles.length||null,0,cur("illustration",it.slug))).join("");
+  }
+
   if(D.custom_views.length){
     h += `<div class="sec"><span>Custom views</span><span>${D.custom_views.length}</span></div>`;
     h += D.custom_views.map(v => item("view:"+v.href,"puzzle",v.name,null,0,cur("view",v.href))).join("");
@@ -2975,6 +2981,19 @@ async function vRaw(){ const rel = route.id, name = rel.split("/").pop(), rf = r
   $("#pvbody").innerHTML = `<h2>First rows <small>of ${PV.n_rows.toLocaleString()}</small></h2><div class="tbl"><table><thead><tr>${PV.header.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead>${PV.head.map(r=>`<tr>${r.map(c=>`<td class="mono">${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
 }
 function vView(){ return bar(["Overview","home:"],"View") + `<iframe class="view" src="${esc(route.id)}" title="Embedded view"></iframe>`; }
+function vIllustrations(){
+  const items = D.illustrations || [];
+  if(!items.length) return bar(["Overview","home:"],"Illustrations") + `<div class="page">${callout("info","No illustrations found under docs/illustrations/.")}</div>`;
+  const cards = items.map(it => `<button type="button" class="dcard" style="flex-direction:column;align-items:stretch;text-align:left;gap:8px" data-go="illustration:${esc(it.slug)}">${it.thumb?`<img src="${esc(it.thumb)}" alt="${esc(it.title)}" style="width:100%;height:150px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line)">`:""}<div class="dtxt"><b>${esc(it.title)}</b><span class="meta">${esc(it.preset)} · ${esc(it.camera)} · ${it.styles.map(s=>s.id).join(" / ")}</span></div></button>`).join("");
+  return bar(["Overview","home:"],"Illustrations") + `<div class="page">${head("layers","Illustrations",prop("hash","Count",items.length)+prop("path","Folder",'<span class="mono">docs/illustrations/</span>'))}<div class="dgrid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${cards}</div></div>`;
+}
+function vIllustration(){
+  const it = (D.illustrations || []).find(x => x.slug === route.id);
+  if(!it) return vIllustrations();
+  if(it.viewer) return bar(["Overview","home:"],["Illustrations","illustrations:"],it.title) + `<iframe class="view" src="${esc(it.viewer)}" title="${esc(it.title)}"></iframe>`;
+  const im = it.thumb ? `<img src="${esc(it.thumb)}" alt="${esc(it.title)}" style="max-width:100%;height:auto;background:#fff;border-radius:8px;border:1px solid var(--line)">` : "";
+  return bar(["Overview","home:"],["Illustrations","illustrations:"],it.title) + `<div class="page">${head("layers",it.title,prop("hash","Camera",esc(it.camera))+prop("path","Config",`<span class="mono">${esc(it.config_rel)}</span>`))}${im}</div>`;
+}
 
 /* ---- figure files: open, copy path, reveal ---- */
 let selTask = null, TSTATE = store.get("tasks", {});
@@ -3217,6 +3236,8 @@ function renderCenter(){
     device:vDevice,
     doc:vDoc,
     view:vView,
+    illustrations:vIllustrations,
+    illustration:vIllustration,
   }[route.kind] || vHome;
   c.innerHTML = v(); c.scrollTop = top;
   if(route.kind==="report" && document.getElementById("rcanvas")) initReportCanvas();

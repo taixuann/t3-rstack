@@ -8,7 +8,7 @@ T3 Code fork/overlay of [taixuann/rstack](https://github.com/taixuann/rstack) (m
 
 The research counterpart to [pstack](https://github.com/cursor/plugins/tree/main/pstack). pstack helps you write less, higher quality code. rstack helps you run research projects the same way: state the question, pick a playbook, delegate deliberately, and verify every number against a file.
 
-rstack has 22 playbooks, 27 principles and one agent (`critic`, six modes), plus 26 bundled domain skills. You never pick among them by hand: `/rstack:research-mode` reads the project's state and the task, then picks the playbook. For project learning notes use `/rstack:learn-mode`; for cross-project lab wiki protocols use `/rstack:wiki-mode`; for meta workflow governance use `/rstack:playbook-control`.
+rstack has 22 playbooks, 27 principles and one agent (`critic`, six modes), plus 27 bundled domain skills. You never pick among them by hand: `/rstack:research-mode` reads the project's state and the task, then picks the playbook. For project learning notes use `/rstack:learn-mode`; for cross-project lab wiki protocols use `/rstack:wiki-mode`; for meta workflow governance use `/rstack:playbook-control`.
 
 ## The six parts
 
@@ -134,6 +134,7 @@ my-project/
 │   ├── inputs/                  your own words, dated; never edited
 │   ├── understanding/           your notes: an index and one note per topic
 │   ├── figures/                 figures for project documents
+│   ├── illustrations/           config-driven multi-style schematics and HTML viewer
 │   ├── literature-review/
 │   │   ├── papers/<cite>/       one folder per paper: annotations, alignment
 │   │   ├── hyperresearch-reports/   deep-research reports: leads, not read papers
@@ -173,5 +174,5 @@ This repo is the canonical copy. Edit it here, run `scripts/check_plugin.py`, th
 
 - **Principles.** The 27 principles are written by the maintainer, taixuann.
 - **Domain skills.** Most of the bundled domain skills are adapted from K-Dense's [scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) and [claude-scientific-writer](https://github.com/K-Dense-AI/claude-scientific-writer) (MIT). Each adapted skill records its `upstream` and license in its own front matter; `LICENSE` lists the rest (zotero-mcp, Anthropic's `skill-creator`, Pele).
-- **Other adapted skills.** `academic-humanizer` is from [AIScientists-Dev/academic-humanizer](https://github.com/AIScientists-Dev/academic-humanizer) (MIT), which builds on [blader/humanizer](https://github.com/blader/humanizer) (MIT). `scientific-slides` also draws on [Gabberflast/academic-pptx-skill](https://github.com/Gabberflast/academic-pptx-skill) and [rkdud007/academic-slides](https://github.com/rkdud007/academic-slides). `figures` adapts orx-figures from alphaXiv OpenResearch (MIT). `what-if-oracle` has upstream [ashrafkahoush-ux/claude-consciousness-skills](https://github.com/ashrafkahoush-ux/claude-consciousness-skills); its front matter declares CC BY-NC-SA 4.0.
+- **Other adapted skills.** `academic-humanizer` is from [AIScientists-Dev/academic-humanizer](https://github.com/AIScientists-Dev/academic-humanizer) (MIT), which builds on [blader/humanizer](https://github.com/blader/humanizer) (MIT). `scientific-slides` also draws on [Gabberflast/academic-pptx-skill](https://github.com/Gabberflast/academic-pptx-skill) and [rkdud007/academic-slides](https://github.com/rkdud007/academic-slides). `figures` adapts orx-figures from alphaXiv OpenResearch (MIT). `scientific-illustration` draws landmark-projection and monochrome-QA principles from [JLSteenwyk/iris](https://github.com/JLSteenwyk/iris) (MIT). `what-if-oracle` has upstream [ashrafkahoush-ux/claude-consciousness-skills](https://github.com/ashrafkahoush-ux/claude-consciousness-skills); its front matter declares CC BY-NC-SA 4.0.
 - **Workflow and modes.** Adapted from pstack (cursor/plugins, MIT License, (c) 2026 Lauren Tan).

@@ -1,0 +1,53 @@
+slug: hong-1t1r
+title: "1T1R MoS2 FET + HfO2 RRAM Cell"
+caption: "Constraint-snapped 2.5D orthographic device schematic: buried gate centered exactly beneath the MoS2 channel gap (with Mo–S covalent bonds), noise-free alpha-tinted HfO2 switching block, and filament anchored flush on the bottom electrode. Orthogonal margin-aligned callouts."
+default_style: cad-line
+styles:
+  - clay
+  - cad-line
+  - flat-vector
+
+canvas:
+  preset: nature-1.5
+  width_mm: 120
+  height_mm: 82
+
+camera:
+  mode: ortho-iso
+  target: [-0.05, 0.05, 1.05]
+  distance: 20.0
+  ortho_scale: 13.4
+  azim_deg: 18
+  elev_deg: 29
+  lens: 64
+
+geometry:
+  substrate_x: [-3.80, 3.60]
+  substrate_y: [-2.35, 2.35]
+  substrate_h: 0.44
+  gate_ox_h: 0.72
+  drain_x: [-3.50, -1.00]
+  source_x: [1.60, 3.30]
+  electrode_h: 0.44
+  gate_inset_x: 0.00          # 0.00 => gate matches exact drain–source channel gap!
+  rram_y: [-0.45, 2.25]
+  rram_h: 1.95
+  top_elec_h: 0.44
+  mos2_bonds: true
+  show_filament: true
+
+materials:
+  substrate: substrate
+  gate_oxide: glass_gate
+  gate_electrode: gold_gate
+  drain_electrode: gold
+  source_electrode: gold
+  top_electrode: gold
+  rram_oxide: glass_oxide
+  mos2_mo: mos2_mo
+  mos2_s: mos2_s
+  bond: bond_stick
+  filament_upper: atom_silver
+  filament_lower: atom_blue
+
+rebuild_cmd: "python3 build_hong_1t1r.py --out . --styles {style}"
