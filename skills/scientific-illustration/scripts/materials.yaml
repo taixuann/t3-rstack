@@ -18,11 +18,12 @@ styles:
     line_stroke_pt: 0.45
     glass_mode: "alpha"      # noise-free alpha tint (no Cycles refraction grain)
   cad-line:
-    label: "Hybrid 3D + Edge Line Art"
-    venue_fit: "Science, Sci. Adv., Adv. Mater."
+    label: "Hybrid 3D + Tinted Borderlines"
+    venue_fit: "Science, Sci. Adv., Adv. Mater., Nat. Biomed. Eng."
     freestyle: true
-    freestyle_thickness_px: 1.35
-    freestyle_color: [0.11, 0.16, 0.23]
+    freestyle_thickness_px: 1.55
+    freestyle_mode: "material-matched"   # each material gets its own darker hue-matched border from svg.stroke
+    freestyle_color: [0.11, 0.16, 0.23]  # fallback only
     exposure: -0.25
     world_strength: 0.52
     line_stroke_pt: 0.50

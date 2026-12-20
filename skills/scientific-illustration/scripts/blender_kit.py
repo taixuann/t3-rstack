@@ -216,43 +216,82 @@ def setup_studio(
     bg.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
     bg.inputs[1].default_value = float(st.get("world_strength", 0.48))
 
-    # Optional Freestyle thin technical edge pass for `cad-line` style
+    # Optional Freestyle per-material color-matched edge pass for `cad-line` style.
+    # Each material gets its own collection `CAD_Outline_<mat_name>` and darker hue-matched LineSet!
     if st.get("freestyle", False):
         scene.render.use_freestyle = True
         scene.render.line_thickness_mode = "ABSOLUTE"
-        scene.render.line_thickness = float(st.get("freestyle_thickness_px", 1.35))
+        scene.render.line_thickness = float(st.get("freestyle_thickness_px", 1.55))
         vl = bpy.context.view_layer
         vl.use_freestyle = True
         fs = vl.freestyle_settings
-        fs.crease_angle = math.radians(130.0)
-        if not fs.linesets:
-            ls = fs.linesets.new("CADLines")
-        else:
-            ls = fs.linesets[0]
+        fs.crease_angle = math.radians(120.0)
+        # Clear default empty lineset so only per-material collections render borders
+        while fs.linesets:
+            fs.linesets.remove(fs.linesets[0])
+        scene["cad_freestyle_thickness"] = float(st.get("freestyle_thickness_px", 1.55))
+        scene["cad_freestyle_fallback"] = list(st.get("freestyle_color", [0.11, 0.16, 0.23]))
+        scene["cad_sharp_boxes"] = True
+
+    return scene
+
+
+def _hex_to_linear_rgb(hex_color: str) -> Tuple[float, float, float]:
+    """Convert sRGB hex (e.g. '#0369A1') to Blender linear RGB."""
+    h = hex_color.lstrip("#")
+    vals = []
+    for i in (0, 2, 4):
+        s = int(h[i:i + 2], 16) / 255.0
+        lin = s / 12.92 if s <= 0.04045 else ((s + 0.055) / 1.055) ** 2.4
+        vals.append(lin)
+    return (vals[0], vals[1], vals[2])
+
+
+def _link_for_cad_outline(obj, mat_name: str) -> None:
+    """Place object in a per-material Freestyle LineSet tinted to that material's darker border color."""
+    scene = bpy.context.scene
+    if not scene.render.use_freestyle:
+        return
+    # Skip borders automatically on families where outlines hurt realism (atomic clusters, covalent bonds)
+    mat_spec = MATERIAL_SPECS.get(mat_name, {})
+    if mat_spec.get("family") in ("atomic_cluster", "bond_stick") or mat_name == "bond_stick":
+        return
+
+    col_name = f"CAD_Outline_{mat_name}"
+    cad_col = bpy.data.collections.get(col_name)
+    if cad_col is None:
+        cad_col = bpy.data.collections.new(col_name)
+        scene.collection.children.link(cad_col)
+
+        vl = bpy.context.view_layer
+        fs = vl.freestyle_settings
+        ls = fs.linesets.new(f"LS_{mat_name}")
         ls.select_silhouette = True
         ls.select_border = True
         ls.select_crease = True
         ls.select_contour = True
         ls.select_external_contour = True
-        ls.select_edge_mark = False
+        ls.select_edge_mark = True
+        ls.select_material_boundary = False
         ls.select_by_collection = True
-        cad_col = bpy.data.collections.new("CAD_Outline")
-        scene.collection.children.link(cad_col)
         ls.collection = cad_col
         ls.collection_negation = "INCLUSIVE"
-        if not ls.linestyle:
-            ls.linestyle = bpy.data.linestyles.new("CADLineStyle")
-        col = st.get("freestyle_color", [0.11, 0.16, 0.23])
-        ls.linestyle.color = tuple(col[:3])
-        ls.linestyle.alpha = 0.88
-        ls.linestyle.thickness = float(st.get("freestyle_thickness_px", 1.35))
+        # Draw all edges clearly visible (front/top/side creases AND outer silhouette!)
+        ls.visibility = "VISIBLE"
+        ls.linestyle = bpy.data.linestyles.new(f"Style_{mat_name}")
 
-    return scene
+        stroke_hex = mat_spec.get("svg", {}).get("stroke")
+        if stroke_hex:
+            ls.linestyle.color = _hex_to_linear_rgb(stroke_hex)
+        else:
+            fb = list(scene.get("cad_freestyle_fallback", [0.11, 0.16, 0.23]))
+            ls.linestyle.color = tuple(fb[:3])
+        # Slightly softer opacity on translucent glass borders, crisp on solids
+        is_glass = float(mat_spec.get("pbr", {}).get("alpha", 1.0)) < 0.99
+        ls.linestyle.alpha = 0.78 if is_glass else 0.92
+        ls.linestyle.thickness = float(scene.get("cad_freestyle_thickness", 1.55))
 
-
-def _link_for_cad_outline(obj) -> None:
-    cad_col = bpy.data.collections.get("CAD_Outline")
-    if cad_col is not None and obj.name not in cad_col.objects:
+    if obj.name not in cad_col.objects:
         cad_col.objects.link(obj)
 
 
@@ -385,18 +424,29 @@ def add_box_bounds(name: str, b: BoxBounds, mat_name: str, bevel_width: float = 
     obj.name = name
     obj.scale = b.size
     bpy.ops.object.transform_apply(scale=True)
-    if bevel_width > 0:
+    sharp_mode = bool(bpy.context.scene.get("cad_sharp_boxes", False))
+    if bevel_width > 0 and not sharp_mode:
         bev = obj.modifiers.new("Bevel", "BEVEL")
         bev.width = bevel_width
         bev.segments = 3
         bpy.ops.object.modifier_apply(modifier=bev.name)
-    bpy.ops.object.shade_smooth()
+        bpy.ops.object.shade_smooth()
+    else:
+        # Sharp flat-shaded box in `cad-line` so EVERY 90-degree edge gets one crisp borderline (no bevel skipping!)
+        bpy.ops.object.shade_flat()
+        if outline and bpy.context.scene.render.use_freestyle:
+            mesh = obj.data
+            if "freestyle_edge" not in mesh.attributes:
+                mesh.attributes.new("freestyle_edge", "BOOLEAN", "EDGE")
+            attr = mesh.attributes["freestyle_edge"]
+            for i in range(len(mesh.edges)):
+                attr.data[i].value = True
     obj.data.materials.append(get_material(mat_name))
     # Prevent translucent dielectric slabs from casting dark shadows onto buried gates/filaments!
     if float(MATERIAL_SPECS[mat_name]["pbr"].get("alpha", 1.0)) < 0.99:
         obj.visible_shadow = False
     if outline:
-        _link_for_cad_outline(obj)
+        _link_for_cad_outline(obj, mat_name)
     return b
 
 

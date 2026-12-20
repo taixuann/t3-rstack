@@ -21,7 +21,7 @@ Conceptual figures and mechanism schematics explain **how a system is built or w
 | Style ID | Visual Signature | Engine | Typical Venue Fit |
 |---|---|---|---|
 | **`clay`** | Soft Matte / Clay 3D: high-roughness satin/matte shading, crevice AO, **noise-free alpha-tinted glass** (zero Cycles grain, zero mirror glare) | `blender_kit.py` → `sci_illus.py` | *Nature*, *Nat. Nanotechnol.*, *Nat. Commun.* |
-| **`cad-line`** | Hybrid Matte 3D + crisp thin Freestyle edge lines (`#1E293B`) on slabs, electrodes, and glass (skipped on atomic spheres) | `blender_kit.py` (Freestyle) → `sci_illus.py` | *Science*, *Sci. Adv.*, *Adv. Mater.* |
+| **`cad-line`** *(recommended default)* | Hybrid Matte 3D + **per-material darker hue-matched Freestyle borderlines** (`svg.stroke` from `materials.yaml`: blue→dark blue, gold→bronze, violet→deep purple, rose→crimson; auto-skipped on `atomic_cluster` & `bond_stick`) | `blender_kit.py` (Freestyle) → `sci_illus.py` | *Science*, *Sci. Adv.*, *Adv. Mater.*, *Nat. Biomed. Eng.* |
 | **`flat-vector`** | Pure axonometric/2D vector geometry with flat shaded faces and uniform strokes (zero raster noise, 100% Illustrator-editable) | `sci_illus.py` | *Nature Electronics*, *IEEE*, Typst/Illustrator |
 
 ## Camera & Projection Modes

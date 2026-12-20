@@ -7,7 +7,7 @@ All Blender PBR shaders (`clay`, `cad-line`) and SVG vector face fills (`flat-ve
 | Style | Rendering Model | Glass Handling | Line Art | Typical Fit |
 |---|---|---|---|---|
 | `clay` | Soft matte/satin Cycles PBR + Ambient Occlusion node | Noise-free alpha tint (`Transparent` + `Principled` mix) | None | *Nature*, *Nat. Nanotechnol.*, *Nat. Commun.* |
-| `cad-line` | Same clean matte Cycles PBR + AO | Noise-free alpha tint | Blender Freestyle (`1.35 px`, `#1C293B`, excluded on atomic spheres) | *Science*, *Sci. Adv.*, *Adv. Mater.* |
+| `cad-line` | Same clean matte Cycles PBR + AO | Noise-free alpha tint | Per-material **darker hue-matched Freestyle borders** (`svg.stroke`, `1.55 px`, auto-skipped on `atomic_cluster`, `bond_stick`, and organic fibers) | *Science*, *Sci. Adv.*, *Adv. Mater.*, *Nat. Biomed. Eng.* |
 | `flat-vector` | Pure vector orthographic axonometric SVG | Semi-transparent vector polygons + crisp back edges | Uniform `0.42–0.45 pt` strokes | *Nature Electronics*, *IEEE*, Typst/Illustrator |
 
 ## 2. Complete Material Families (`scripts/materials.yaml`)

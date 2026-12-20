@@ -46,6 +46,7 @@ Every rule below records a real failure mode observed during scientific illustra
 | Collapsed space after `<sub>`/`<sup>` | `HfO₂RRAM`, `2D MoS₂FET` | Native `baseline-shift="sub"`/`"super"` + `xml:space="preserve"` in `sci_illus.py` |
 | Diagonal leader slashes across device | Leader crossed MoS₂ lattice & substrate corner | `ortho_callout_rich()` H/V margin-aligned columns in `sci_illus.py` |
 | Superseded demo scripts copied by mistake | Old `01_hong_1t1r_*.py` beside `hong-1t1r/` | Legacy scripts deleted; one canonical config-driven folder per example |
+| Flat borderless slabs melting together / harsh uniform black outlines / missing internal edges | Plain `clay` loses layer contrast; uniform `#1C293B` looks clinical on pastel materials; 3-segment bevels split 90° corners into ~150° strips that bypass Freestyle creases | Per-material darker hue-matched Freestyle `LineSet` (`svg.stroke`) + sharp 90° boxes with `freestyle_edge` attribute marked on all 12 edges (`select_edge_mark = True`) in `blender_kit.py` (`cad-line`), auto-skipped on `atomic_cluster` & `bond_stick` |
 
 ## 7. Scientific Integrity Anti-Patterns
 
