@@ -12,6 +12,7 @@ Usage:
   rstack_run.py show ANALYSIS_DIR
   rstack_run.py package ANALYSIS_DIR [--out DIR] [--figures FIG,FIG] [--replace] [--max-raw-mb N] [--exclude-raw ID,ID] [--python PY]
   rstack_run.py export ANALYSIS_DIR --figure NAME [--run RUN_ID] [--out DIR]
+  rstack_run.py prune PROJECT_DIR [--apply]
   rstack_run.py --selftest
 
 ANALYSIS_DIR is <project>/analysis/<name>/ with inputs.yaml (the menu: id, path, label, legend, paths
@@ -28,7 +29,7 @@ Each run writes <project>/.rstack/provenance/<name>_<figure>/<YYYYMMDD-HHMMSS>/ 
 scripts/ (copy), config/ (the preset the script loaded, copied by style.new_figure), env.txt, command.txt, log.txt, outputs/ (copies of what the run made), checks.txt, run.yaml.
 The script runs with ANALYSIS_DIR as the working directory and RSTACK_INPUTS, RSTACK_RUN_DIR,
 RSTACK_PROJECT, RSTACK_FIGURE in its environment. It may write only figures/<figure>/ and
-tables/<figure>*. A figure folder must hold <figure>.yaml, <figure>_data/ and a png or pdf (what figrecipe's fr.save writes).
+tables/<figure>*. A figure folder must hold <figure>.yaml, <figure>_data/ and a png, pdf or svg (what figrecipe's fr.save writes).
 <project>/analysis/lib/ (shared helpers: load.py, style.py, figrules.py) is copied into each run as lib/, is on the
 script's PYTHONPATH, and replay uses the copy. `lib` installs the templates from rstack's templates/lib/ into
 analysis/lib/ (never overwriting; it lists files that differ). RSTACK_PRESETS is the folder of presets (replay uses the original run's config/). Style overrides the script
@@ -61,6 +62,10 @@ refused unless every accepted result has a verified run, a claim that is not TOD
 `check` passes, and all runs used the same lib. A raw file over --max-raw-mb (default 100) or named in --exclude-raw is listed, not copied.
 export copies the accepted run's png and pdf (hash-checked against run.yaml) to DIR (default ANALYSIS_DIR/export) as
 <run id>_<figure>.png/.pdf, so the file name is the provenance folder name. Live figures/ keeps its stable name.
+prune deletes outputs/ from replaced runs (a dry run unless --apply); scripts, inputs, log and run.yaml stay, so replay still
+works. outputs/ is kept for each figure's newest run, newest verified run, the run a figures/<fig>/run.txt points at, the run
+or claim_for in docs/results/, and any reviewed run. A pruned run cannot be restored with tick --run or export.
+To keep outputs out of git too, ignore `.rstack/provenance/*/*/outputs/` (not .rstack/ itself).
 replay reruns a run's saved scripts on its saved selection, refuses if an input changed, and compares
 <figure>_data/ and tables/ with the original run.
 """
@@ -252,11 +257,10 @@ def figrecipe_problems(outputs, figure):
     if not mine:
         return []
     out = []
-    pngs = sorted(k for k in mine if k.endswith(".png") and Path(k).parent == Path(f"figures/{figure}"))
-    if not pngs:
-        return [f"figures/{figure}/ has no png from this run"]
-    for png in pngs:
-        stem = Path(png).stem
+    stems = sorted({Path(k).stem for k in mine if k.endswith((".png", ".pdf", ".svg")) and Path(k).parent == Path(f"figures/{figure}")})
+    if not stems:
+        return [f"figures/{figure}/ has no png, pdf or svg from this run"]
+    for stem in stems:
         if f"figures/{figure}/{stem}.yaml" not in mine:
             out.append(f"figures/{figure}/{stem}.yaml not written: save the figure with figrecipe (style.save_figure)")
         if not any(k.startswith(f"figures/{figure}/{stem}_data/") for k in mine):
@@ -892,6 +896,32 @@ def export(analysis, figure, run_id=None, out=None):
     return made
 
 
+def prune(project, apply=False):
+    """Delete outputs/ of replaced runs; return the run folders concerned."""
+    prov = project / ".rstack/provenance"
+    keep = set()
+    for rt in (project / "analysis").rglob("figures/*/run.txt"):
+        keep.add((rt.parent / rt.read_text().splitlines()[1]).resolve())
+    for md in (project / "analysis").rglob("docs/results/*.md"):
+        fm, base = front(md), prov / key(md.parents[2], md.stem)
+        keep |= {(base / str(fm[k])).resolve() for k in ("run", "claim_for") if fm.get(k)}
+    old, size = [], 0
+    for folder in sorted(p for p in prov.glob("*") if p.is_dir()):
+        runs = sorted(p for p in folder.iterdir() if p.is_dir())
+        verified = [r for r in runs if (r / "run.yaml").is_file() and yaml.safe_load((r / "run.yaml").read_text()).get("status") == "verified"]
+        newest = set(runs[-1:] + verified[-1:])
+        for run in runs:
+            if run in newest or run.resolve() in keep or (run / "review.md").is_file() or not (run / "outputs").is_dir():
+                continue
+            size += sum(f.stat().st_size for f in (run / "outputs").rglob("*") if f.is_file())
+            old.append(run)
+            if apply:
+                shutil.rmtree(run / "outputs")
+    print(f"{'removed' if apply else 'would remove'} outputs/ of {len(old)} replaced runs, {size / 1e6:.0f} MB of files"
+          + ("" if apply else "; pass --apply to delete"))
+    return old
+
+
 def comparable(rel):
     return "_data/" in rel or rel.startswith("tables/")
 
@@ -917,6 +947,22 @@ def replay(run, py, command):
 
 
 def selftest():
+    saved = {"figures/f/f.pdf": "", "figures/f/f.yaml": "", "figures/f/f_data/d.csv": ""}
+    assert figrecipe_problems(saved, "f") == [], "a pdf-only figure is a figure"
+    assert figrecipe_problems({"figures/f/f.yaml": ""}, "f"), "no image must be rejected"
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d).resolve()
+        base = root / ".rstack/provenance/demo_f"
+        for i, status in enumerate(["verified"] * 4 + ["failed"], 1):
+            (base / f"r{i}/outputs").mkdir(parents=True)
+            (base / f"r{i}/run.yaml").write_text(f"status: {status}\n")
+        (root / "analysis/demo/figures/f").mkdir(parents=True)
+        (root / "analysis/demo/figures/f/run.txt").write_text(f"r1\n{base}/r1\n")
+        (root / "analysis/demo/docs/results").mkdir(parents=True)
+        (root / "analysis/demo/docs/results/f.md").write_text("---\nrun: r2\n---\n")
+        assert [r.name for r in prune(root)] == ["r3"] and (base / "r3/outputs").is_dir(), "dry run deletes nothing"
+        prune(root, apply=True)
+        assert sorted(p.parent.name for p in base.glob("*/outputs")) == ["r1", "r2", "r4", "r5"], "live, accepted, newest verified, newest"
     def script(body):
         return "import os, yaml, pathlib\nids = [i['id'] for i in yaml.safe_load(open(os.environ['RSTACK_INPUTS']))['inputs']]\n" + body
 
@@ -1279,6 +1325,7 @@ def main():
     pk_ = sub.add_parser("package"); pk_.add_argument("analysis"); pk_.add_argument("--out"); pk_.add_argument("--figures", default=""); pk_.add_argument("--replace", action="store_true")
     pk_.add_argument("--max-raw-mb", type=float, default=100); pk_.add_argument("--exclude-raw", default=""); pk_.add_argument("--python")
     ex_ = sub.add_parser("export"); ex_.add_argument("analysis"); ex_.add_argument("--figure", required=True); ex_.add_argument("--run"); ex_.add_argument("--out")
+    pr_ = sub.add_parser("prune"); pr_.add_argument("project"); pr_.add_argument("--apply", action="store_true")
     a = ap.parse_args()
     cmd = " ".join(sys.argv)
     if a.cmd == "run":
@@ -1309,6 +1356,8 @@ def main():
         return None
     if a.cmd == "export":
         return export(Path(a.analysis).resolve(), a.figure, a.run, a.out) and None
+    if a.cmd == "prune":
+        return prune(Path(a.project).resolve(), a.apply) and None
     if a.cmd == "show":
         return show(Path(a.analysis).resolve())
     sys.exit(check(Path(a.analysis).resolve()))
